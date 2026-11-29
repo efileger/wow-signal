@@ -6,6 +6,12 @@ import {
   sourceUrl,
 } from "../lib/catalog";
 
+import {
+  compatibilityLabels,
+  playerProfile,
+  styleLabels,
+} from "../lib/player-view";
+
 const catalog = loadCatalog();
 const labels: Record<string, string> = {
   defaultPath: "Ease of getting started",
@@ -15,19 +21,18 @@ const labels: Record<string, string> = {
   maintenance: "Maintenance",
   documentation: "Documentation",
 };
-const compatibilityLabels = {
-  verified: "Runtime verified",
-  declared: "Client declared",
-  unknown: "Compatibility unknown",
-  incompatible: "Incompatible",
-};
 const ranked = catalog.assessments.filter(
   (addon) =>
     addon.score !== null && addon.compatibility.recommendation !== "ineligible",
 );
-const declared = catalog.assessments.filter(
-  (addon) => addon.compatibility.status === "declared",
-).length;
+const availableStyles = new Set(
+  catalog.assessments
+    .map((addon) => playerProfile(addon)?.style)
+    .filter(Boolean),
+);
+const anyGameTest = catalog.assessments.some((addon) =>
+  ["verified", "incompatible"].includes(addon.compatibility.status),
+);
 ---
 
 <!doctype html>
@@ -58,61 +63,50 @@ const declared = catalog.assessments.filter(
         <p class="eyebrow">{catalog.client.name}</p>
         <h2 id="comparison-title">Find your inventory add-on.</h2>
         <p class="lede">
-          Compare <strong>{catalog.task}</strong> using evidence, not
-          popularity.
+          Compare {catalog.assessments.length} add-ons for simple bags and
+          search.
         </p>
-        <dl class="overview">
-          <div>
-            <dt>Compared</dt>
-            <dd>{catalog.assessments.length} add-ons</dd>
-          </div>
-          <div>
-            <dt>Ranked estimates</dt>
-            <dd>{ranked.length}</dd>
-          </div>
-          <div>
-            <dt>Client declarations</dt>
-            <dd>{declared}</dd>
-          </div>
-          <div>
-            <dt>Latest evidence</dt>
-            <dd>{evidenceDate(catalog.evidenceCollectedAt)}</dd>
-          </div>
-        </dl>
         <p class="client">
-          Interface {catalog.client.interface} · Method {catalog.methodVersion}
+          Scores use source evidence, not popularity.{" "}
+          {anyGameTest
+            ? "Check each add-on’s game test status."
+            : "No confirmed in-game results for these versions."}{" "}
+          Latest evidence: {evidenceDate(catalog.evidenceCollectedAt)}.
         </p>
       </section>
 
       <section aria-labelledby="rankings-title" class="rankings">
         <div class="section-title">
           <div>
-            <h2 id="rankings-title">Inventory rankings</h2>
-            <p>
-              Provisional order. Ties, compatibility and evidence gaps matter.
-            </p>
+            <h2 id="rankings-title">Choose your bags</h2>
+            <p>Scores compare simple bags and search, even by style.</p>
           </div>
         </div>
         <div class="controls" data-controls hidden>
           <label for="search">
-            Find an add-on
+            Find by name
             <input
               type="search"
               id="search"
-              placeholder="Search names…"
+              placeholder="Name…"
               autocomplete="off"
             />
           </label>
-          <label for="compatibility">
-            Client evidence
-            <select id="compatibility">
-              <option value="all">All states</option>
-              <option value="verified">Runtime verified</option>
-              <option value="declared">Client declared</option>
-              <option value="unknown">Unknown</option>
-              <option value="incompatible">Incompatible</option>
-            </select>
-          </label>
+          {availableStyles.size > 1 && (
+            <label for="style">
+              Bag style
+              <select id="style">
+                <option value="all">All styles</option>
+                {Object.entries(styleLabels)
+                  .filter(([style]) =>
+                    availableStyles.has(style as keyof typeof styleLabels),
+                  )
+                  .map(([style, label]) => (
+                    <option value={style}>{label}</option>
+                  ))}
+              </select>
+            </label>
+          )}
           <p id="results" aria-live="polite">
             {catalog.assessments.length} add-ons shown
           </p>
@@ -120,15 +114,14 @@ const declared = catalog.assessments.filter(
         <ol class="comparison-list">
           {catalog.assessments.map((addon) => {
             const rank = ranked.indexOf(addon) + 1;
-            const fit = addon.dimensions.find(
-              (dimension) => dimension.id === "scope",
-            );
+            const profile = playerProfile(addon);
             return (
               <li
                 class="addon"
                 data-assessment-row
                 data-addon-id={addon.addonId}
                 data-name={addon.name}
+                data-style={profile?.style ?? "unknown"}
                 data-compatibility={addon.compatibility.status}
                 data-score={addon.score ?? ""}
               >
@@ -150,13 +143,24 @@ const declared = catalog.assessments.filter(
                         >
                           {compatibilityLabels[addon.compatibility.status]}
                         </span>
-                        <p>
-                          {fit?.status === "current"
-                            ? fit.rationale
-                            : "Inventory fit not established; inspect the available evidence below."}
-                        </p>
+                        {profile ? (
+                          <>
+                            <p class="style-label">
+                              {styleLabels[profile.style]}
+                            </p>
+                            <p>{profile.fit}</p>
+                            <p>
+                              <strong>Watch for:</strong> {profile.tradeoff}
+                            </p>
+                          </>
+                        ) : (
+                          <p>
+                            Bag style and default behavior need reviewing for
+                            this revision.
+                          </p>
+                        )}
                         <a class="source" href={addon.source}>
-                          Project source
+                          View add-on project
                         </a>
                       </div>
                     </div>
@@ -170,47 +174,54 @@ const declared = catalog.assessments.filter(
                           {addon.score !== null && <small>/100</small>}
                         </div>
                       </div>
-                      <span class="metric-label">Possible score range</span>
-                      <strong>
-                        {formatNumber(addon.range[0])}–
-                        {formatNumber(addon.range[1])}
-                      </strong>
-                      <div class="range-track" aria-hidden="true">
-                        <span
-                          style={`left:${addon.range[0]}%;width:${addon.range[1] - addon.range[0]}%`}
-                        ></span>
-                        {addon.score !== null && (
-                          <i style={`left:${addon.score}%`}></i>
-                        )}
-                      </div>
-                    </div>
-                    <div class="metric">
-                      <span class="metric-label">Evidence coverage</span>
-                      <div class="coverage">
-                        {formatNumber(addon.coverage.overall)}%
-                      </div>
-                      <meter
-                        min="0"
-                        max="100"
-                        value={addon.coverage.overall}
-                        aria-label="Overall rated evidence weight"
-                      ></meter>
-                      <span class="metric-label">
-                        Purpose: {formatNumber(addon.coverage.purpose)}%
-                      </span>
-                      <span class="metric-label">
-                        Engineering: {formatNumber(addon.coverage.engineering)}%
-                      </span>
+                      {addon.coverage.overall < 100 && (
+                        <p class="metric-label">Some evidence missing</p>
+                      )}
                     </div>
                   </div>
                   <details class="evidence">
-                    <summary>Assessment breakdown &amp; evidence</summary>
+                    <summary>Why this score? Details &amp; sources</summary>
+                    <div class="metrics-detail">
+                      <div class="metric">
+                        <span class="metric-label">Possible score range</span>
+                        <strong>
+                          {formatNumber(addon.range[0])}–
+                          {formatNumber(addon.range[1])}
+                        </strong>
+                        <div class="range-track" aria-hidden="true">
+                          <span
+                            style={`left:${addon.range[0]}%;width:${addon.range[1] - addon.range[0]}%`}
+                          ></span>
+                          {addon.score !== null && (
+                            <i style={`left:${addon.score}%`}></i>
+                          )}
+                        </div>
+                      </div>
+                      <div class="metric">
+                        <span class="metric-label">Evidence coverage</span>
+                        <div class="coverage">
+                          {formatNumber(addon.coverage.overall)}%
+                        </div>
+                        <meter
+                          min="0"
+                          max="100"
+                          value={addon.coverage.overall}
+                          aria-label="Overall rated evidence weight"
+                        ></meter>
+                        <span class="metric-label">
+                          Purpose: {formatNumber(addon.coverage.purpose)}%
+                        </span>
+                        <span class="metric-label">
+                          Engineering:{" "}
+                          {formatNumber(addon.coverage.engineering)}%
+                        </span>
+                      </div>
+                    </div>
                     <div class="compat-detail">
                       <p>
-                        <strong>Client evidence:</strong>{" "}
-                        {compatibilityLabels[addon.compatibility.status]}.
-                        Manifest declarations do not establish runtime
-                        compatibility.
+                        <strong>Forever support:</strong>{" "}
+                        {compatibilityLabels[addon.compatibility.status]}. A
+                        support declaration is not an in-game test.
                       </p>
                       <p>
                         <a
@@ -305,7 +316,7 @@ const declared = catalog.assessments.filter(
           })}
         </ol>
         <p id="empty" class="empty" hidden>
-          No matching add-ons. Try another search or client filter.
+          No matching add-ons. Try another name or choose a different bag style.
         </p>
       </section>
 
@@ -317,8 +328,10 @@ const declared = catalog.assessments.filter(
         <p class="eyebrow">The scoring method</p>
         <h2 id="method-title">What does a score mean?</h2>
         <p>
-          Each dimension receives a rating from 0–3 or is left unknown. The
-          existing {catalog.methodVersion} engine combines two weighted groups:
+          Scores describe simple bags and search on {catalog.client.name}{" "}
+          (interface {catalog.client.interface}). The {catalog.methodVersion}{" "}
+          method rates each criterion from 0–3, or leaves it unknown, and
+          combines two weighted groups:
         </p>
         <div class="pillars">
           <div>
@@ -333,6 +346,15 @@ const declared = catalog.assessments.filter(
               Release verification (20%), maintenance (10%), documentation
               (10%).
             </p>
+            {catalog.methodVersion === "v0.2" && (
+              <p>
+                Documentation looks at whether players can find purpose,
+                installation, first use, configuration, limitations and help,
+                and whether contributors can locate relevant setup and testing
+                guidance. Detailed docs can score well if organized around those
+                needs.
+              </p>
+            )}
           </div>
         </div>
         <ul>
@@ -384,15 +406,14 @@ const declared = catalog.assessments.filter(
     </main>
     <script>
       const search = document.querySelector<HTMLInputElement>("#search");
-      const compatibility =
-        document.querySelector<HTMLSelectElement>("#compatibility");
+      const style = document.querySelector<HTMLSelectElement>("#style");
       const rows = Array.from(
         document.querySelectorAll<HTMLElement>("[data-assessment-row]"),
       );
       const controls = document.querySelector<HTMLElement>("[data-controls]");
       const count = document.querySelector("#results");
       const empty = document.querySelector<HTMLElement>("#empty");
-      if (search && compatibility && controls && count && empty) {
+      if (search && controls && count && empty) {
         controls.hidden = false;
         const filter = () => {
           const query = search.value.trim().toLowerCase();
@@ -400,8 +421,9 @@ const declared = catalog.assessments.filter(
           for (const row of rows) {
             const visible =
               (row.dataset.name ?? "").toLowerCase().includes(query) &&
-              (compatibility.value === "all" ||
-                row.dataset.compatibility === compatibility.value);
+              (!style ||
+                style.value === "all" ||
+                row.dataset.style === style.value);
             row.hidden = !visible;
             if (visible) matches++;
           }
@@ -410,7 +432,8 @@ const declared = catalog.assessments.filter(
           empty.hidden = matches !== 0;
         };
         search.addEventListener("input", filter);
-        compatibility.addEventListener("change", filter);
+        style?.addEventListener("change", filter);
+        filter();
       }
     </script>
   </body>
@@ -517,29 +540,9 @@ const declared = catalog.assessments.filter(
     font-size: 1.05rem;
     margin-block: 0.5rem 1rem;
   }
-  .overview {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    background: #172630;
-    border: 1px solid #304652;
-    border-radius: 0.75rem;
-  }
-  .overview > div {
-    padding: 0.6rem 1rem;
-  }
-  .overview > div + div {
-    border-left: 1px solid #304652;
-  }
-  .overview dt,
   .metric-label {
     font-size: 0.875rem;
     color: #b3c4cc;
-  }
-  .overview dd {
-    margin: 0.1rem 0 0;
-    font-size: clamp(1rem, 2vw, 1.3rem);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
   }
   .client {
     font-size: 0.875rem;
@@ -611,10 +614,7 @@ const declared = catalog.assessments.filter(
   .addon-summary {
     padding: 1.25rem;
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(9rem, 0.75fr) minmax(
-        9rem,
-        0.75fr
-      );
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 0.23fr);
     gap: 1.35rem;
     align-items: start;
   }
@@ -669,6 +669,15 @@ const declared = catalog.assessments.filter(
     font-size: 0.94rem;
     margin-bottom: 0.45rem;
   }
+  .style-label {
+    font-weight: 650;
+  }
+  .metrics-detail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0.5rem 1.25rem 1rem;
+  }
   .source {
     font-size: 0.875rem;
   }
@@ -691,9 +700,7 @@ const declared = catalog.assessments.filter(
     margin-left: 0.15rem;
     letter-spacing: 0;
   }
-  .metric > div:first-child {
-    margin-bottom: 0.55rem;
-  }
+
   .range-track {
     height: 0.4rem;
     background: #34424e;
@@ -854,9 +861,6 @@ const declared = catalog.assessments.filter(
       font-size: 1rem;
       margin-block: 0.35rem 0.65rem;
     }
-    .overview > div {
-      padding: 0.5rem 0.65rem;
-    }
     .controls {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -865,27 +869,19 @@ const declared = catalog.assessments.filter(
       grid-column: 1 / -1;
       margin: 0;
     }
-    .overview {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .overview > div:nth-child(3) {
-      border-left: 0;
-    }
-    .overview > div:nth-child(n + 3) {
-      border-top: 1px solid #304652;
-    }
     .addon-summary {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
       padding: 1rem;
     }
     .identity {
       grid-column: 1 / -1;
     }
-    .metric {
+    .addon-summary > .metric {
       border-top: 1px solid #304652;
       padding-top: 0.7rem;
     }
+
     .dimensions,
     .pillars {
       grid-template-columns: 1fr;

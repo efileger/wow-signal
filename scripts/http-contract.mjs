@@ -62,12 +62,30 @@ if (mode !== "--health") {
       row.index,
       rows[index + 1]?.index ?? body.length,
     );
+    const detailsStart = content.indexOf("<details");
+    assert.ok(detailsStart > 0, "Assessment details are disclosed on demand");
+    assert.match(content.slice(0, detailsStart), /View add-on project/);
+    assert.match(content.slice(0, detailsStart), /Estimated score/);
+    const status = expected.assessments[index].compatibility.status;
+    const statusLabels = {
+      verified: "In-game tested · worked",
+      declared: "Marked for Forever · not tested in game",
+      incompatible: "In-game issue · incompatible",
+      unknown: "Forever support uncertain",
+    };
+    assert.ok(
+      content.slice(0, detailsStart).includes(statusLabels[status]),
+      "Player-facing compatibility label reflects evidence",
+    );
+    assert.ok(
+      !content.slice(0, detailsStart).includes("Evidence coverage"),
+      "Detailed evidence metrics are progressively disclosed",
+    );
+    assert.match(row[0], /data-style="(?:unified|native|organized|unknown)"/);
     for (const pattern of [
       /<h3\b[^>]*>[^<]+<\/h3>/,
       /Estimated score/,
-      /Possible score range/,
-      /Evidence coverage/,
-      /<details\b/,
+      /<details\b[^>]*>[^]*Possible score range[^]*Evidence coverage/,
       /<a\b[^>]*href="https?:\/\/[^"]+"[^>]*>\s*Revision evidence\s*<\/a>/,
     ])
       assert.match(
@@ -76,6 +94,11 @@ if (mode !== "--health") {
         `Assessment row ${index + 1} is missing visible content`,
       );
   }
+  assert.doesNotMatch(
+    body,
+    /id="compatibility"/,
+    "No redundant client evidence filter",
+  );
   assert.ok(body.includes(expected.methodVersion), "Method version");
   assert.match(body, /href="https:\/\/github\.com\//, "Evidence source link");
 }
