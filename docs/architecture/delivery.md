@@ -12,6 +12,8 @@
 
 After the first PR runs, require `verify` on `main` and require branches to be up to date before merging. The `Delivery` workflow repeats verification on merge, compares two static builds, and uploads one checksummed archive. The production job verifies the archive and deploys the exact static files. It records the Pages production deployment ID and checks the public ranked catalog (including at least twelve score estimates) and revision with bounded retries. Production jobs serialize and stale trunk commits are skipped before upload.
 
+For an authorized delivery goal, the coordinator advances the reviewed candidate through the required PR check and merge, monitors the resulting main delivery to a terminal state, and independently checks the live revision and relevant acceptance behavior. If a check fails, inspect the job logs, fix the cause with targeted coverage where applicable, obtain fresh review and rerun the gate; preserve the last healthy release. Record exact revision, CI and deployment links, public verification, and unresolved limits in the issue/PR before closing.
+
 The local artifact acceptance tests decide what is releasable. Public verification repeats the ranked-catalog contract against the actual deployment. Rollback uses the version-agnostic health and revision contract so older healthy releases remain recoverable. Inspect production job failures in GitHub Actions. A confirmed serving regression is grounds to roll back.
 
 ## Roll back on demand
