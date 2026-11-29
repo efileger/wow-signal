@@ -14,8 +14,24 @@ Evaluate a small set of add-ons for one player need and one game client. Use per
 
 The initial scope ends at assessment and comparison. Personalized discovery, trending feeds, accounts, installation, distribution, coverage across games, and a general-purpose platform can wait. WoW add-ons are the first test of a method that may eventually transfer to other ecosystems.
 
+## Next milestone: a self-maintaining catalog
+
+Prove the operating model with about 100 distinct Forever add-ons across several player categories before pursuing thousands or more. Reuse permitted ecosystem discovery and category metadata; normalize only what helps players choose. Categories are discovery facets, not rating systems. Shared engineering-assurance criteria apply across add-ons, while purpose fit, defaults and behavioral scenarios depend on the player task and client.
+
+Distinguish catalog reach from assessment depth:
+
+- **Discovered:** source metadata, releases and declared compatibility; unknowns remain visible.
+- **Assessed:** validated, revision-bound evidence and reusable task criteria; concise guidance and watch-for indicators derive from structured judgments, not bespoke prose. Prefer deterministic checks for observable facts and evidence-grounded interpretation where useful; retain sources and uncertainty.
+- **Independently tested:** selected credible workflows using existing offline simulation or genuine real-client observations. Neither a simulated pass nor a maintainer claim is proof of real-client compatibility.
+
+Routine discovery, incremental evidence collection, assessment of changed inputs, applicable behavioral tests and verified publication should operate autonomously without an interactive Codex session. Begin with daily release/discovery checks, weekly repository and maintenance observations, revision-triggered document/source reassessment, and retesting when relevant releases, client/API builds, harnesses or scenario versions change. Recheck stable entries less often within a bounded freshness policy. Preserve last good results through failures and surface exceptions; code and method changes remain reviewed. These are target policies to validate against actual provider limits and cost, not the current operating schedule.
+
+Prioritize narrow behavioral evidence using existing tools such as wowlua, with reusable category-specific scenarios and selective execution. Reserve engineering effort for credible assessment and decision support, not custom emulation or distributed test infrastructure. Validate the value with representative player decisions and benchmark collection, assessment, storage and delivery at 100, 1,000 and 10,000 entries before adding infrastructure.
+
+The [self-maintaining catalog milestone](https://github.com/efileger/wow-signal/issues/39) is the canonical priority order and acceptance criteria for the next development cycle.
+
 ## Architecture and delivery
 
-Keep source collection, stored evidence, assessment, and presentation as distinct responsibilities with versioned data contracts. Record where each observation came from and make scoring replayable against saved evidence. Astro and static delivery support the first slice. Add scheduled ingestion, database storage, or a serving API when refresh, history, or consumer needs warrant them. Keep configuration external, jobs repeatable, backing services replaceable, and releases reproducible, following the relevant Twelve-Factor principles. Keep these boundaries within the existing monorepo and evaluate Rust if a measured bottleneck merits it.
+Keep source collection, stored evidence, assessment, and presentation as distinct responsibilities with versioned data contracts. Record where each observation came from and make scoring replayable against saved evidence. Astro and static delivery support the first slice. Reuse GitHub Actions scheduling and the existing delivery path for autonomous incremental ingestion first. Add database storage, search infrastructure or a serving API only when measured workloads, history or consumer needs warrant them. Keep configuration external, jobs repeatable, backing services replaceable, and releases reproducible, following the relevant Twelve-Factor principles. Keep these boundaries within the existing monorepo and evaluate Rust if a measured bottleneck merits it.
 
 Run recurring dependency and vulnerability checks and use Renovate or Dependabot to propose reviewed updates. Verify the behavior each dependency touches and require a deployable artifact through the shared CI gate. Enable auto-merge for narrowly defined update classes after a reviewed trial demonstrates reliable gates, healthy production deployments, and a working rollback path.

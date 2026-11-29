@@ -2,7 +2,7 @@
 
 WoW Signal helps World of Warcraft Forever players assess and compare add-ons using evidence beyond downloads and popularity. The first product release compares inventory add-ons for Forever with provisional, evidence-backed estimates, compatibility declarations, and explicit uncertainty.
 
-See the [product direction](docs/product/vision.md) for what WoW Signal aims to measure and the scope of the first product release.
+See the [product direction](docs/product/vision.md) for what WoW Signal aims to measure, the first release and the next self-maintaining catalog milestone.
 
 ## Develop in Codex Cloud
 
