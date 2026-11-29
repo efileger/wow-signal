@@ -97,7 +97,33 @@ function observationStatus(observation, revision, asOf) {
   return observation.status === "conflicting" ? "conflicting" : "current";
 }
 
-function dimension(id, observation, revision, asOf) {
+// In v0.2, the player path is the prerequisite for strong documentation.
+// Contributor guidance distinguishes complete player documentation (2 vs 3).
+function validateReaderChecks(observation) {
+  const checks = observation.readerChecks;
+  assert.ok(
+    checks &&
+      validRating(checks.player) &&
+      [null, 0, 1, 2].includes(checks.contributor),
+    "Invalid or missing documentation reader checks",
+  );
+  const { player, contributor } = checks;
+  const rating =
+    player === 3
+      ? contributor === null
+        ? null
+        : contributor === 2
+          ? 3
+          : 2
+      : player;
+  assert.equal(
+    observation.rating,
+    rating,
+    "Documentation rating must match reader checks",
+  );
+}
+
+function dimension(id, observation, revision, asOf, version) {
   if (observation == null)
     return {
       id,
@@ -108,6 +134,8 @@ function dimension(id, observation, revision, asOf) {
       observation: null,
     };
   assert.ok(validRating(observation.rating), `Invalid observed rating: ${id}`);
+  if (version === "v0.2" && id === "documentation")
+    validateReaderChecks(observation);
   const status = observationStatus(observation, revision, asOf);
   if (
     id === "releaseVerification" &&
@@ -212,6 +240,14 @@ export function assessEvidence(snapshot, observations) {
       Array.isArray(observations.addons),
     "Expected observations for the v0.1 Forever task",
   );
+  const version =
+    observations.methodVersion === undefined
+      ? methodVersion
+      : observations.methodVersion;
+  assert.ok(
+    [methodVersion, "v0.2"].includes(version),
+    "Unsupported assessment method version",
+  );
   const asOf =
     Date.parse(snapshot.collectedAt) >= Date.parse(observations.asOf)
       ? snapshot.collectedAt
@@ -253,6 +289,7 @@ export function assessEvidence(snapshot, observations) {
         input?.criteria[id],
         addon.revision.value.sha,
         observations.asOf,
+        version,
       ),
     );
     const summary = scoreRatings(
@@ -288,7 +325,7 @@ export function assessEvidence(snapshot, observations) {
   );
   return {
     schemaVersion: 1,
-    methodVersion,
+    methodVersion: version,
     evidenceSchemaVersion: snapshot.schemaVersion,
     evidenceCollectedAt: snapshot.collectedAt,
     observationsAsOf: observations.asOf,

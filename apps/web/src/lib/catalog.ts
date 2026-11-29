@@ -1,6 +1,6 @@
 import { assessEvidence } from "../../../../scripts/assess-evidence.mjs";
 import snapshot from "../../../../evidence/snapshots/inventory-launch.json";
-import observations from "../../../../evidence/observations/inventory-launch.json";
+import observations from "../../../../evidence/observations/inventory-launch-v0.2.json";
 
 interface Source {
   url: string;

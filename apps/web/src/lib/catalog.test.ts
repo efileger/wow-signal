@@ -2,9 +2,29 @@ import { describe, expect, it } from "vitest";
 import { assessEvidence } from "../../../../scripts/assess-evidence.mjs";
 import snapshot from "../../../../evidence/snapshots/2026-11-25T21-31-27.043Z-3a21de7f-58fb-4098-b450-c63033edcc37.json";
 import observations from "../../../../evidence/observations/2026-11-25-inventory-calibration.json";
-import { buildCatalog, evidenceDate, formatNumber, sourceUrl } from "./catalog";
+import {
+  buildCatalog,
+  loadCatalog,
+  evidenceDate,
+  formatNumber,
+  sourceUrl,
+} from "./catalog";
 
 describe("comparison data", () => {
+  it("publishes the current method while retaining historical replay", () => {
+    const current = loadCatalog();
+    expect(current.methodVersion).toBe("v0.2");
+    expect(current.assessments.length).toBeGreaterThanOrEqual(12);
+    expect(current.assessments[0]).toMatchObject({
+      addonId: "github:1379284941",
+    });
+    expect(current.assessments[1]).toMatchObject({
+      addonId: "github:1448404926",
+      score: 80,
+    });
+    expect(buildCatalog(snapshot, observations).methodVersion).toBe("v0.1");
+  });
+
   it("retains engine assessments, eligibility, order and sources unchanged", () => {
     const expected = assessEvidence(snapshot, observations);
     const { assessments, ...metadata } = buildCatalog(snapshot, observations);

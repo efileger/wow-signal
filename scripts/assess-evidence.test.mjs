@@ -360,3 +360,104 @@ describe("assessment evidence contract", () => {
     });
   });
 });
+
+describe("v0.2 reader-centered documentation calibration", () => {
+  it.each([
+    [0, 2, 0],
+    [1, 2, 1],
+    [2, 2, 2],
+    [3, 0, 2],
+    [3, 1, 2],
+    [3, 2, 3],
+    [null, 2, null],
+    [3, null, null],
+    [2, null, 2],
+  ])(
+    "maps player %s and contributor %s to %s without inferring missing evidence",
+    (player, contributor, rating) => {
+      const sim = simulated(vectors["all-strong"]);
+      sim.manual.methodVersion = "v0.2";
+      const doc = sim.entry.criteria.documentation;
+      doc.readerChecks = { player, contributor };
+      doc.rating = rating;
+      const actual = result(sim);
+      expect(
+        actual.dimensions.find(({ id }) => id === "documentation"),
+      ).toMatchObject({
+        rating,
+        status: rating === null ? "unknown" : "current",
+      });
+      // Other criteria are strong; the known 10% moves score by 10/3 per step.
+      expect(actual.score).toBeCloseTo(
+        rating === null ? 100 : 90 + (rating * 10) / 3,
+        8,
+      );
+      expect(actual.coverage.overall).toBe(rating === null ? 90 : 100);
+      expect(actual.range[0]).toBeCloseTo(
+        rating === null ? 90 : actual.score,
+        8,
+      );
+      expect(actual.range[1]).toBeCloseTo(actual.score, 8);
+    },
+  );
+
+  it("rejects unsupported methods and missing, invalid or mismatched reader checks", () => {
+    const sim = simulated(vectors["all-strong"]);
+    sim.manual.methodVersion = "v9";
+    expect(() => result(sim)).toThrow(/method version/i);
+    sim.manual.methodVersion = "v0.2";
+    expect(() => result(sim)).toThrow(/reader checks/i);
+    sim.entry.criteria.documentation.readerChecks = {
+      player: 3,
+      contributor: 3,
+    };
+    expect(() => result(sim)).toThrow(/reader checks/i);
+    sim.entry.criteria.documentation.readerChecks = {
+      player: 2,
+      contributor: 2,
+    };
+    expect(() => result(sim)).toThrow(/documentation rating/i);
+  });
+
+  it("replays the twelve judgments, changes only the documentation criterion, and retains v0.1 evidence", () => {
+    const launchSnapshot = read("evidence/snapshots/inventory-launch.json");
+    const original = read("evidence/observations/inventory-launch.json");
+    const updated = read("evidence/observations/inventory-launch-v0.2.json");
+    const old = assessEvidence(launchSnapshot, original);
+    const current = assessEvidence(launchSnapshot, updated);
+    const expected = [
+      ["github:1379284941", 2, 740 / 9, 90, 220 / 3, 250 / 3],
+      ["github:1448404926", 3, 80, 90, 70, 80],
+      ["github:1432516620", 3, 215 / 3, 90, 185 / 3, 215 / 3],
+      ["github:905553", 1, 200 / 3, 80, 170 / 3, 230 / 3],
+      ["github:716469792", 2, 60, 100, 60, 60],
+      ["github:77284675", 1, 60, 90, 170 / 3, 200 / 3],
+      ["github:1411053455", 2, 175 / 3, 70, 115 / 3, 205 / 3],
+      ["github:1351558104", 2, 520 / 9, 90, 160 / 3, 190 / 3],
+      ["github:1411699833", 2, 500 / 9, 55, 85 / 3, 220 / 3],
+      ["github:220860568", 0, 475 / 9, 90, 145 / 3, 175 / 3],
+      ["github:1453370109", 2, 400 / 9, 90, 40, 50],
+      ["github:1457399136", 0, 95 / 3, 70, 95 / 3, 185 / 3],
+    ];
+    const unaffected = (entry) =>
+      entry.dimensions.filter(({ id }) => id !== "documentation");
+    expect(old.methodVersion).toBe("v0.1");
+    expect(current.methodVersion).toBe("v0.2");
+    expect(current.assessments.map(({ addonId }) => addonId)).toEqual(
+      expected.map(([id]) => id),
+    );
+    for (const [id, rating, score, coverage, lower, upper] of expected) {
+      const row = current.assessments.find(({ addonId }) => addonId === id);
+      const oldRow = old.assessments.find(({ addonId }) => addonId === id);
+      expect(
+        row.dimensions.find((d) => d.id === "documentation"),
+      ).toMatchObject({ rating, weight: 10 });
+      expect(row.score).toBeCloseTo(score, 8);
+      expect(row.coverage.overall).toBe(coverage);
+      expect(row.range[0]).toBeCloseTo(lower, 8);
+      expect(row.range[1]).toBeCloseTo(upper, 8);
+      expect(row.compatibility).toEqual(oldRow.compatibility);
+      expect(unaffected(row)).toEqual(unaffected(oldRow));
+    }
+  });
+});
