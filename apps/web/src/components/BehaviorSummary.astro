@@ -1,0 +1,18 @@
+---
+import type { BehaviorEvidenceView } from "../lib/behavior";
+interface Props {
+  evidence: BehaviorEvidenceView;
+}
+const { evidence } = Astro.props;
+---
+
+<p class="behavior-summary" data-behavior-status={evidence.status}>
+  {evidence.label}
+</p>
+<style>
+  .behavior-summary {
+    color: #c8d5da;
+    font-size: 0.875rem;
+    margin: 0 0 0.4rem;
+  }
+</style>

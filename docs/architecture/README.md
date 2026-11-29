@@ -59,7 +59,7 @@ Use unknown (`null`) instead of zero if the inspection cannot establish an ancho
 
 See the [v0.2 launch observations](../../evidence/observations/inventory-launch-v0.2.json) for the twelve pinned judgments and [issue #30](https://github.com/efileger/wow-signal/issues/30) for calibration and weight sensitivity. Keep purpose fit, maintenance and release verification unchanged when only documentation is reassessed.
 
-The [independent fixtures](../../evidence/fixtures/README.md) test the calculations and evidence contract using the checked-in snapshot and synthetic cases; run `npm run test:unit`. See [issue #10](https://github.com/efileger/wow-signal/issues/10) for the accepted calibration and its in-game validation gaps. Use the [repeatable refresh cycle](refresh.md) to prepare and review newer snapshots. Independent in-game validation remains separate work.
+The [independent fixtures](../../evidence/fixtures/README.md) test the calculations and evidence contract using the checked-in snapshot and synthetic cases; run `npm run test:unit`. See [issue #10](https://github.com/efileger/wow-signal/issues/10) for the accepted calibration and its in-game validation gaps. Use the [repeatable refresh cycle](refresh.md) to prepare and review newer snapshots. See [independent behavior evidence](behavior-evidence.md) for simulated-run publication and the manual in-client verification protocol.
 
 ## Compare add-ons by player need
 

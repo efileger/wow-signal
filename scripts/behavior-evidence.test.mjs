@@ -1,0 +1,161 @@
+import { describe, expect, it } from "vitest";
+import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
+
+const revision = "a".repeat(40);
+const previousRevision = "b".repeat(40);
+const catalog = {
+  client: { name: "World of Warcraft: Forever", interface: 16001 },
+  assessments: [
+    {
+      addonId: "github:1",
+      revision: { value: { sha: revision } },
+      score: 80,
+      compatibility: { status: "incompatible", recommendation: "ineligible" },
+    },
+    { addonId: "github:2", revision: { value: { sha: revision } } },
+  ],
+};
+function run(outcomes = ["pass"], overrides = {}) {
+  return {
+    source: "evidence/behavior/example.json",
+    data: {
+      schemaVersion: 1,
+      evidenceKind: "simulated",
+      observedAt: "2026-11-29T15:00:00Z",
+      client: { ...catalog.client, build: "1.60.1" },
+      harness: {
+        name: "Example harness",
+        revision: "abc123",
+        sourceUrl: "https://example.com/harness",
+      },
+      scenarioVersion: 1,
+      results: [
+        {
+          addonId: "github:1",
+          revision,
+          scenarios: outcomes.map((outcome, index) => ({
+            id: `scenario-${index}`,
+            label: `Example scenario ${index}`,
+            detail: `Example result: ${outcome}`,
+            outcome,
+          })),
+          limitations: ["Not an actual client"],
+        },
+      ],
+      ...overrides,
+    },
+  };
+}
+const summary = (...documents) => summarizeBehaviorEvidence(catalog, documents);
+
+describe("independent simulated evidence", () => {
+  it("distinguishes passing, failing, partial coverage, unsupported and missing", () => {
+    expect(summary(run())["github:1"].status).toBe("passed");
+    expect(summary(run(["fail"]))["github:1"].status).toBe("failed");
+    expect(summary(run(["pass", "unsupported"]))["github:1"].status).toBe(
+      "partial",
+    );
+    expect(summary(run(["unsupported"]))["github:1"].status).toBe(
+      "unsupported",
+    );
+    expect(summary(run())["github:2"].status).toBe("missing");
+    expect(summary()["github:1"].status).toBe("missing");
+  });
+
+  it("retains both outcomes when comparable observations disagree", () => {
+    const first = run();
+    const second = run(["fail"], { observedAt: "2026-11-29T16:00:00Z" });
+    second.source = "evidence/behavior/example-second.json";
+    const evidence = summary(first, second)["github:1"];
+    expect(evidence.status).toBe("conflicting");
+    expect(evidence.runs.map(({ scenarios }) => scenarios[0].outcome)).toEqual([
+      "pass",
+      "fail",
+    ]);
+    expect(evidence.runs.map(({ source }) => source)).toEqual([
+      first.source,
+      second.source,
+    ]);
+  });
+
+  it("does not call different harness builds a contradictory repeat", () => {
+    const first = run();
+    const second = run(["fail"], {
+      harness: { ...first.data.harness, revision: "other-build" },
+    });
+    second.source = "evidence/behavior/other-harness.json";
+    expect(summary(first, second)["github:1"].status).toBe("failed");
+  });
+
+  it("requires an emulated build only for executed scenarios", () => {
+    expect(() => summary(run(["pass"], { client: catalog.client }))).toThrow();
+    expect(
+      summary(run(["unsupported"], { client: catalog.client }))["github:1"]
+        .status,
+    ).toBe("unsupported");
+  });
+
+  it("retains and labels stale revisions without affecting current results", () => {
+    const old = run(["fail"]);
+    old.data.results[0].revision = previousRevision;
+    expect(summary(old)["github:1"]).toMatchObject({
+      status: "stale",
+      runs: [{ stale: true, revision: previousRevision }],
+    });
+    const current = run();
+    current.source = "evidence/behavior/retest.json";
+    const evidence = summary(old, current)["github:1"];
+    expect(evidence.status).toBe("passed");
+    expect(evidence.runs.map(({ stale }) => stale)).toEqual([true, false]);
+  });
+
+  it("fails closed on mismatched target, invalid dates, evidence type and inputs", () => {
+    for (const override of [
+      { schemaVersion: 2 },
+      { evidenceKind: "real-client" },
+      { scenarioVersion: 2 },
+      { client: { name: "Other game", interface: 16001 } },
+      { client: { ...catalog.client, interface: 99999 } },
+      { observedAt: "yesterday" },
+      {
+        harness: { name: "x", revision: "a", sourceUrl: "javascript:void(0)" },
+      },
+      {
+        harness: {
+          name: "x",
+          revision: "a",
+          sourceUrl: "https://a:b@example.com",
+        },
+      },
+    ])
+      expect(() => summary(run(["pass"], override))).toThrow();
+    for (const patch of [
+      { addonId: "github:unknown" },
+      { revision: "not a sha" },
+      { scenarios: [] },
+      { limitations: [] },
+      {
+        scenarios: [
+          { id: "load", label: "Load", detail: "bad", outcome: "error" },
+        ],
+      },
+      {
+        scenarios: [
+          run().data.results[0].scenarios[0],
+          run().data.results[0].scenarios[0],
+        ],
+      },
+    ]) {
+      const input = run();
+      Object.assign(input.data.results[0], patch);
+      expect(() => summary(input)).toThrow();
+    }
+  });
+
+  it("does not touch scores, compatibility, or the source record", () => {
+    const input = run();
+    const before = JSON.parse(JSON.stringify({ catalog, input }));
+    summary(input);
+    expect({ catalog, input }).toEqual(before);
+  });
+});
