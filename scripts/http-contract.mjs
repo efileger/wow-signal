@@ -107,6 +107,15 @@ if (mode !== "--health") {
       "Visible reader-centered documentation method",
     );
   }
+  assert.match(
+    body,
+    /data-evidence-freshness\b[^>]*>\s*Source checks may be outdated from/,
+    "Static freshness warning stays visible without JavaScript",
+  );
+  assert.ok(
+    body.includes(`data-collected-at="${expected.evidenceCollectedAt}"`),
+    "Displayed freshness uses the original collection timestamp",
+  );
   assert.match(body, /href="https:\/\/github\.com\//, "Evidence source link");
 }
 

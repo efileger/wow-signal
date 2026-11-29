@@ -11,6 +11,7 @@ import {
   playerProfile,
   styleLabels,
 } from "../lib/player-view";
+import { freshnessText } from "../lib/evidence-freshness";
 
 const catalog = loadCatalog();
 const labels: Record<string, string> = {
@@ -72,6 +73,13 @@ const anyGameTest = catalog.assessments.some((addon) =>
             ? "Check each add-on’s game test status."
             : "No confirmed in-game results for these versions."}{" "}
           Latest evidence: {evidenceDate(catalog.evidenceCollectedAt)}.
+        </p>
+        <p
+          class="client"
+          data-evidence-freshness
+          data-collected-at={catalog.evidenceCollectedAt}
+        >
+          {freshnessText(catalog.evidenceCollectedAt)}
         </p>
       </section>
 
@@ -405,6 +413,9 @@ const anyGameTest = catalog.assessments.some((addon) =>
       </footer>
     </main>
     <script>
+      import { updateEvidenceFreshness } from "../lib/evidence-freshness";
+
+      updateEvidenceFreshness();
       const search = document.querySelector<HTMLInputElement>("#search");
       const style = document.querySelector<HTMLSelectElement>("#style");
       const rows = Array.from(
