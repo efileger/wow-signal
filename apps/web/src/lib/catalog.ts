@@ -1,35 +1,110 @@
-import fixture from "../data/catalog.json";
+import { assessEvidence } from "../../../../scripts/assess-evidence.mjs";
+import snapshot from "../../../../evidence/snapshots/inventory-launch.json";
+import observations from "../../../../evidence/observations/inventory-launch.json";
 
-export interface Addon {
+interface Source {
+  url: string;
+  observedAt: string;
+}
+
+interface ObservationSource extends Source {
+  type: "claimed" | "inspected" | "observed";
+}
+
+interface Dimension {
+  id: string;
+  weight: number;
+  rating: number | null;
+  status: "current" | "unknown" | "stale" | "conflicting";
+  rationale: string;
+  observation: { sources: ObservationSource[] } | null;
+}
+
+interface Assessment {
+  addonId: string;
   name: string;
-  summary: string;
-  source: string;
+  revision: { value: { sha: string }; source: Source };
+  compatibility: {
+    status: "verified" | "declared" | "incompatible" | "unknown";
+    declaration: { value: number[] | null; source: Source };
+    runtime: { observation: { sources: ObservationSource[] } | null };
+    release: { value: { tag: string } | null; source: Source };
+    recommendation: "ineligible" | "eligible" | "provisional" | "unknown";
+  };
+  dimensions: Dimension[];
+  score: number | null;
+  coverage: { purpose: number; engineering: number; overall: number };
+  range: [number, number];
 }
 
-export function readAddon(input: unknown): Addon {
+interface CatalogResult {
+  methodVersion: string;
+  evidenceCollectedAt: string;
+  observationsAsOf: string;
+  client: { name: string; interface: number };
+  task: string;
+  assessments: Assessment[];
+}
+
+interface SnapshotEntry {
+  id: string;
+  repository: { value: { url: string } };
+}
+
+export function sourceUrl(value: string): string {
+  const url = URL.parse(value);
   if (
-    typeof input !== "object" ||
-    input === null ||
-    !("name" in input) ||
-    typeof input.name !== "string" ||
-    !input.name.trim() ||
-    !("summary" in input) ||
-    typeof input.summary !== "string" ||
-    !input.summary.trim() ||
-    !("source" in input) ||
-    typeof input.source !== "string"
+    !url ||
+    !["https:", "http:"].includes(url.protocol) ||
+    url.username ||
+    url.password
   ) {
-    throw new Error("Expected an add-on name, summary, and source URL");
+    throw new Error("Expected an HTTP(S) source URL without credentials");
   }
-
-  const url = URL.parse(input.source);
-  if (!url || url.protocol !== "https:" || url.username || url.password) {
-    throw new Error("Add-on source must be an HTTPS URL without credentials");
-  }
-
-  return { name: input.name, summary: input.summary, source: url.href };
+  return url.href;
 }
 
-export function loadCatalog(): Addon[] {
-  return fixture.map(readAddon);
+function projectSourceUrl(value: string): string {
+  const url = sourceUrl(value);
+  if (!url.startsWith("https:")) {
+    throw new Error("Add-on project source must be an HTTPS URL");
+  }
+  return url;
+}
+
+export function buildCatalog(
+  evidence: { addons: SnapshotEntry[] },
+  judgments: unknown,
+) {
+  // The engine, not the presentation, determines eligibility and order.
+  const result = assessEvidence(evidence, judgments) as CatalogResult;
+  const sources = new Map(
+    evidence.addons.map((addon) => [
+      addon.id,
+      projectSourceUrl(addon.repository.value.url),
+    ]),
+  );
+  return {
+    ...result,
+    assessments: result.assessments.map((assessment) => {
+      const source = sources.get(assessment.addonId);
+      if (!source) throw new Error("Missing source for assessed add-on");
+      return { ...assessment, source };
+    }),
+  };
+}
+
+export function loadCatalog() {
+  return buildCatalog(snapshot, observations);
+}
+
+export function formatNumber(value: number) {
+  return Number(value.toFixed(1)).toString();
+}
+
+export function evidenceDate(value: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(value));
 }

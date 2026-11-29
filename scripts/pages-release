@@ -16,6 +16,7 @@ api() {
 
 verify_production() {
   local expected=$1
+  shift
   local deployment
   for _ in {1..6}; do
     if deployment=$(api "$project_url" |
@@ -23,7 +24,7 @@ verify_production() {
         .result.canonical_deployment
         | select(.deployment_trigger.metadata.commit_hash == $sha and .latest_stage.status == "success")
         | {id, url, revision: .deployment_trigger.metadata.commit_hash}
-      ') && node scripts/http-contract.mjs "$production_url" "$expected" --health; then
+      ') && node scripts/http-contract.mjs "$production_url" "$expected" "$@"; then
       printf '%s\n' "$deployment"
       return 0
     fi
@@ -59,7 +60,7 @@ case "$1" in
     revision=$(api "$deployment_url" |
       jq -er '.result | select(.environment == "production" and .latest_stage.status == "success") | .deployment_trigger.metadata.commit_hash')
     api --request POST "$deployment_url/rollback" | jq -e '.result | {id, url}'
-    verify_production "$revision"
+    verify_production "$revision" --health
     ;;
   *) printf 'Usage: %s {deploy BUNDLE|rollback DEPLOYMENT_ID}\n' "$0" >&2; exit 2 ;;
 esac

@@ -97,6 +97,29 @@ describe("independent scoring oracle", () => {
 });
 
 describe("assessment evidence contract", () => {
+  it("replays the launch inventory cohort without replacing calibration evidence", () => {
+    const launchSnapshot = read("evidence/snapshots/inventory-launch.json");
+    const launchObservations = read(
+      "evidence/observations/inventory-launch.json",
+    );
+    expect(launchSnapshot.addons.slice(0, snapshot.addons.length)).toEqual(
+      snapshot.addons,
+    );
+    expect(
+      launchObservations.addons.slice(0, observations.addons.length),
+    ).toEqual(observations.addons);
+    const launch = assessEvidence(launchSnapshot, launchObservations);
+    expect(launch.assessments.length).toBeGreaterThanOrEqual(12);
+    for (const item of launch.assessments) {
+      expect(Number.isFinite(item.score)).toBe(true);
+      expect(item.compatibility.status).toBe("declared");
+      expect(item.compatibility.runtime.status).toBe("unknown");
+      expect(item.dimensions.every((dimension) => dimension.observation)).toBe(
+        true,
+      );
+    }
+  });
+
   it("replays all four accepted manual judgments from the real saved snapshot", () => {
     const actual = assessEvidence(snapshot, observations);
     expect(actual.methodVersion).toBe(fixtures.methodVersion);
