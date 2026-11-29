@@ -1,0 +1,96 @@
+---
+import type { BehaviorEvidenceView } from "../lib/behavior";
+import { evidenceDate, sourceUrl } from "../lib/catalog";
+interface Props {
+  evidence: BehaviorEvidenceView;
+}
+const { evidence } = Astro.props;
+const outcomeLabels = {
+  pass: "Passed",
+  fail: "Failed",
+  unsupported: "Unavailable",
+};
+---
+
+<section class="behavior-evidence" aria-label="Independent behavior evidence">
+  <h4>Independent behavior evidence</h4>
+  <p>
+    {evidence.label}. A simulation does not establish that an add-on works in
+    the game. Unavailable tests are not incompatibility.
+  </p>
+  {evidence.runs.map((run) => (
+    <div
+      class="run"
+      data-behavior-run={run.source}
+      data-behavior-stale={run.stale ? "yes" : "no"}
+    >
+      <p>
+        <strong>
+          {run.stale ? "Different revision · " : ""}Simulated test record
+        </strong>{" "}
+        · {evidenceDate(run.observedAt)}
+      </p>
+      <p>
+        {run.client.name} · Interface {run.client.interface}
+        {run.client.build && <> · Emulated build {run.client.build}</>}
+        {run.client.apiBuild && (
+          <> · Client API source build {run.client.apiBuild}</>
+        )}{" "}
+        · Revision <code>{run.revision.slice(0, 10)}</code>
+      </p>
+      <p>
+        <a href={sourceUrl(run.harness.sourceUrl)}>{run.harness.name}</a>{" "}
+        {run.harness.version} (<code>{run.harness.revision.slice(0, 12)}</code>)
+        · Scenarios v{run.scenarioVersion} ·{" "}
+        <a
+          href={`https://github.com/efileger/wow-signal/blob/main/${run.source}`}
+        >
+          Full test record
+        </a>
+      </p>
+      <ul>
+        {run.scenarios.map((scenario) => (
+          <li
+            data-behavior-scenario={scenario.id}
+            data-behavior-outcome={scenario.outcome}
+          >
+            <strong>
+              {scenario.label}: {outcomeLabels[scenario.outcome]}
+            </strong>{" "}
+            — {scenario.detail}
+          </li>
+        ))}
+      </ul>
+      <p>
+        <strong>Limitations:</strong> {run.limitations.join(" ")}
+      </p>
+    </div>
+  ))}
+</section>
+<style>
+  .behavior-evidence {
+    margin: 0.25rem 1.25rem 1rem;
+    padding: 1rem;
+    border: 1px solid #344a57;
+    border-radius: 0.5rem;
+    color: #c8d5da;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+  h4,
+  p {
+    margin: 0;
+  }
+  p + p,
+  h4 + p,
+  .run {
+    margin-top: 0.35rem;
+  }
+  .run {
+    border-top: 1px solid #344a57;
+    padding-top: 0.5rem;
+  }
+  ul {
+    padding-left: 1.3rem;
+  }
+</style>

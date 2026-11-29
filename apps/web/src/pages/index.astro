@@ -12,8 +12,12 @@ import {
   styleLabels,
 } from "../lib/player-view";
 import { freshnessText } from "../lib/evidence-freshness";
+import BehaviorEvidence from "../components/BehaviorEvidence.astro";
+import BehaviorSummary from "../components/BehaviorSummary.astro";
+import { loadBehavior } from "../lib/behavior";
 
 const catalog = loadCatalog();
+const behavior = loadBehavior(catalog);
 const labels: Record<string, string> = {
   defaultPath: "Ease of getting started",
   scope: "Inventory task fit",
@@ -151,6 +155,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
                         >
                           {compatibilityLabels[addon.compatibility.status]}
                         </span>
+                        <BehaviorSummary evidence={behavior[addon.addonId]} />
                         {profile ? (
                           <>
                             <p class="style-label">
@@ -276,6 +281,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
                         </a>
                       </p>
                     </div>
+                    <BehaviorEvidence evidence={behavior[addon.addonId]} />
                     <div class="dimensions">
                       {addon.dimensions.map((dimension) => (
                         <section

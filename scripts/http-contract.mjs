@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { assessEvidence } from "./assess-evidence.mjs";
+import {
+  assertBehaviorContent,
+  loadBehaviorContract,
+} from "./behavior-contract.mjs";
 
 const [baseUrl, revision, mode] = process.argv.slice(2);
 assert.ok(
@@ -33,6 +37,7 @@ if (mode !== "--health") {
     ),
   );
   const expected = assessEvidence(snapshot, observations);
+  const behavior = await loadBehaviorContract(expected);
   assert.ok(
     expected.assessments.filter(
       ({ score, compatibility }) =>
@@ -61,6 +66,10 @@ if (mode !== "--health") {
     const content = body.slice(
       row.index,
       rows[index + 1]?.index ?? body.length,
+    );
+    assertBehaviorContent(
+      content,
+      behavior[expected.assessments[index].addonId],
     );
     const detailsStart = content.indexOf("<details");
     assert.ok(detailsStart > 0, "Assessment details are disclosed on demand");
