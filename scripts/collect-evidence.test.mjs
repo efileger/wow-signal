@@ -10,6 +10,22 @@ const repos = [
   ["Cidan/BetterBags", 716469792, "BetterBags_Camelot.toc"],
   ["APGM82/BagsForever", 1411699833, "BagsForever/BagsForever.toc"],
   ["ajkatz/AKForeverBags", 1379284941, "AKForeverBags.toc"],
+  ["Shweep8/bagsmith", 1448404926, "BagSmith/BagSmith.toc"],
+  ["gsnerf/Baud-Bag", 77284675, "BaudBag.toc"],
+  ["doadin/Baggins", 220860568, "Baggins.toc"],
+  [
+    "Bleakfiber/BleakfibersBags-Forever",
+    1411053455,
+    "BleakfibersBags-Forever/BleakfibersBags-Forever.toc",
+  ],
+  ["bdotqw/Warpee", 1351558104, "Warpee.toc"],
+  ["SeanShaffer88/Rummage", 1432516620, "Rummage/Rummage.toc"],
+  ["lancem87/SimpleBagList", 1457399136, "SimpleBagList.toc"],
+  [
+    "CrobIT-Solution/AdiBagsForever",
+    1453370109,
+    "AdiBags_FE/AdiBags_FE_Camelot.toc",
+  ],
 ];
 const sha = "a".repeat(40);
 const observedAt = "2026-11-25T00:00:00.000Z";
@@ -75,7 +91,9 @@ function fixtureFetch({ failure, malformed = false, rateLimit = false } = {}) {
         : response({
             encoding: "base64",
             content: Buffer.from(
-              "## Interface: 16001, 120000\n## Notes: discarded source text\n",
+              slug === "doadin/Baggins"
+                ? "## Interface: 120105\n## Interface-Forever: 16001\n## Notes: discarded source text\n"
+                : "## Interface: 16001, 120000\n## Notes: discarded source text\n",
             ).toString("base64"),
           });
     if (path === "/contents/.github/workflows")
@@ -101,7 +119,7 @@ async function outputDirectory() {
 }
 
 describe("GitHub evidence contract", () => {
-  it("collects four bounded public observations, distinguishing missing and zero", async () => {
+  it("collects twelve bounded public observations, distinguishing missing and zero", async () => {
     const { fetcher, requests } = fixtureFetch();
     const result = await collectEvidence({ fetcher, clock });
     expect(result.schemaVersion).toBe(1);
@@ -109,7 +127,7 @@ describe("GitHub evidence contract", () => {
     expect(result.addons.map((addon) => addon.id)).toEqual(
       repos.map(([, id]) => `github:${id}`),
     );
-    expect(requests).toHaveLength(20);
+    expect(requests).toHaveLength(60);
     const [bagnon, betterBags, , ak] = result.addons;
     expect(bagnon.repository.value).toMatchObject({
       stars: 0,
@@ -143,6 +161,10 @@ describe("GitHub evidence contract", () => {
       },
     });
     expect(ak.clientDeclaration.value).toBeNull();
+    expect(
+      result.addons.find((addon) => addon.name === "Baggins").clientDeclaration
+        .value,
+    ).toEqual([120105, 16001]);
     expect(betterBags.workflows.value).toEqual(["tests.yml"]);
     expect(bagnon.workflows.value).toBeNull();
     expect(JSON.stringify(result)).not.toContain("discarded source text");

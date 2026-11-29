@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// Curated repository identities and manifest paths selected in issue #9.
+// Curated repository identities and manifest paths for the inventory cohort.
 const cohort = [
   ["Bagnon", "Jaliborc/Bagnon", 905553, "Bagnon.toc"],
   ["BetterBags", "Cidan/BetterBags", 716469792, "BetterBags_Camelot.toc"],
@@ -15,6 +15,29 @@ const cohort = [
     "BagsForever/BagsForever.toc",
   ],
   ["AKForeverBags", "ajkatz/AKForeverBags", 1379284941, "AKForeverBags.toc"],
+  ["BagSmith", "Shweep8/bagsmith", 1448404926, "BagSmith/BagSmith.toc"],
+  ["Baud Bag", "gsnerf/Baud-Bag", 77284675, "BaudBag.toc"],
+  ["Baggins", "doadin/Baggins", 220860568, "Baggins.toc"],
+  [
+    "Bleakfiber’s Bags",
+    "Bleakfiber/BleakfibersBags-Forever",
+    1411053455,
+    "BleakfibersBags-Forever/BleakfibersBags-Forever.toc",
+  ],
+  ["Warpee", "bdotqw/Warpee", 1351558104, "Warpee.toc"],
+  ["Rummage", "SeanShaffer88/Rummage", 1432516620, "Rummage/Rummage.toc"],
+  [
+    "Simple Bag List",
+    "lancem87/SimpleBagList",
+    1457399136,
+    "SimpleBagList.toc",
+  ],
+  [
+    "AdiBagsForever",
+    "CrobIT-Solution/AdiBagsForever",
+    1453370109,
+    "AdiBags_FE/AdiBags_FE_Camelot.toc",
+  ],
 ];
 
 const isRecord = (value) =>
@@ -81,7 +104,9 @@ function declaredInterfaces(file) {
   if (file.encoding !== "base64" || !isText(file.content)) return null;
   const text = Buffer.from(file.content, "base64").toString("utf8");
   const declarations = [
-    ...text.matchAll(/^\uFEFF?##[ \t]*Interface:[ \t]*([^\r\n]*)/gim),
+    ...text.matchAll(
+      /^\uFEFF?##[ \t]*Interface(?:-Forever)?:[ \t]*([^\r\n]*)/gim,
+    ),
   ];
   const ids = declarations.flatMap((match) =>
     match[1].split(",").map((value) => value.trim()),

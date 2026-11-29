@@ -27,7 +27,7 @@ The project owner starts and stops work through Codex, including requests to pro
 - The coordinator tracks progress in the issues, arranges independent review, resolves integration conflicts, and advances ready work through the existing PR and CI workflow within granted authority. Do not wait for owner input on routine engineering choices. Escalate material product or architecture decisions and blockers that cannot be resolved independently; continue other issues.
 - Stop taking new work when the authorized batch is exhausted or the owner says stop; tell active workers to stop as directed, preserve their work, and summarize completed, in-progress, and blocked issues with next actions. Do not expand the batch without authorization.
 
-Use the existing Cloud checkout as the base. Create branches or external GitHub artifacts within the authority given for the task. No new orchestration service is required to follow this workflow.
+Use the existing Cloud checkout as the base. Create branches or external GitHub artifacts within the authority given for the task. No new orchestration service is required to follow this workflow. If the checkout can read GitHub but has no CLI write credentials, use the authenticated GitHub connector to publish the reviewed tree on its issue branch. Verify the remote tree matches the locally tested content before opening or updating the PR; never bypass the required check or request credentials merely for convenience.
 
 ## Verification and delivery
 
