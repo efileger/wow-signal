@@ -1,6 +1,6 @@
 # Current architecture
 
-`apps/web` is the sole deployable. Astro reads the checked-in launch snapshot and manual observations at build time, runs the v0.1 assessment engine, and renders the ranked comparison and individual evidence into static files. The release metadata route identifies the Git commit baked into the built site. Cloudflare Pages serves the immutable file set. There is no external catalog provider, database, or server process in production.
+`apps/web` is the sole deployable. Astro reads the checked-in launch snapshot and manual observations at build time, runs the versioned assessment engine (currently v0.2), and renders the ranked comparison and individual evidence into static files. The release metadata route identifies the Git commit baked into the built site. Cloudflare Pages serves the immutable file set. There is no external catalog provider, database, or server process in production.
 
 Codex Cloud and GitHub Actions use Node 24.22.3, npm 11.19.1, Python 3.12.14, and uv 0.13.9. The npm and uv lockfiles pin dependencies. Setup downloads Task, Gitleaks, and actionlint from their release projects and verifies the pinned archive checksums. The supported setup targets are Linux x86-64 and arm64.
 
@@ -24,19 +24,40 @@ Manifest interface IDs are declarations, not observed compatibility; workflow fi
 
 ## Generate a replayable assessment
 
-Run the v0.1 engine against the checked-in launch evidence and manual observations used by the site:
+Run the current v0.2 method against the checked-in launch evidence and manual observations used by the site:
 
 ```sh
 mkdir -p .cache/assessment
 node scripts/assess-evidence.mjs \
   evidence/snapshots/inventory-launch.json \
-  evidence/observations/inventory-launch.json \
+  evidence/observations/inventory-launch-v0.2.json \
   > .cache/assessment/inventory.json
 ```
 
-The engine is offline; the standalone command writes replayable results to stdout and does not deploy the site. The original November 25 calibration pair remains preserved. The input observation schema v1 joins to the snapshot by stable add-on ID. Each manually judged criterion carries a 0–3 or null rating, assessed revision, rationale, and one or more HTTP(S) sources with observation date and type (`claimed`, `inspected`, or `observed`). An observation may be explicitly stale or conflicting; a different revision is stale automatically. No arbitrary age cutoff is defined. A strong release-verification rating requires documented passing checks on the assessed revision, not merely a workflow filename or claim. Missing or unresolved ratings do not count as zero. A separate optional directly observed runtime outcome addresses compatibility; a manifest declaration alone is provisional. Neither popularity nor contribution volume supplies ratings.
+The engine is offline; the standalone command writes replayable results to stdout and does not deploy the site. The original November 25 calibration pair and v0.1 launch observations remain preserved. To replay the launch method, use `evidence/observations/inventory-launch.json` instead. An observation set with no `methodVersion` uses v0.1; v0.2 sets it explicitly. Unknown versions are rejected. The input observation schema v1 joins to the snapshot by stable add-on ID. Each manually judged criterion carries a 0–3 or null rating, assessed revision, rationale, and one or more HTTP(S) sources with observation date and type (`claimed`, `inspected`, or `observed`). An observation may be explicitly stale or conflicting; a different revision is stale automatically. No arbitrary age cutoff is defined. A strong release-verification rating requires documented passing checks on the assessed revision, not merely a workflow filename or claim. Missing or unresolved ratings do not count as zero. A separate optional directly observed runtime outcome addresses compatibility; a manifest declaration alone is provisional. Neither popularity nor contribution volume supplies ratings.
 
 The generated JSON keeps the input snapshot and observation dates, assessed revision, evidence pointers, task, client, method version, and each dimension's effective rating and source observation. Assessment as-of is the later input date, never the execution time. The estimate uses the accepted 60/40 purpose/engineering split even with missing evidence within a pillar; no overall score is published when either pillar lacks a judgment. Coverage by pillar and overall, and the full-score range implied by missing evidence, accompany each provisional estimate. An incompatible add-on is ineligible regardless of score. Result order is provisional, with stable ID tie-breaking, not a definitive ranking. The scope is the Forever simple unified bags/search task; other jobs need their own judgments.
+
+### v0.2 documentation and developer experience
+
+Documentation retains its 10% weight within the 40% engineering pillar. Inspect the add-on's public repository at the assessed revision, starting with its README and following named documentation paths. Record both reader checks, rationale, dated sources and gaps; use `readerChecks.player` and `readerChecks.contributor` in the documentation observation. They are manual evidence judgments, not automated readability metrics or proof of in-game behavior.
+
+| Player task | Anchor                                                                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0           | Inspected sources provide no usable player guidance (for example, a CI-only README).                                                                            |
+| 1           | Partial guidance, but major gaps in finding purpose, installing or getting started.                                                                             |
+| 2           | Core player path is discoverable, but meaningful navigation friction, unclear scope, or missing configuration, limitations or recovery guidance remains.        |
+| 3           | Clear purpose, install and first-use path, settings, relevant limitations and help/recovery; deeper reference material is navigable without reading everything. |
+
+| Contributor onboarding | Anchor                                                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0                      | Inspected sources provide no usable onboarding guidance.                                                                                           |
+| 1                      | Some contributor context or tooling is documented, but setup or validation steps are incomplete.                                                   |
+| 2                      | Discoverable developer entry point, relevant tool/environment prerequisites, and a concrete local validation command or reproducible manual check. |
+
+Use unknown (`null`) instead of zero if the inspection cannot establish an anchor. The documentation rating follows the player anchor except that a player 3 requires contributor 2 to retain 3; contributor 0 or 1 yields 2 and unknown contributor evidence yields unknown (the missing evidence could change the rating). An unknown player check always yields unknown. A 0 is observed missing or unusable guidance, not an inaccessible source. The engine validates the recorded rating against these checks. A short quick start can score 3; so can long but well-organized documentation with an actionable entry point and linked detail. No word count cutoff, author/tool inference, or independent test credit follows from documentation alone.
+
+See the [v0.2 launch observations](../../evidence/observations/inventory-launch-v0.2.json) for the twelve pinned judgments and [issue #30](https://github.com/efileger/wow-signal/issues/30) for calibration and weight sensitivity. Keep purpose fit, maintenance and release verification unchanged when only documentation is reassessed.
 
 The [independent fixtures](../../evidence/fixtures/README.md) test the calculations and evidence contract using the checked-in snapshot and synthetic cases; run `npm run test:unit`. See [issue #10](https://github.com/efileger/wow-signal/issues/10) for the accepted calibration and its in-game validation gaps. Refresh automation and independent in-game validation remain separate work.
 

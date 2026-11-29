@@ -1,0 +1,1330 @@
+{
+  "schemaVersion": 1,
+  "task": "simple unified bags and search",
+  "clientInterface": 16001,
+  "asOf": "2026-11-29",
+  "addons": [
+    {
+      "addonId": "github:905553",
+      "criteria": {
+        "defaultPath": {
+          "rating": 2,
+          "revision": "28df239e8eeaf634f247dfc5cd34be19aa254d5b",
+          "rationale": "Inventory toggles, search and sort are enabled by default; runtime behavior and packaged Forever build unverified.",
+          "sources": [
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/blob/28df239e8eeaf634f247dfc5cd34be19aa254d5b/src/defaults.lua#L11-L35",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 3,
+          "revision": "28df239e8eeaf634f247dfc5cd34be19aa254d5b",
+          "rationale": "Unified inventory and related bank/guild/vault features serve the inventory job.",
+          "sources": [
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/blob/28df239e8eeaf634f247dfc5cd34be19aa254d5b/src/defaults.lua#L11-L35",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "28df239e8eeaf634f247dfc5cd34be19aa254d5b",
+          "rationale": "Cross-character search is a meaningful adjacent task; stock combined bags may suffice for basic search.",
+          "sources": [
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/blob/28df239e8eeaf634f247dfc5cd34be19aa254d5b/src/defaults.lua#L11-L35",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": null,
+          "revision": "28df239e8eeaf634f247dfc5cd34be19aa254d5b",
+          "rationale": "No GitHub release or matching public check established; external checks unknown.",
+          "sources": [
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": 2,
+          "revision": "28df239e8eeaf634f247dfc5cd34be19aa254d5b",
+          "rationale": "Forever fixes in changelog and one prompt issue response; wider responsiveness unknown.",
+          "sources": [
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/blob/28df239e8eeaf634f247dfc5cd34be19aa254d5b/Changelog.md",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/issues/2224#issuecomment-7012895150",
+              "type": "observed",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 1,
+          "revision": "28df239e8eeaf634f247dfc5cd34be19aa254d5b",
+          "rationale": "Player (1/3): README has a concise purpose statement and install, community and wiki links; it describes search and customization but no pinned first-use/configuration steps or Forever-specific limits. The linked wiki is not revision-pinned. Contributor (1/2): A developer API/wiki link and pinned source tree are present, but no checked-in setup or validation instructions were found.",
+          "sources": [
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/blob/28df239e8eeaf634f247dfc5cd34be19aa254d5b/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/blob/28df239e8eeaf634f247dfc5cd34be19aa254d5b/Description.html",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Jaliborc/Bagnon/tree/28df239e8eeaf634f247dfc5cd34be19aa254d5b",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 1,
+            "contributor": 1
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:716469792",
+      "criteria": {
+        "defaultPath": {
+          "rating": 1,
+          "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "rationale": "Search enabled without custom categories; vendor/guild-bank replacements and extra interactions broaden defaults; flavor-specific behavior unknown.",
+          "sources": [
+            {
+              "url": "https://github.com/Cidan/BetterBags/blob/a1116a1a583aaea382335be4a618217c2c9d0e65/core/constants.lua#L765-L848",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/Cidan/BetterBags/blob/a1116a1a583aaea382335be4a618217c2c9d0e65/core/database.lua#L22-L40",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "rationale": "Category organization is coherent but broader than simple bags/search.",
+          "sources": [
+            {
+              "url": "https://github.com/Cidan/BetterBags/blob/a1116a1a583aaea382335be4a618217c2c9d0e65/core/constants.lua#L1102-L1106",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/Cidan/BetterBags/blob/a1116a1a583aaea382335be4a618217c2c9d0e65/core/constants.lua#L765-L848",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 1,
+          "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "rationale": "Advanced categories are useful for a different player task; limited demonstrated benefit for simple search.",
+          "sources": [
+            {
+              "url": "https://github.com/Cidan/BetterBags/blob/a1116a1a583aaea382335be4a618217c2c9d0e65/core/constants.lua#L1102-L1106",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 3,
+          "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "rationale": "Lua and Go checks and release workflow passed for v0.9.5 at the assessed revision.",
+          "sources": [
+            {
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224349578",
+              "type": "observed",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224369584",
+              "type": "observed",
+              "observedAt": "2026-11-25"
+            }
+          ],
+          "checkOutcome": "passed"
+        },
+        "maintenance": {
+          "rating": 2,
+          "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "rationale": "Prompt owner response in sampled issue; still open and review coverage unknown.",
+          "sources": [
+            {
+              "url": "https://github.com/Cidan/BetterBags/issues/1375",
+              "type": "observed",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 2,
+          "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "rationale": "Player (2/3): README gives distribution links, screenshots, bag navigation, search and performance help; its supported-client opening omits Forever, while Forever-specific information is buried in the experimental view section. This is not a clear Forever quick start. Contributor (2/2): The spec/README.md supplies Lua 5.1, tool installation, busted commands, test layout and examples; it is discoverable in the spec directory.",
+          "sources": [
+            {
+              "url": "https://github.com/Cidan/BetterBags/blob/a1116a1a583aaea382335be4a618217c2c9d0e65/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Cidan/BetterBags/blob/a1116a1a583aaea382335be4a618217c2c9d0e65/spec/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 2,
+            "contributor": 2
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1411699833",
+      "criteria": {
+        "defaultPath": {
+          "rating": 1,
+          "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+          "rationale": "Unified bags/bank enabled, but automatic junk selling is on by default; unrelated transactional side effect.",
+          "sources": [
+            {
+              "url": "https://github.com/APGM82/BagsForever/blob/deaad5a278e455e573a33c483ee81b777812d6c0/BagsForever/BagsForever.lua#L19-L36",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+          "rationale": "Focused bag functionality with unrelated automatic selling by default.",
+          "sources": [
+            {
+              "url": "https://github.com/APGM82/BagsForever/blob/deaad5a278e455e573a33c483ee81b777812d6c0/BagsForever/BagsForever.lua#L19-L36",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/APGM82/BagsForever/blob/deaad5a278e455e573a33c483ee81b777812d6c0/README.md",
+              "type": "claimed",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": null,
+          "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+          "rationale": "No demonstrated improvement over the direct alternative yet.",
+          "sources": [
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": null,
+          "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+          "rationale": "No matching public release checks established; private testing unknown.",
+          "sources": [
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+          "rationale": "No representative issue-response sample; low activity alone is not adverse evidence.",
+          "sources": [
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 2,
+          "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+          "rationale": "Player (3/3): README immediately identifies Forever, explains ordinary bag keys, search, sort and gear/options in plain language, gives exact install steps and /bf reset for recovery. No broad support promise is needed. Contributor (0/2): Pinned repository tree contains README and changelog, but no contributor setup or documented validation path was found.",
+          "sources": [
+            {
+              "url": "https://github.com/APGM82/BagsForever/blob/deaad5a278e455e573a33c483ee81b777812d6c0/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/APGM82/BagsForever/tree/deaad5a278e455e573a33c483ee81b777812d6c0",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 3,
+            "contributor": 0
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1379284941",
+      "criteria": {
+        "defaultPath": {
+          "rating": 2,
+          "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "rationale": "Uses native combined-view/search, may require stock preference enabled; reagent merge and key opening adjacent to job.",
+          "sources": [
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/README.md#L28-L62",
+              "type": "claimed",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/Core.lua#L182-L192",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 3,
+          "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "rationale": "Purposeful native bag enhancement, with reagent grouping and related sorting.",
+          "sources": [
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/Core.lua#L182-L192",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/README.md#L28-L62",
+              "type": "claimed",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "rationale": "Preserves native UI and addresses missing reagent integration; stock alone may suffice.",
+          "sources": [
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/README.md#L28-L62",
+              "type": "claimed",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 3,
+          "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "rationale": "Lua test job passed and gates packaging at v0.5.1 assessed revision.",
+          "sources": [
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/actions/runs/43508297314/job/132171588273",
+              "type": "observed",
+              "observedAt": "2026-11-25"
+            },
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/.github/workflows/release.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ],
+          "checkOutcome": "passed"
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "rationale": "No review or issue-response evidence sampled.",
+          "sources": [
+            {
+              "url": "https://github.com/efileger/wow-signal/issues/10",
+              "type": "inspected",
+              "observedAt": "2026-11-25"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 2,
+          "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "rationale": "Player (2/3): README Install gives a release path and /fbags; the purpose is initially only “bag window fixes”, followed by benchmark history before a concrete reagent-bag explanation. Commands and limitations are split across detailed implementation and diagnostic sections without a quick-start index. docs/LISTING.md is a clearer player summary with defaults and community help, but is not linked as the player entry point. Contributor (2/2): README Development and tests/run.lua give root-relative Lua scenario and benchmark commands and describe mocked coverage; release workflow is linked. No tests were executed in this review.",
+          "sources": [
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/docs/LISTING.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/ajkatz/AKForeverBags/blob/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/tests/run.lua",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 2,
+            "contributor": 2
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1448404926",
+      "criteria": {
+        "defaultPath": {
+          "rating": 2,
+          "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+          "rationale": "One searchable list is the default; separate bag windows, automatic sales and auto-confirmation are disabled. The default-on loot-space helper may destroy lower-quality items without confirmation when explicitly acted on (not automatically). Fresh-profile usability remains untested.",
+          "sources": [
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/BagSmith/Core/Settings.lua#L59-L88",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/BagSmith/Core/Settings.lua#L106-L123",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/README.md#L8-L22",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/BagSmith/Core/MakeRoom.lua#L1840-L1846",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+          "rationale": "Unified bags, bank and search fit the job; spreadsheet sections and optional disenchant/confirmation helpers broaden it.",
+          "sources": [
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/README.md#L8-L25",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/BagSmith/Core/Settings.lua#L106-L123",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+          "rationale": "List columns, saved views and character inventory are concrete alternatives to stock combined bags; usefulness for this simple task is not measured.",
+          "sources": [
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/README.md#L8-L25",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/BagSmith/Core/Settings.lua#L35-L57",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 3,
+          "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+          "rationale": "The mock-client Lua test suite passed on the exact v1.12.1 commit. Not a real-client compatibility test or evidence that release publishing waits for tests.",
+          "sources": [
+            {
+              "url": "https://github.com/Shweep8/bagsmith/actions/runs/46266003247",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/.github/workflows/tests.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "checkOutcome": "passed"
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/Shweep8/bagsmith/tree/e9420c7d55f431a6420e6628de110397fd274dcf",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 3,
+          "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+          "rationale": "Player (3/3): README starts with a clear list/grid purpose and download link, then installation, settings command, optional companion, support and separate detailed plugin documentation. Dependencies and alpha status are explicit. Contributor (2/2): README links contribution/API documents and gives dependency and runnable commands; CONTRIBUTING.md and tests/README.md say where to add tests and distinguish mock and game behavior.",
+          "sources": [
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/CONTRIBUTING.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Shweep8/bagsmith/blob/e9420c7d55f431a6420e6628de110397fd274dcf/tests/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 3,
+            "contributor": 2
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:77284675",
+      "criteria": {
+        "defaultPath": {
+          "rating": 2,
+          "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "rationale": "Bag-set restoration enables and joins bags when split settings are absent; item search exists and automatic junk sale is off. Fresh Forever experience is untested.",
+          "sources": [
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/config/Config.lua#L66-L93",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/frames/BaudBagSearchFrame.xml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/config/ConfigOptions.lua#L36-L41",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 3,
+          "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "rationale": "Joining and displaying selectable bags and bank containers directly serves the target job; optional appearances and junk sale are separate from defaults.",
+          "sources": [
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/BaudBag.toc",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/config/ConfigOptions.lua#L36-L51",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/config/Config.lua#L66-L93",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "rationale": "Selective bag joining offers a layout choice beyond stock combined bags; benefit depends on whether separate specialty bags are wanted.",
+          "sources": [
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/config/Config.lua#L66-L93",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/BaudBag.toc",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 1,
+          "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "rationale": "The exact release packaging workflow passed, but it runs a packager rather than executable behavior checks.",
+          "sources": [
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/actions/runs/43503846084",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/.github/workflows/release.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/tree/ea7474fc86b1e3552273ed5248882805c4a990dc",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 1,
+          "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "rationale": "Player (1/3): Pinned changelog identifies Forever support and bag behavior through individual changes. No player README, install path, first-use steps or help entry point was found in the tree. Contributor (1/2): docs/DevReadMe.txt describes coding conventions, configuration structure and events, but not contributor setup or a validation command.",
+          "sources": [
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/CHANGELOG.txt",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/blob/ea7474fc86b1e3552273ed5248882805c4a990dc/docs/DevReadMe.txt",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/gsnerf/Baud-Bag/tree/ea7474fc86b1e3552273ed5248882805c4a990dc",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 1,
+            "contributor": 1
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:220860568",
+      "criteria": {
+        "defaultPath": {
+          "rating": 2,
+          "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "rationale": "Fresh defaults override ordinary bags, preserve stock bank, compress stacks and show category sections. Search is implemented; category-driven first use is broader than the simple job and not runtime-tested.",
+          "sources": [
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/Baggins-Options.lua#L649-L672",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/Baggins-Search.lua#L110-L151",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "rationale": "Virtual categorized bags and item search cover inventory; default category/compression features are broader than needed for simple unified bags.",
+          "sources": [
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/Baggins.toc#L8-L12",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/Baggins-Options.lua#L649-L672",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 1,
+          "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "rationale": "Virtual sections and advanced search are distinct, but evidence does not establish an advantage for basic combined-bag search versus stock or simpler replacements.",
+          "sources": [
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/Baggins-Search.lua#L110-L151",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/Baggins-Options.lua#L649-L672",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 2,
+          "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "rationale": "Exact v6.0.0 revision passed LuaCheck and a release build including a Forever packaging step. Static lint and packaging are useful, but no executable game-behavior checks established.",
+          "sources": [
+            {
+              "url": "https://github.com/doadin/Baggins/actions/runs/44716351479",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/actions/runs/44714997637",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/.github/workflows/check.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/.github/workflows/build.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/doadin/Baggins/tree/8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 0,
+          "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "rationale": "Player (0/3): Pinned README is only a CI badge; the tree has no player-facing purpose, setup, first-use or troubleshooting guide. Source is not a substitute for a player guide. Contributor (1/2): The .travis.yml recipe identifies luacheck and a command, but no contributor setup/validation guide was found.",
+          "sources": [
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/blob/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/.travis.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/doadin/Baggins/tree/8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 0,
+            "contributor": 1
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1411053455",
+      "criteria": {
+        "defaultPath": {
+          "rating": 1,
+          "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "rationale": "Unified grid and search ship by default, but both automatic junk sale and repair are enabled. Ordinary vendor visits therefore have off-task defaults.",
+          "sources": [
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/blob/b1e5e07c397c702205edb9e5b025b1911a99fcee/BleakfibersBags-Forever/Config.lua#L6-L44",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/blob/b1e5e07c397c702205edb9e5b025b1911a99fcee/BleakfibersBags-Forever/Core.lua#L104-L112",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "rationale": "Bags, bank, categories and cached inventory serve the job, but automatic vendor actions broaden default behavior.",
+          "sources": [
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/blob/b1e5e07c397c702205edb9e5b025b1911a99fcee/README.md",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/blob/b1e5e07c397c702205edb9e5b025b1911a99fcee/BleakfibersBags-Forever/Config.lua#L6-L44",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "rationale": "Offline bank cache and account-wide tooltip counts provide useful adjacent information; no measured advantage for basic search.",
+          "sources": [
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/blob/b1e5e07c397c702205edb9e5b025b1911a99fcee/BleakfibersBags-Forever/Config.lua#L15-L21",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/blob/b1e5e07c397c702205edb9e5b025b1911a99fcee/README.md",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": null,
+          "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "rationale": "No revision-matched public workflow run established; private or manual testing is unknown.",
+          "sources": [
+            {
+              "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever/actions/runs?head_sha=b1e5e07c397c702205edb9e5b025b1911a99fcee",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/tree/b1e5e07c397c702205edb9e5b025b1911a99fcee",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 2,
+          "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "rationale": "Player (2/3): README identifies the standalone Forever replacement; table of contents links install, configuration and slash commands, with reset and optional controls. Installation path is documented but no meaningful Forever limitations or troubleshooting/support route is given; the support heading only contains license terms. Contributor (0/2): Pinned tree has player README and changelogs, but no contributor setup or validation guide was found.",
+          "sources": [
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/blob/b1e5e07c397c702205edb9e5b025b1911a99fcee/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever/tree/b1e5e07c397c702205edb9e5b025b1911a99fcee",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 2,
+            "contributor": 0
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1351558104",
+      "criteria": {
+        "defaultPath": {
+          "rating": 2,
+          "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "rationale": "Plain-grid and search are available; automatic selling is off. The keyring is hidden initially and favorites/recent rows ship enabled; basic usability is not independently tested.",
+          "sources": [
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/Core/Core.lua#L24-L44",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/Core/Core.lua#L95-L115",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/README.md",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "rationale": "One-window bags, bank and search fit; themes, pocket and vendor features expand scope.",
+          "sources": [
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/README.md#L7-L25",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/Core/Core.lua#L24-L44",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "rationale": "Favorites row, tracked-item pocket and search filters are concrete adjacent options; no demonstrated advantage for basic task.",
+          "sources": [
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/README.md#L7-L25",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/Core/Core.lua#L24-L44",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 1,
+          "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "rationale": "Exact tag passed packaging-only release workflow; no behavior tests demonstrated.",
+          "sources": [
+            {
+              "url": "https://github.com/bdotqw/Warpee/actions/runs/45999294852",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/.github/workflows/release.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/bdotqw/Warpee/tree/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 2,
+          "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "rationale": "Player (2/3): README clearly identifies Retail and Forever, distinguishes Retail-only features, explains install, main bag key and settings. No reset, troubleshooting or feedback route is given in the pinned README. Contributor (0/2): Bundled libraries are listed, but pinned tree/README provides no contributor setup or validation instructions.",
+          "sources": [
+            {
+              "url": "https://github.com/bdotqw/Warpee/blob/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/bdotqw/Warpee/tree/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 2,
+            "contributor": 0
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1432516620",
+      "criteria": {
+        "defaultPath": {
+          "rating": 1,
+          "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "rationale": "List view and bag-key takeover are enabled; auto-sell/repair are off. Upgrade popups and sounds and mail-expiry warning default on, expanding ordinary use beyond bag search.",
+          "sources": [
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/Rummage/Core.lua#L349-L406",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/README.md#L3-L20",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "rationale": "Inventory, bank, search and list/grid fit; upgrade prompts, gold history and pet/mount functions are broader than this task.",
+          "sources": [
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/Rummage/Core.lua#L349-L406",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/README.md#L3-L20",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "rationale": "List or grid, searchable groups and alt storage are concrete options besides stock grid; no measured ease advantage.",
+          "sources": [
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/README.md#L3-L20",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/Rummage/Core.lua#L388-L406",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 3,
+          "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "rationale": "Exact v1.14.0 passed CI and release. The gate runs Lua compile, TOC lint, executable tests and package verification; tests do not prove real-client behavior.",
+          "sources": [
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/actions/runs/46011685148",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/actions/runs/46011659442",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/.github/workflows/ci.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/.github/workflows/release.yml",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "checkOutcome": "passed"
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/tree/fd72880c13eaabf31565829788cbce8afd17c4c3",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 3,
+          "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "rationale": "Player (3/3): Root README gives a TL;DR, install path and explicitly links the player guide; its guide explains normal bag keys, search examples, configuration, conflict recovery and real client limitations. Depth is in named sections rather than required for install. Contributor (2/2): The root tests directory contains a README with Lua/Python prerequisites, exact commands, coverage limits and test authoring examples. Developer guide is discoverable by directory; no test was executed in this review.",
+          "sources": [
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/Rummage/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/SeanShaffer88/Rummage/blob/fd72880c13eaabf31565829788cbce8afd17c4c3/tests/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 3,
+            "contributor": 2
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1457399136",
+      "criteria": {
+        "defaultPath": {
+          "rating": 1,
+          "revision": "8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "rationale": "Searchable list refresh includes `frame:Show()` and is called on entering world and bag updates; this can interrupt ordinary gameplay without an explicit open action. Real-client behavior untested.",
+          "sources": [
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/SimpleBagList.lua#L78-L83",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/AddonEvents.lua#L5-L23",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/AddonEvents.lua#L47-L51",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/InventoryListData.lua#L53-L82",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "rationale": "List and name/category filters serve the job; current row enumeration covers backpack and bag IDs 0–4, so specialty-container coverage is unestablished.",
+          "sources": [
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/InventoryListData.lua#L53-L82",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 2,
+          "revision": "8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "rationale": "A compact list with value and category filters differs from stock grid, but usability and coverage are unmeasured.",
+          "sources": [
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/InventoryListData.lua#L53-L85",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/SimpleBagList.lua#L1-L27",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": null,
+          "revision": "8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "rationale": "No revision-matched public workflow run established; private or manual testing is unknown.",
+          "sources": [
+            {
+              "url": "https://api.github.com/repos/lancem87/SimpleBagList/actions/runs?head_sha=8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/tree/8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 0,
+          "revision": "8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "rationale": "Player (0/3): Repository tree has no README or player guide. SlashCommands.lua contains help/reset/print commands but not an installation or first-use path; reset has no documented recovery behavior. Contributor (0/2): No contributor setup, validation or development guidance was found at this revision.",
+          "sources": [
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/blob/8be40d95fdfe8e1e96765d82be80f6221ca568b5/SlashCommands.lua",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/lancem87/SimpleBagList/tree/8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 0,
+            "contributor": 0
+          }
+        }
+      }
+    },
+    {
+      "addonId": "github:1453370109",
+      "criteria": {
+        "defaultPath": {
+          "rating": 1,
+          "revision": "b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "rationale": "Maintainer describes categorized backpack opening through normal controls; separate required settings folder and documented bank right-click equip risk are drawbacks. In-game claims are not independently verified.",
+          "sources": [
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/README.md",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/AdiBags_FE/RELEASE_NOTES.md#L7-L26",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "scope": {
+          "rating": 2,
+          "revision": "b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "rationale": "Categorized inventory and search fit; separate bank and equipment-wear history go beyond simple combined bags.",
+          "sources": [
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/AdiBags_FE/RELEASE_NOTES.md#L39-L45",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "differentiation": {
+          "rating": 1,
+          "revision": "b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "rationale": "Equipment-history categories and bank companion differ from stock, but no improvement for basic search established and bank interactions remain limited.",
+          "sources": [
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/AdiBags_FE/RELEASE_NOTES.md#L39-L58",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "releaseVerification": {
+          "rating": 1,
+          "revision": "b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "rationale": "Maintainer reports narrow in-game testing of four controls on the promoted test source and documents edge cases. No independent observed run or matching public GitHub CI established.",
+          "sources": [
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/AdiBags_FE/RELEASE_NOTES.md#L7-L26",
+              "type": "claimed",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://api.github.com/repos/CrobIT-Solution/AdiBagsForever/actions/runs?head_sha=b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+              "type": "observed",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "maintenance": {
+          "rating": null,
+          "revision": "b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "rationale": "No representative issue-response sample or maintenance review assessed for this revision; activity alone is not scored.",
+          "sources": [
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/tree/b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ]
+        },
+        "documentation": {
+          "rating": 2,
+          "revision": "b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "rationale": "Player (3/3): Root README gives separate distribution/version, installation and release note paths. The release notes specify ordinary keys, settings diagnostics, unverified scenarios and a concrete bank workaround; the nested guide is German. Existing settings preservation is explicit. Contributor (1/2): Root ARBEITSREGELN.md describes branch and checkpoint practice and links a central work standard; no pinned contributor environment setup or repeatable validation command was found.",
+          "sources": [
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/AdiBags_FE/README.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/AdiBags_FE/RELEASE_NOTES.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            },
+            {
+              "url": "https://github.com/CrobIT-Solution/AdiBagsForever/blob/b6c95470b43bf2aba2ac0eb535e85577952aa9bd/ARBEITSREGELN.md",
+              "type": "inspected",
+              "observedAt": "2026-11-29"
+            }
+          ],
+          "readerChecks": {
+            "player": 3,
+            "contributor": 1
+          }
+        }
+      }
+    }
+  ],
+  "methodVersion": "v0.2"
+}

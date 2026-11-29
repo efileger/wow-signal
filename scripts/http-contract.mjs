@@ -23,12 +23,12 @@ const body = await page.text();
 assert.match(body, /<h1\b[^>]*>WoW Signal<\/h1>/);
 if (mode !== "--health") {
   const [snapshot, observations] = await Promise.all(
-    ["snapshots", "observations"].map(async (kind) =>
+    [
+      "snapshots/inventory-launch.json",
+      "observations/inventory-launch-v0.2.json",
+    ].map(async (path) =>
       JSON.parse(
-        await readFile(
-          new URL(`../evidence/${kind}/inventory-launch.json`, import.meta.url),
-          "utf8",
-        ),
+        await readFile(new URL(`../evidence/${path}`, import.meta.url), "utf8"),
       ),
     ),
   );
@@ -100,6 +100,13 @@ if (mode !== "--health") {
     "No redundant client evidence filter",
   );
   assert.ok(body.includes(expected.methodVersion), "Method version");
+  if (expected.methodVersion === "v0.2") {
+    assert.match(
+      body,
+      /whether contributors can locate relevant setup and testing\s+guidance/,
+      "Visible reader-centered documentation method",
+    );
+  }
   assert.match(body, /href="https:\/\/github\.com\//, "Evidence source link");
 }
 
