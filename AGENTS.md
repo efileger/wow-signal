@@ -17,11 +17,20 @@ Concentrate engineering effort on the evidence and assessment that help players 
 
 Prefer one independently deliverable change per issue and short-lived branch. Aim for 50–250 lines of code changed per issue and plan for roughly 500 or fewer. Treat these as sizing guides. If a change is larger, look for a coherent, independently verifiable slice first. Keep a larger batch together when splitting would make delivery or verification harder, and record why in the issue. Merge small changes to `main` frequently and pause feature merges while `main` is red.
 
+## Autonomous delivery
+
+An outcome-sized goal, implementation request, or accepted backlog batch starts the normal end-to-end workflow. The owner need only specify the desired outcome and any exceptional constraints, not the procedural steps below. Unless expressly limited to planning, research, local work, or a PR, own the work through reviewed delivery and verified production. This authorizes routine issue/PR updates, implementation, tests, review, merge through required checks, and existing deployment for that scope; it is not authorization for unrelated work, new schedules, permission changes, or destructive operations.
+
+- Inspect the current trunk, production state, relevant issues and product direction before planning. Reuse existing issues; derive observable acceptance criteria from the requested outcome, including relevant user journeys, data/evidence integrity, regression risks, and delivery. Record scope and dependencies in GitHub.
+- For multi-slice goals, act as coordinator. Select or create the smallest independently deliverable issues needed to reach the outcome and delegate independent work where capacity permits. Manage dependencies, reviews, integration and delivery rather than handing a plan back to the owner. A single small change can be handled directly.
+- Apply feedback received during an active goal to its acceptance criteria and work; resolve in-scope regressions and review findings before completion. Keep going through recoverable failures. For genuine new scope, record a bounded, deduplicated follow-on with an outcome and verification criteria; do not silently expand the goal.
+- At handoff, inspect actual friction and missed expectations. Fix a demonstrated gap in checks, orchestration, skills, templates or documentation at its source when it is a small in-scope improvement. Track larger improvements separately. Do not add process merely because an agent had to make a routine decision.
+
 ## Batch orchestration
 
-The project owner starts and stops work through Codex, including requests to process the next 5–10 issues. The coordinating agent owns the batch; individual workers own one issue each.
+The coordinating agent owns the outcome or batch; individual workers own one issue each.
 
-- Select the requested number of ready issues from the canonical backlog in priority/dependency order. Resolve material scope questions before dispatch; work around blocked issues within the authorized batch.
+- Select the issues needed for the authorized goal or the requested number of ready backlog issues in priority/dependency order. Resolve material product or scope questions before dispatch; work around blocked issues within the authorized batch.
 - Run independent issues in separate Codex sessions or subagents with isolated branches/worktrees, subject to available concurrency. Serialize work with dependencies or conflicting changes; queue the rest. If isolation is unavailable, run issues sequentially.
 - Give each worker the issue, acceptance criteria, base revision, ownership boundaries, repository instructions, and authorized handoff target. Workers follow the required skills, fix in-scope problems, and return the exact revision/diff, verification results, review disposition, and blockers.
 - The coordinator tracks progress in the issues, arranges independent review, resolves integration conflicts, and advances ready work through the existing PR and CI workflow within granted authority. Do not wait for owner input on routine engineering choices. Escalate material product or architecture decisions and blockers that cannot be resolved independently; continue other issues.
@@ -31,4 +40,4 @@ Use the existing Cloud checkout as the base. Create branches or external GitHub 
 
 ## Verification and delivery
 
-Run `bash scripts/bootstrap` on a fresh checkout and `npm run task -- check` for fast feedback. A change is done when the acceptance criteria are exercised, applicable checks pass, and architecture, decisions, and docs reflect the changed behavior. For an unavailable check or review, state the blocker and keep it out of the passing evidence. Require the GitHub `verify` check to merge. Production delivery uses the [delivery runbook](docs/architecture/delivery.md).
+Run `bash scripts/bootstrap` on a fresh checkout and `npm run task -- check` for fast feedback. A change is done when the acceptance criteria are exercised, applicable checks pass, and architecture, decisions, and docs reflect the changed behavior. Require independent review and the GitHub `verify` check on the current candidate before merging. The coordinator follows the [delivery runbook](docs/architecture/delivery.md) through terminal CI results, verified live revision and relevant behavior, then records evidence in the PR/issue and closes completed work. A green local check, open PR, or merge is not completion of a production goal. For an unavailable check or review, try a practical alternative, state any remaining blocker, and never count unverified work as passing.
