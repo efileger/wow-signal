@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "simulated",
+  "observedAt": "2026-11-29T17:05:08.967680+00:00",
+  "client": {
+    "name": "World of Warcraft: Forever",
+    "interface": 16001,
+    "build": "70450",
+    "apiBuild": "70888"
+  },
+  "harness": {
+    "name": "wowlua",
+    "version": "0.13.17",
+    "revision": "ea50b8feaf991e45ac6d8ef2928ab390911c9149",
+    "sourceUrl": "https://github.com/DomenikIrrgang/wowlua/tree/ea50b8feaf991e45ac6d8ef2928ab390911c9149",
+    "binarySha256": "0e7e851693a357f6a43185a3669cae50571a636e77aef00043907cde8b77d4e5",
+    "uiRevision": "4cd0ab752a77164f654ccbca9d0c1fe8dafceebe",
+    "stringsRevision": "c5a49d394564f20c508c71014d6f60d9cd240c71"
+  },
+  "scenarioVersion": 1,
+  "transcript": "evidence/fixtures/wowlua/inventory-transcript.jsonl",
+  "results": [
+    {
+      "addonId": "github:1379284941",
+      "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+      "release": "v0.5.1",
+      "archiveSha256": "78a9a44f5aca022b6e721740a2923fae5fe81e00bde8a5137d9cc20a1665f4ba",
+      "scenarios": [
+        {
+          "id": "load",
+          "label": "Simulator reports release loaded",
+          "outcome": "pass",
+          "detail": "Raw released TOC/Lua after login: IsAddOnLoaded = true, true (boolean); this flag alone cannot establish absence of Lua errors."
+        },
+        {
+          "id": "open",
+          "label": "Opens native backpack and reagent bag with B",
+          "outcome": "pass",
+          "detail": "Native backpack visible: true (boolean); reagent bag visible: true (boolean)."
+        },
+        {
+          "id": "search",
+          "label": "Native bag search filters inventory",
+          "outcome": "unsupported",
+          "detail": "Entered \"Linen\" (string); wowlua's native SetItemSearch is a no-op. Filtering cannot be established."
+        },
+        {
+          "id": "inventory-change",
+          "label": "Updates native reagent layout when the bag grows",
+          "outcome": "unsupported",
+          "detail": "Model slots 4 (number) → 6 (number); native UI still has 4 (number). See fixture baseline for the same discrepancy without the add-on."
+        },
+        {
+          "id": "default-path",
+          "label": "Backpack key option enabled by default",
+          "outcome": "pass",
+          "detail": "Fresh profile option: true (boolean); backpack and equipped reagent frames opened earlier with B. This does not establish differentiation from the stock client."
+        },
+        {
+          "id": "reagent-merge",
+          "label": "Merges reagent slots into the combined view",
+          "outcome": "unsupported",
+          "detail": "Combined-bags setting: \"1\" (string); combined UI visible: false (boolean); diagnostic moved slots: 0 (number). This probe does not independently establish real-client behavior."
+        }
+      ],
+      "limitations": [
+        "Offline simulated interaction only; not observed in the game.",
+        "Mixed-build emulator: runtime reports 70450; API/UI source pinned at 70888. Exact client compatibility is unverified.",
+        "Limited named bag UI scenarios, not combat, game server, all configurations, comprehensive Lua error/taint checks or actual rendering.",
+        "Unsupported outcomes are inconclusive, not proof of incompatibility."
+      ]
+    },
+    {
+      "addonId": "github:1411699833",
+      "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+      "release": "v1.00",
+      "archiveSha256": "ebcb21b91647baee23a437f5e5f67946c2b9501bc6c7034e552ec92bc64c0cdf",
+      "scenarios": [
+        {
+          "id": "load",
+          "label": "Simulator reports release loaded",
+          "outcome": "pass",
+          "detail": "Raw released TOC/Lua after login: IsAddOnLoaded = true, true (boolean); this flag alone cannot establish absence of Lua errors."
+        },
+        {
+          "id": "open",
+          "label": "Opens replacement bags with B",
+          "outcome": "pass",
+          "detail": "Replacement visible: true (boolean); reagent slot visible: true (boolean); native backpack visible: false (boolean)."
+        },
+        {
+          "id": "search",
+          "label": "Search dims non-matching items",
+          "outcome": "unsupported",
+          "detail": "Entered \"Linen\" (string); matching alpha 1 (number); non-matching alpha 1 (number). Equal alpha is inconclusive; not verified in client."
+        },
+        {
+          "id": "inventory-change",
+          "label": "Updates reagent slots when the bag grows",
+          "outcome": "pass",
+          "detail": "Model slots 4 (number) → 6 (number); new slots 5 and 6 visible: true (boolean), true (boolean)."
+        },
+        {
+          "id": "default-path",
+          "label": "Toggles the replacement window with /bf",
+          "outcome": "pass",
+          "detail": "First command visibility: false (boolean); second: true (boolean)."
+        }
+      ],
+      "limitations": [
+        "Offline simulated interaction only; not observed in the game.",
+        "Mixed-build emulator: runtime reports 70450; API/UI source pinned at 70888. Exact client compatibility is unverified.",
+        "Limited named bag UI scenarios, not combat, game server, all configurations, comprehensive Lua error/taint checks or actual rendering.",
+        "Unsupported outcomes are inconclusive, not proof of incompatibility."
+      ]
+    }
+  ]
+}
