@@ -1,10 +1,10 @@
 # Refresh the inventory comparison
 
-Collect provider metadata weekly. The published collection becomes stale 14 days after its recorded `collectedAt`, even if no deployment happens. The page exposes the collection date and a no-script expiry date; JavaScript checks age on each page visit. This is collection freshness, not proof every add-on was revisited in the game or every criterion remains current. Revision-specific observations retain their original dates and become stale when the assessed revision changes.
+The Evidence refresh workflow runs daily at 08:17 UTC, or on manual dispatch from `main`. The published latest provider check becomes stale 14 days after its recorded `collectedAt`, even if no deployment happens. The page exposes the collection date and a no-script expiry date; JavaScript checks age on each page visit. This is collection freshness, not proof every field was fetched simultaneously or every add-on was revisited in the game. Each source retains its own observation date. Revision-specific observations retain their original dates and become stale when the assessed revision changes.
 
 ## Prepare, review and publish
 
-Use the existing GitHub collector and offline assessment engine after bootstrap. Use the exact published snapshot and observations currently imported by `apps/web/src/lib/catalog.ts`. For example, replay the original launch method:
+Use the existing GitHub collector and offline assessment engine after bootstrap. Use the exact published snapshot and observations selected by `evidence/published.json`. For example, replay the original launch method:
 
 ```sh
 node --use-env-proxy scripts/refresh-evidence.mjs \
@@ -19,11 +19,23 @@ The command collects the entire cohort, replays the judgments and atomically wri
 Review the candidate before promotion:
 
 1. Inspect `changes` and assessment coverage. Recheck judgments against changed revisions; stale judgments are unknown, not carried-forward scores. The command can accept a third JSON path containing reviewed judgments (including a different explicitly supported method). Do not treat a fresh collection as a fresh manual review.
-2. Retain the complete snapshot and observations needed for replay in `evidence/` under new names. Preserve prior published pairs. In the issue branch update the active input references in `apps/web/src/lib/catalog.ts` and `scripts/http-contract.mjs` together.
+2. Retain the complete snapshot and observations needed for replay in `evidence/` under new names. Preserve prior published pairs. In the issue branch update the active input references in `evidence/published.json`.
 3. Run `npm run task -- verify`, get independent review, and publish only through the existing verified pull request and delivery workflow. An incomplete candidate stays offline; the last verified site remains served.
 
 ## Interpret update history
 
 `providerValuesChanged` compares the observed values and source URLs independently of collection timestamps. A collection can succeed with no changed values. `changedRevisionAddonIds` identifies changed assessed commits. `manualObservationInputChanged` compares the exact judgment inputs apart from method version; it includes dates and rationale changes. `methodChanged` compares the engine's effective method versions separately. These flags may be true together, so they do not attribute score changes to a single cause. The checkpoint retains the raw inputs and result for replay.
 
-Historical comparisons require reviewed results for the same task, client, cohort and method, with comparable coverage. The original launch data is one published cohort baseline, not a sufficient time series. Keep a public trend chart deferred until at least two comparable, reviewed collection points exist; distinguish method transitions rather than connecting incomparable scores. The current repeatable cycle is manual. [Issue #40](https://github.com/efileger/wow-signal/issues/40) specifies the next step: scheduled incremental refresh and verified data publication without an agent session, starting with the existing cohort.
+Historical comparisons require reviewed results for the same task, client, cohort and method, with comparable coverage. The original launch data is one published cohort baseline, not a sufficient time series. Keep a public trend chart deferred until at least two comparable, reviewed collection points exist; distinguish method transitions rather than connecting incomparable scores.
+
+## Scheduled incremental refresh
+
+`evidence/refresh-policy.json` defines daily release and revision checks (every three UTC calendar days for released repositories inactive for at least 30 days), weekly repository metadata, and weekly retry of missing pinned files. Releases with no published tag also check the default branch when due. A changed revision fetches its pinned TOC and workflow names; unchanged pinned content retains the original source timestamp. Successful observations retain their own dates. No due observations means no requests or timestamp changes. Requests are serialized, each times out after 15 seconds, and collection stops on provider error or rate limits. There are no automatic in-run retries: retry via manual dispatch after the provider reset or the next daily run.
+
+The workflow runs `node scripts/refresh-published.mjs`, which replays the existing method and observations against the complete candidate and writes a new immutable snapshot plus its active input pointer only on success. The candidate artifact and run log record duration, request count and revision changes. Re-run the command locally with a read-only `GITHUB_TOKEN` and `--use-env-proxy` if required. Do not commit failed or partial candidates.
+
+Publication requires an explicitly configured repository-scoped identity as the `EVIDENCE_PUBLISH_TOKEN` Actions secret (contents and pull requests write, metadata/checks read). GitHub's default repository token is read-only, cannot trigger the required ordinary PR workflow, and is not used for publication. Without the publication identity a due run reports failure after uploading its candidate artifact; review and promote the artifact through the normal PR path or configure an authorized identity. No settings are changed by the workflow.
+
+With an authorized identity, the workflow creates a provider-only PR from `automation/inventory-evidence`, waits for the required `verify`, then uses the existing protected main merge and delivery path. The PR changes only a new snapshot and its pointer; no manual judgments, method, workflow or code may change. The normal delivery then verifies exact replay, the full cohort and current rankability, including unscored revisions. An open or failed refresh PR needs inspection rather than a duplicate push: fix or close it and clean up its branch before dispatching again. A failed collection leaves the latest pointer and served artifact unchanged. A failed delivery uses the usual [delivery and rollback procedure](delivery.md).
+
+A successful scheduled run with an authorized publisher and verified production delivery still needs demonstration; until then, candidate collection is automated, not confirmed autonomous publication.

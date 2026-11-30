@@ -1,0 +1,84 @@
+name: Evidence refresh
+
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: inventory-evidence-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Collect and replay due evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/refresh-published.mjs | tee "$RUNNER_TEMP/refresh.json"
+      - name: Prepare candidate artifact
+        id: candidate
+        run: |
+          if git diff --quiet -- evidence/published.json; then
+            echo 'No evidence due.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          snapshot=$(node -p 'JSON.parse(require("fs").readFileSync("evidence/published.json")).snapshot')
+          [[ "$snapshot" == snapshots/inventory-*.json ]]
+          mkdir -p "$RUNNER_TEMP/candidate/snapshots"
+          cp evidence/published.json "$RUNNER_TEMP/candidate/"
+          cp "evidence/$snapshot" "$RUNNER_TEMP/candidate/$snapshot"
+          cp "$RUNNER_TEMP/refresh.json" "$RUNNER_TEMP/candidate/"
+          echo 'updated=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.candidate.outputs.updated == 'true'
+        with:
+          name: evidence-candidate
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+      - name: Publish through required verification
+        if: steps.candidate.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.EVIDENCE_PUBLISH_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo 'Publication identity unavailable; verified replay candidate retained as artifact.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          branch=automation/inventory-evidence
+          pending=$(gh pr list --head "$branch" --state open --json number --jq 'length')
+          if [[ "$pending" != 0 ]]; then
+            echo 'Previous refresh PR remains open; inspect its verification before retrying.' >&2
+            exit 1
+          fi
+          git switch -c "$branch"
+          snapshot=$(node -p 'JSON.parse(require("fs").readFileSync("evidence/published.json")).snapshot')
+          git add -- evidence/published.json "evidence/$snapshot"
+          git -c user.name='WoW Signal evidence' -c user.email='wow-signal-evidence@users.noreply.github.com' commit -m 'chore: refresh inventory evidence'
+          gh auth setup-git
+          git push origin "$branch"
+          pr=$(gh pr create --base main --head "$branch" --title 'chore: refresh inventory evidence' --body 'Automated provider-only refresh; original judgments and method retained. Required verify check must pass. Tracks #40.')
+          # A legitimate publisher identity must trigger the normal PR checks.
+          for _ in {1..12}; do
+            if gh pr checks "$pr" --required --json name --jq '.[].name' | grep -qx verify; then break; fi
+            sleep 10
+          done
+          gh pr checks "$pr" --required --watch --interval 15
+          gh pr merge "$pr" --merge --delete-branch --match-head-commit "$(git rev-parse HEAD)"

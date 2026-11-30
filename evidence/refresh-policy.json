@@ -1,0 +1,7 @@
+{
+  "releaseDays": 1,
+  "repositoryDays": 7,
+  "stableAfterDays": 30,
+  "stableReleaseDays": 3,
+  "missingContentDays": 7
+}
