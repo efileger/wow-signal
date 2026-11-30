@@ -35,6 +35,10 @@ if (mode !== "--health") {
       ),
     ),
   );
+  const sprite = await fetch(endpoint("/addon-art.svg"), options);
+  assert.equal(sprite.status, 200, "Local illustration sprite served");
+  assert.match(sprite.headers.get("content-type") ?? "", /^image\/svg\+xml\b/);
+  const artwork = await sprite.text();
   const expected = assessEvidence(snapshot, observations);
   const behavior = await loadBehaviorContract(expected);
   assert.deepEqual(
@@ -94,6 +98,25 @@ if (mode !== "--health") {
       "Detailed evidence metrics are progressively disclosed",
     );
     assert.match(row[0], /data-style="(?:unified|native|organized|unknown)"/);
+    const style = row[0].match(/data-style="([^"]+)"/)[1];
+    const variant = style === "unknown" ? "inventory" : style;
+    const summary = content.slice(0, detailsStart);
+    assert.ok(
+      summary.includes(`data-art-variant="${variant}"`),
+      "Art reflects the current bag profile or generic inventory",
+    );
+    assert.ok(
+      summary.includes(`href="/addon-art.svg#${variant}"`),
+      "Local artwork reference",
+    );
+    assert.ok(
+      summary.includes("Illustration · not a screenshot"),
+      "Art is explicitly illustrative",
+    );
+    assert.ok(
+      artwork.includes(`id="${variant}"`),
+      "Illustration symbol exists",
+    );
     for (const pattern of [
       /<h3\b[^>]*>[^<]+<\/h3>/,
       /Estimated score/,

@@ -1,6 +1,8 @@
 ---
 import "../styles/theme.css";
 import SiteHeader from "../components/SiteHeader.astro";
+import AddonArtwork from "../components/AddonArtwork.astro";
+import { playerProfile } from "../lib/player-view";
 import {
   LayoutGrid,
   Search,
@@ -26,6 +28,9 @@ const discovery =
 if (!discovery) throw new Error("Missing published discovery snapshot");
 const catalog = loadCatalog();
 const behavior = loadBehavior(catalog);
+const profiles = new Map(
+  catalog.assessments.map((entry) => [entry.addonId, playerProfile(entry)]),
+);
 const projects = new Map(
   discovery.projects.map((project) => [
     project.id,
@@ -200,6 +205,10 @@ const compatibility: Record<string, string> = {
               .toLowerCase()}
             data-categories={entry.categories.join(" ")}
           >
+            <AddonArtwork
+              categories={entry.categories}
+              style={profiles.get(entry.id)?.style}
+            />
             <h2>
               <a href={entry.link}>
                 {entry.name}{" "}
@@ -363,7 +372,7 @@ const compatibility: Record<string, string> = {
     overflow-wrap: anywhere;
   }
   h2 {
-    margin: 0;
+    margin: 0.65rem 0 0;
     font-size: 1.15rem;
   }
   h2 a svg {

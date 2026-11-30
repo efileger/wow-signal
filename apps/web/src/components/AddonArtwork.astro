@@ -1,0 +1,72 @@
+---
+import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
+import { styleLabels } from "../lib/player-view";
+
+interface Props {
+  categories: readonly string[];
+  style?: keyof typeof styleLabels;
+}
+const { categories, style } = Astro.props;
+// The visual describes a known category or current profile, not project branding.
+const category =
+  categories.find((id) => Object.hasOwn(categoryLabels, id)) ?? "unmapped";
+const label = style
+  ? styleLabels[style]
+  : categoryLabels[category as keyof typeof categoryLabels];
+// New normalized categories keep the generic image until an illustration is added.
+const illustratedCategories = [
+  "inventory",
+  "professions",
+  "quests",
+  "action-bars",
+  "unit-frames",
+  "navigation",
+  "economy",
+  "utility",
+  "unmapped",
+];
+const art =
+  style ?? (illustratedCategories.includes(category) ? category : "unmapped");
+---
+
+<figure class="addon-art" data-art-variant={art}>
+  <svg viewBox="0 0 240 108" aria-hidden="true" focusable="false">
+    <use href={`/addon-art.svg#${art}`} />
+  </svg>
+  <figcaption>
+    <span>{label}</span>
+    <small>Illustration · not a screenshot</small>
+  </figcaption>
+</figure>
+<style>
+  .addon-art {
+    margin: 0;
+    min-width: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    background: var(--canvas);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.45rem;
+    line-height: 1.25;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  figcaption span {
+    color: var(--secondary);
+    font-weight: 650;
+  }
+  small {
+    font-size: inherit;
+  }
+</style>

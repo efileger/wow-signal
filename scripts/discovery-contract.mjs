@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { categoryLabels } from "./discover-addons.mjs";
 
 const [base, revision] = process.argv.slice(2);
 assert.ok(base, "Usage: node scripts/discovery-contract.mjs URL [SHA]");
@@ -49,6 +50,36 @@ assert.deepEqual(
   ].sort(),
   "Catalog contains both complete pilot and inventory cohorts",
 );
+const sprite = await fetch(new URL("/addon-art.svg", base), {
+  signal: AbortSignal.timeout(10_000),
+});
+assert.equal(sprite.status, 200);
+assert.match(sprite.headers.get("content-type") ?? "", /^image\/svg\+xml\b/);
+const artwork = await sprite.text();
+for (const [index, row] of rows.entries()) {
+  const content = html.slice(row.index, rows[index + 1]?.index ?? html.length);
+  const categories =
+    row[0].match(/data-categories="([^"]*)"/)?.[1].split(" ") ?? [];
+  const category =
+    categories.find((id) => Object.hasOwn(categoryLabels, id)) ?? "unmapped";
+  const categoryArt = artwork.includes(`id="${category}"`)
+    ? category
+    : "unmapped";
+  const variant = content.match(/data-art-variant="([^"]+)"/)?.[1];
+  assert.ok(
+    variant === categoryArt ||
+      (inventory.addons.some((entry) => entry.id === ids[index]) &&
+        categories.includes("inventory") &&
+        ["native", "unified", "organized"].includes(variant)),
+    "Every card depicts its normalized category or assessed bag style",
+  );
+  assert.ok(content.includes(`href="/addon-art.svg#${variant}"`));
+  assert.ok(
+    artwork.includes(`id="${variant}"`),
+    "Referenced illustration exists",
+  );
+  assert.ok(content.includes("Illustration · not a screenshot"));
+}
 for (const project of snapshot.projects) {
   assert.ok(ids.includes(project.id), `Missing project ${project.id}`);
   const index = ids.indexOf(project.id);
