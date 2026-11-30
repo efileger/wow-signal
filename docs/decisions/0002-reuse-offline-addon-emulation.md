@@ -58,3 +58,22 @@ Scenario v1 records actual RPC request/response pairs. The positive fixture clic
 ## Manual client verification for unsupported behavior
 
 A consenting tester on the intended client build should install the exact release archive (verify its checksum), use a fresh test profile with other third-party add-ons disabled, record `GetBuildInfo`, and document configuration and observations with date and screenshots or logs. No live automation. First confirm the client without the add-on: open bags, enter search text with two known items, equip/change the reagent bag, and use combined and separate views. Repeat with each add-on, default settings first, then only the relevant combined-view setting for AKForeverBags. Record whether the release loads without UI errors, B opens the intended view, search materially distinguishes matching and non-matching items, reagent slots reflect the change, and advertised default behavior works. Note any blocked actions, client baseline failures, and missing prerequisites. Record pass/fail/unsupported per scenario; only genuine observations may be called in-game tested. This exercise does not demonstrate compatibility with other builds, classes, configurations, or add-ons.
+
+### Additional action-bar pilot
+
+The same runner can opt in to the action-bar profile. With the same pinned harness/API/strings inputs above, acquire Tidy's exact Forever release in the public-input scratch directory:
+
+```sh
+gh release download -R franlol/Tidy v0.3.5 -p 'Tidy-v0.3.5-forever.zip'
+```
+
+From the project checkout, run:
+
+```sh
+mkdir -p .cache/evidence
+python scripts/probe-wowlua.py "$work" .cache/evidence/tidy-transcript.jsonl \
+  --profile action-bars --addon Tidy --cache-dir .cache/evidence/probes \
+  > .cache/evidence/tidy.json
+```
+
+The [profile record and incremental selection instructions](../architecture/behavior-evidence.md#opt-in-category-scenarios) distinguish this narrow release experiment from scheduled production assessment. For manual action-bar checks on the exact Forever client build, first verify that stock bars and a stock keybind work without the add-on. Install the pinned Tidy release with a fresh profile, record stock/replacement visibility, open `/tidy`, enable replacement using the visible control, unlock and move a bar, assign a key to a known spell and verify the expected action in an ordinary player's manually operated client. Record layout, binding, saved settings after reload, errors, and limitations; if baseline or API behavior is unavailable, report unsupported rather than incompatibility.

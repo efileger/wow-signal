@@ -23,6 +23,7 @@ tasks:
       - npm run typecheck
       - XDG_CONFIG_HOME="$PWD/.cache/config" .venv/bin/semgrep scan --config security/injection.yml --metrics=off --disable-version-check --error apps/web/src
       - npm run test:unit
+      - python -B -m unittest discover -s scripts -p "test_*.py"
 
   verify:
     desc: Run the fast checks, dependency audit, build, and artifact acceptance
