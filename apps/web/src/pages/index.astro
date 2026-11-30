@@ -1,4 +1,15 @@
 ---
+import "../styles/theme.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import {
+  Backpack,
+  Search,
+  ListFilter,
+  Clock,
+  Gauge,
+  ExternalLink,
+  FileText,
+} from "@lucide/astro";
 import {
   evidenceDate,
   formatNumber,
@@ -52,17 +63,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
     <title>WoW Signal · Forever inventory add-ons</title>
   </head>
   <body>
-    <header class="site-header">
-      <div class="shell brand">
-        <span class="brand-mark" aria-hidden="true">
-          <i></i>
-          <i></i>
-          <i></i>
-        </span>
-        <h1>WoW Signal</h1>
-        <a href="#methodology">How we score</a>
-      </div>
-    </header>
+    <SiteHeader active="comparison" />
     <main class="shell">
       <section class="intro" aria-labelledby="comparison-title">
         <p class="eyebrow">{catalog.client.name}</p>
@@ -75,7 +76,10 @@ const anyGameTest = catalog.assessments.some((addon) =>
           Scores use source evidence, not popularity.{" "}
           {anyGameTest
             ? "Check each add-on’s game test status."
-            : "No confirmed in-game results for these versions."}{" "}
+            : "No confirmed in-game results for these versions."}
+        </p>
+        <p class="client icon-label">
+          <Clock size={16} aria-hidden="true" focusable="false" />
           Latest provider check: {evidenceDate(catalog.evidenceCollectedAt)}.
         </p>
         <p
@@ -88,7 +92,10 @@ const anyGameTest = catalog.assessments.some((addon) =>
       </section>
 
       <section aria-labelledby="rankings-title" class="rankings">
-        <div class="section-title">
+        <div class="section-title section-heading">
+          <span class="icon-tile">
+            <Backpack size={22} aria-hidden="true" focusable="false" />
+          </span>
           <div>
             <h2 id="rankings-title">Choose your bags</h2>
             <p>Scores compare simple bags and search, even by style.</p>
@@ -96,7 +103,10 @@ const anyGameTest = catalog.assessments.some((addon) =>
         </div>
         <div class="controls" data-controls hidden>
           <label for="search">
-            Find by name
+            <span class="icon-label">
+              <Search size={16} aria-hidden="true" focusable="false" /> Find by
+              name
+            </span>
             <input
               type="search"
               id="search"
@@ -106,7 +116,10 @@ const anyGameTest = catalog.assessments.some((addon) =>
           </label>
           {availableStyles.size > 1 && (
             <label for="style">
-              Bag style
+              <span class="icon-label">
+                <ListFilter size={16} aria-hidden="true" focusable="false" />{" "}
+                Bag style
+              </span>
               <select id="style">
                 <option value="all">All styles</option>
                 {Object.entries(styleLabels)
@@ -173,14 +186,26 @@ const anyGameTest = catalog.assessments.some((addon) =>
                             this revision.
                           </p>
                         )}
-                        <a class="source" href={addon.source}>
-                          View add-on project
+                        <a class="source icon-label" href={addon.source}>
+                          View add-on project{" "}
+                          <ExternalLink
+                            size={15}
+                            aria-hidden="true"
+                            focusable="false"
+                          />
                         </a>
                       </div>
                     </div>
                     <div class="metric">
                       <div>
-                        <span class="metric-label">Estimated score</span>
+                        <span class="metric-label icon-label">
+                          <Gauge
+                            size={16}
+                            aria-hidden="true"
+                            focusable="false"
+                          />{" "}
+                          Estimated score
+                        </span>
                         <div class="score">
                           {addon.score === null
                             ? "Not scored"
@@ -340,7 +365,10 @@ const anyGameTest = catalog.assessments.some((addon) =>
         class="methodology"
         aria-labelledby="method-title"
       >
-        <p class="eyebrow">The scoring method</p>
+        <p class="eyebrow icon-label">
+          <FileText size={18} aria-hidden="true" focusable="false" /> The
+          scoring method
+        </p>
         <h2 id="method-title">What does a score mean?</h2>
         <p>
           Scores describe simple bags and search on {catalog.client.name}{" "}
@@ -458,34 +486,6 @@ const anyGameTest = catalog.assessments.some((addon) =>
 </html>
 
 <style>
-  :global(*) {
-    box-sizing: border-box;
-  }
-  :global(html) {
-    color-scheme: dark;
-  }
-  :global(body) {
-    margin: 0;
-    background: #101820;
-    color: #eaf1f2;
-    font:
-      1rem/1.55 system-ui,
-      sans-serif;
-  }
-  :global([hidden]) {
-    display: none !important;
-  }
-  :global(a) {
-    color: #99e5c8;
-    text-underline-offset: 0.2em;
-  }
-  :global(a:hover) {
-    color: #e7fbef;
-  }
-  :global(:focus-visible) {
-    outline: 2px solid #b4f1d8;
-    outline-offset: 4px;
-  }
   h1,
   h2,
   h3,
@@ -494,53 +494,11 @@ const anyGameTest = catalog.assessments.some((addon) =>
   dl {
     margin: 0;
   }
-  .shell {
-    width: min(75rem, 100%);
-    margin-inline: auto;
-    padding-inline: clamp(1rem, 3vw, 2rem);
-  }
-  .site-header {
-    border-bottom: 1px solid #30414d;
-    background: #17232d;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    min-height: 3.5rem;
-  }
-  .brand h1 {
-    letter-spacing: -0.035em;
-    font-size: 1.35rem;
-  }
-  .brand > a {
-    margin-left: auto;
-    font-size: 0.9rem;
-  }
-  .brand-mark {
-    display: flex;
-    align-items: end;
-    gap: 0.18rem;
-    height: 1.4rem;
-  }
-  .brand-mark i {
-    display: block;
-    width: 0.34rem;
-    height: 0.6rem;
-    background: #98e4c7;
-    border-radius: 2px;
-  }
-  .brand-mark i:nth-child(2) {
-    height: 1rem;
-  }
-  .brand-mark i:nth-child(3) {
-    height: 1.4rem;
-  }
   .intro {
     padding-block: clamp(1rem, 3vw, 2rem) 1.25rem;
   }
   .eyebrow {
-    color: #99e5c8;
+    color: var(--accent);
     font-size: 0.875rem;
     letter-spacing: 0.065em;
     font-weight: 700;
@@ -553,19 +511,19 @@ const anyGameTest = catalog.assessments.some((addon) =>
     letter-spacing: -0.04em;
   }
   .lede {
-    color: #becdd3;
+    color: var(--muted);
     max-width: 55rem;
     font-size: 1.05rem;
     margin-block: 0.5rem 1rem;
   }
   .metric-label {
     font-size: 0.875rem;
-    color: #b3c4cc;
+    color: var(--muted);
   }
   .client {
     font-size: 0.875rem;
     margin-top: 0.45rem;
-    color: #b3c4cc;
+    color: var(--muted);
   }
   .section-title {
     margin-bottom: 0.65rem;
@@ -577,7 +535,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
     line-height: 1.2;
   }
   .section-title p {
-    color: #b3c4cc;
+    color: var(--muted);
     margin-top: 0.25rem;
   }
   .controls {
@@ -585,14 +543,15 @@ const anyGameTest = catalog.assessments.some((addon) =>
     flex-wrap: wrap;
     align-items: end;
     gap: 0.65rem;
-    padding: 0.65rem;
-    border: 1px solid #304652;
+    padding: 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 0.7rem;
     margin-bottom: 0.65rem;
   }
   .controls label {
     font-size: 0.875rem;
-    color: #b3c4cc;
+    color: var(--muted);
     display: grid;
     gap: 0.25rem;
     flex: 1;
@@ -602,9 +561,9 @@ const anyGameTest = catalog.assessments.some((addon) =>
   select {
     font: inherit;
     font-size: 1rem;
-    color: #eaf1f2;
-    background: #172630;
-    border: 1px solid #506471;
+    color: var(--text);
+    background: var(--canvas);
+    border: 1px solid var(--border-strong);
     padding: 0.5rem;
     border-radius: 0.35rem;
     width: 100%;
@@ -613,7 +572,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
   }
   #results {
     font-size: 0.875rem;
-    color: #b3c4cc;
+    color: var(--muted);
     margin-bottom: 0.45rem;
   }
   .comparison-list {
@@ -624,8 +583,8 @@ const anyGameTest = catalog.assessments.some((addon) =>
     list-style: none;
   }
   .addon {
-    background: #17232d;
-    border: 1px solid #304652;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 0.75rem;
     overflow: clip;
   }
@@ -644,9 +603,9 @@ const anyGameTest = catalog.assessments.some((addon) =>
   .rank {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #99e5c8;
-    background: #213c3b;
-    border: 1px solid #36594e;
+    color: var(--accent);
+    background: var(--accent-surface);
+    border: 1px solid var(--accent-border);
     padding: 0.3rem 0.42rem;
     border-radius: 0.35rem;
     align-self: start;
@@ -665,25 +624,25 @@ const anyGameTest = catalog.assessments.some((addon) =>
     margin-block: 0.4rem 0.6rem;
     font-size: 0.875rem;
     font-weight: 650;
-    color: #d3c69d;
-    background: #373026;
+    color: var(--caution);
+    background: var(--caution-surface);
     border-radius: 0.25rem;
     padding-inline: 0.4rem;
   }
   .status.declared {
-    color: #a9d5ef;
-    background: #243d50;
+    color: var(--info);
+    background: var(--info-surface);
   }
   .status.verified {
-    color: #99e5c8;
-    background: #213c3b;
+    color: var(--accent);
+    background: var(--accent-surface);
   }
   .status.incompatible {
-    color: #f5b7ba;
-    background: #492e34;
+    color: var(--danger);
+    background: var(--danger-surface);
   }
   .identity p {
-    color: #c8d5da;
+    color: var(--secondary);
     font-size: 0.94rem;
     margin-bottom: 0.45rem;
   }
@@ -704,6 +663,11 @@ const anyGameTest = catalog.assessments.some((addon) =>
     gap: 0.15rem;
     font-variant-numeric: tabular-nums;
   }
+  .addon-summary > .metric {
+    padding: 0.75rem;
+    background: var(--canvas);
+    border-radius: 0.5rem;
+  }
   .score,
   .coverage {
     font-size: 1.8rem;
@@ -714,7 +678,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
   .score small {
     font-size: 0.85rem;
     font-weight: 500;
-    color: #b3c4cc;
+    color: var(--muted);
     margin-left: 0.15rem;
     letter-spacing: 0;
   }
@@ -745,37 +709,37 @@ const anyGameTest = catalog.assessments.some((addon) =>
     width: 100%;
     height: 0.65rem;
     margin-block: 0.4rem 0.35rem;
-    accent-color: #99e5c8;
+    accent-color: var(--accent);
   }
   meter::-webkit-meter-bar {
     background: #34424e;
     border: 0;
   }
   meter::-webkit-meter-optimum-value {
-    background: #99e5c8;
+    background: var(--accent);
   }
   meter::-moz-meter-bar {
-    background: #99e5c8;
+    background: var(--accent);
   }
   .evidence {
-    border-top: 1px solid #304652;
+    border-top: 1px solid var(--border);
   }
   summary {
-    color: #99e5c8;
+    color: var(--accent);
     cursor: pointer;
     padding: 0.7rem 1.25rem;
     font-size: 0.92rem;
     font-weight: 650;
   }
   summary:hover {
-    background: #20313c;
+    background: var(--surface-hover);
   }
   .compat-detail {
     margin: 0.25rem 1.25rem 1rem;
     padding: 1rem;
-    border: 1px solid #344a57;
+    border: 1px solid var(--border);
     border-radius: 0.5rem;
-    color: #c8d5da;
+    color: var(--secondary);
     font-size: 0.9rem;
     overflow-wrap: anywhere;
   }
@@ -786,11 +750,11 @@ const anyGameTest = catalog.assessments.some((addon) =>
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1px;
-    background: #304652;
-    border-top: 1px solid #304652;
+    background: var(--border);
+    border-top: 1px solid var(--border);
   }
   .criterion {
-    background: #17232d;
+    background: var(--surface);
     padding: 1rem 1.25rem;
     min-width: 0;
   }
@@ -806,19 +770,19 @@ const anyGameTest = catalog.assessments.some((addon) =>
   }
   .criterion h4 small {
     font-size: 0.78rem;
-    color: #b3c4cc;
+    color: var(--muted);
     font-weight: 400;
   }
   .rating {
     font-size: 0.875rem;
-    color: #99e5c8;
+    color: var(--accent);
   }
   .rating.missing {
-    color: #d3c69d;
+    color: var(--caution);
     text-transform: capitalize;
   }
   .criterion p {
-    color: #c8d5da;
+    color: var(--secondary);
     font-size: 0.9rem;
     margin-top: 0.4rem;
   }
@@ -827,19 +791,19 @@ const anyGameTest = catalog.assessments.some((addon) =>
     margin: 0.4rem 0 0;
     list-style: none;
     font-size: 0.875rem;
-    color: #b3c4cc;
+    color: var(--muted);
     overflow-wrap: anywhere;
   }
   .empty {
     padding: 2rem;
     text-align: center;
-    color: #b3c4cc;
+    color: var(--muted);
   }
   .methodology {
     margin-block: 3rem;
     padding: 1.5rem;
-    background: #17232d;
-    border: 1px solid #304652;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 0.75rem;
   }
   .methodology h2 + p {
@@ -847,7 +811,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
   }
   .methodology p,
   .methodology li {
-    color: #c8d5da;
+    color: var(--secondary);
   }
   .methodology ul {
     padding-left: 1.35rem;
@@ -861,18 +825,18 @@ const anyGameTest = catalog.assessments.some((addon) =>
     gap: 0.8rem;
   }
   .pillars > div {
-    border-left: 3px solid #99e5c8;
+    border-left: 3px solid var(--accent);
     background: #213238;
     border-radius: 0.35rem;
     padding: 0.85rem;
   }
   .pillars > div + div {
-    border-color: #a9d5ef;
+    border-color: var(--info);
   }
   footer {
     padding-block: 0 2rem;
     font-size: 0.875rem;
-    color: #b3c4cc;
+    color: var(--muted);
   }
   @media (max-width: 760px) {
     .lede {
@@ -896,8 +860,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
       grid-column: 1 / -1;
     }
     .addon-summary > .metric {
-      border-top: 1px solid #304652;
-      padding-top: 0.7rem;
+      padding: 0.75rem;
     }
 
     .dimensions,
