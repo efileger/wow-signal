@@ -28,12 +28,13 @@ def summary(samples):
 def measure_discovery(page, search):
     category = page.locator("#category")
     rows = page.locator("[data-discovery-row]")
-    count, target = page.evaluate("""() => {
-      const matching = [...document.querySelectorAll('[data-discovery-row]')]
-        .filter(row => row.dataset.categories.split(' ').includes('professions'));
-      const target = matching.find(row => row.dataset.id.startsWith('synthetic:discovery:'));
-      return [matching.length, target.querySelector('h2').textContent.trim()];
+    count, target = page.evaluate("""async () => {
+      const entries = await (await fetch('/catalog/search.json')).json();
+      const matching = entries.filter(row => row.categories.includes('professions'));
+      const target = matching.findLast(row => row.id.startsWith('synthetic:discovery:'));
+      return [matching.length, target.name];
     }""")
+    assert rows.count() <= 40
     category_samples, query_samples = [], []
     stage = "reset controls"
     failure = None
@@ -46,7 +47,8 @@ def measure_discovery(page, search):
             stage = "select professions category"
             started = time.perf_counter()
             category.select_option("professions")
-            page.wait_for_function("count => document.querySelector('#results').textContent === `${count} projects shown`", arg=count)
+            page.wait_for_function("count => document.querySelector('#results').textContent.includes(count > 40 ? `of ${count} matching projects` : `${count} projects shown`)", arg=count)
+            assert page.locator("#search-results li").count() <= 40
             painted(page)
             category_samples.append((time.perf_counter() - started) * 1000)
             stage = "enter a name within category"
@@ -55,11 +57,39 @@ def measure_discovery(page, search):
             page.wait_for_function("document.querySelector('#results').textContent === '1 project shown'")
             painted(page)
             query_samples.append((time.perf_counter() - started) * 1000)
-        stage = "open source disclosure"
-        detail = rows.filter(visible=True).locator("details")
+        # Untimed navigation and edge controls, distinct from latency samples.
+        search.fill("")
+        if count > 40:
+            first = page.locator("#search-results h2").first.inner_text()
+            page.get_by_role("button", name="Next results").click()
+            assert page.locator("#search-page-label").inner_text().startswith("Page 2 of ")
+            assert page.locator("#search-results h2").first.inner_text() != first
+            page.get_by_role("button", name="Previous results").click()
+            assert page.locator("#search-results h2").first.inner_text() == first
+        search.fill("nonexistent-benchmark-name")
+        assert page.locator("#empty").is_visible()
+        assert page.locator("#search-results li").count() == 0
+        search.fill(target)
+        stage = "open matching evidence card"
+        page.get_by_role("link", name="View project and evidence").click()
+        card = rows.filter(has=page.get_by_role("heading", name=target, exact=True))
+        detail = card.locator("details")
         detail.locator("summary").click()
         assert detail.get_attribute("open") is not None
         assert detail.get_by_text("GitHub search").first.is_visible()
+        # Static browse remains usable without JS, unlike the search enhancement.
+        no_js = page.context.browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 800})
+        try:
+            no_js.goto(page.url.split("/catalog/")[0] + "/catalog/")
+            assert no_js.locator("[data-discovery-row]").count() <= 40
+            no_js.get_by_role("link", name="Next page").click()
+            assert no_js.url.endswith("/catalog/page/2/")
+            assert no_js.locator("[data-discovery-row]").count() <= 40
+            no_js.get_by_role("link", name="Previous page").click()
+            assert no_js.url.endswith("/catalog/")
+            assert not no_js.evaluate("document.documentElement.scrollWidth > innerWidth")
+        finally:
+            no_js.close()
         detail_opened = True
     except PlaywrightTimeout:
         failure = {"stage": stage, "message": "Playwright action timed out (30 seconds)"}
