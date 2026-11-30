@@ -101,8 +101,18 @@ Forever sample records successful jobs and a failed visual-proof job.
 Both document all five profession topics, which is useful for finding
 candidates but does not prove equivalent functionality or optimal routes.
 
+The `/catalog/` discovery view joins these four pinned assessments by stable
+numeric repository ID. It displays the release tag, evidence date, documented
+topics, watch-for indicators and attributed source details, without promoting
+historical manifest claims to current compatibility or inventing a quality
+score. Discovery does not establish the current release; where the inventory
+snapshot has a known revision, the view states whether the pinned evidence
+matches that snapshot. The inventory score and independent test labels remain
+separate.
+
 Run `npm run test:unit` to exercise the pinned samples, selective replay,
-missing/stale/conflicting evidence, and collection failure behavior.
-The discovery joins, scheduled collection/publication of these signals, and
-representative player calibration remain part of
+missing/stale/conflicting evidence, collection failure behavior and release
+identity joins. The discovery artifact contract checks row identity, pinned
+revision, relation and visible evidence. Scheduled collection/publication of
+these signals and representative-player calibration remain part of
 [issue #42](https://github.com/efileger/wow-signal/issues/42).

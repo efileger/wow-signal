@@ -1,0 +1,169 @@
+---
+import { evidenceDate, sourceUrl } from "../lib/catalog";
+import {
+  groupGroundedCriteria,
+  releaseRelationLabels,
+  type GroundedView,
+} from "../lib/grounded-catalog";
+
+interface Props {
+  evidence: GroundedView;
+}
+const { evidence } = Astro.props;
+const manifestLabels: Record<string, string> = {
+  declared: "Forever support declared by this release manifest",
+  "not-declared": "Forever not declared in this release manifest",
+  unknown: "Release manifest support unknown",
+  stale: "Release manifest evidence stale",
+  conflicting: "Release manifest evidence conflicting",
+};
+const checkLabels: Record<string, string> = {
+  passed: "Passing jobs recorded",
+  mixed: "Mixed check outcomes",
+  failed: "Non-passing jobs recorded",
+  incomplete: "Incomplete check sample",
+  conflicting: "Conflicting check outcomes",
+  stale: "Stale check evidence",
+  unknown: "No conclusive check sample",
+};
+const verification = evidence.engineering.verification;
+---
+
+<section
+  data-grounded-revision={evidence.revision}
+  data-grounded-relation={evidence.relation}
+>
+  <p class="release">
+    Pinned release <strong>{evidence.releaseTag}</strong>
+    {evidence.assessedAt && (
+      <> · assessed {evidenceDate(evidence.assessedAt)}</>
+    )}
+  </p>
+  <p>{releaseRelationLabels[evidence.relation]}</p>
+  {evidence.tasks.map((task) => (
+    <>
+      <p>
+        <strong>{task.task}:</strong> {task.summary}
+      </p>
+      <p>
+        <strong>Watch for:</strong> {task.watchFor}
+      </p>
+    </>
+  ))}
+  <p>
+    Provider check sample:{" "}
+    <strong>{checkLabels[verification.status] ?? "Unknown"}</strong>. Not
+    in-game validation.
+  </p>
+  <details>
+    <summary>Release evidence and limits (not a quality score)</summary>
+    <p>
+      <a
+        href={sourceUrl(
+          `https://github.com/${evidence.repository}/tree/${evidence.revision}`,
+        )}
+      >
+        Exact source revision
+      </a>
+      · {evidence.revision.slice(0, 12)}
+    </p>
+    <p>{evidence.assessmentScope}</p>
+    <p>
+      {manifestLabels[evidence.compatibility.status] ??
+        "Manifest evidence unknown"}
+      .
+      {evidence.compatibility.source && (
+        <>
+          {" "}
+          <a href={sourceUrl(evidence.compatibility.source.url)}>
+            Manifest source
+          </a>
+        </>
+      )}
+    </p>
+    {evidence.requirements && (
+      <p>
+        Declared required dependencies:{" "}
+        {evidence.requirements.required.join(", ") || "none listed"}. Optional
+        integrations:{" "}
+        {evidence.requirements.optional.join(", ") || "none listed"}.
+      </p>
+    )}
+    <p>
+      Check runs report a bounded provider sample, not full CI coverage.
+      {verification.source && (
+        <>
+          {" "}
+          <a href={sourceUrl(verification.source.url)}>Check source</a>
+        </>
+      )}
+    </p>
+    {verification.observedRuns.length > 0 && (
+      <p>
+        {verification.observedRuns
+          .map((run) => `${run.name}: ${run.conclusion ?? run.status}`)
+          .join(" · ")}
+      </p>
+    )}
+    {evidence.tasks.map((task) => (
+      <div>
+        <h3>{task.task}</h3>
+        <dl>
+          {groupGroundedCriteria(task.criteria).map((criterion) => (
+            <>
+              <dt>{criterion.labels.join(" · ")}</dt>
+              <dd>
+                {criterion.evidence ? (
+                  <>
+                    <q>{criterion.evidence.quote}</q> ·{" "}
+                    <a href={sourceUrl(criterion.evidence.source.url)}>
+                      README line {criterion.evidence.line}
+                    </a>
+                  </>
+                ) : (
+                  `No current documentation signal (${criterion.status}).`
+                )}
+              </dd>
+            </>
+          ))}
+        </dl>
+      </div>
+    ))}
+  </details>
+</section>
+
+<style>
+  section {
+    border-top: 1px solid #30414d;
+    margin-top: 0.8rem;
+    padding-top: 0.5rem;
+  }
+  p {
+    margin: 0.4rem 0;
+    color: #becdd3;
+  }
+  .release {
+    color: #eaf1f2;
+  }
+  details {
+    margin-top: 0.8rem;
+    font-size: 0.9rem;
+  }
+  summary {
+    cursor: pointer;
+  }
+  h3 {
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+  }
+  dl {
+    margin-top: 0.35rem;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0.2rem 0 0.7rem;
+    color: #becdd3;
+  }
+</style>
