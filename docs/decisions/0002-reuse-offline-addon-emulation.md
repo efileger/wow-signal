@@ -37,7 +37,7 @@ git -C ui/camelot checkout --detach FETCH_HEAD
 curl -fsSL \
   https://raw.githubusercontent.com/Ketho/BlizzardInterfaceResources/c5a49d394564f20c508c71014d6f60d9cd240c71/Resources/GlobalStrings/enUS.lua \
   -o ui/strings/c5a49d394564f20c508c71014d6f60d9cd240c71.lua
-gh release download -R ajkatz/AKForeverBags v0.5.1 -p '*.zip'
+gh release download -R ajkatz/AKForeverBags v0.6.0 -p 'AKForeverBags-v0.6.0-forever.zip'
 gh release download -R APGM82/BagsForever v1.00 -p '*.zip'
 chmod a+rx wowlua
 chmod -R a+rX ui/camelot/Interface ui/strings
@@ -48,7 +48,7 @@ python scripts/probe-wowlua.py "$work" .cache/evidence/wowlua-transcript.jsonl \
   > .cache/evidence/inventory-wowlua.json
 ```
 
-The adapter checks the binary and release archive SHA-256 values, the exact clean UI commit and global strings checksum, runs each fixture or release in a disposable container with no network, read-only root and bind mounts, cleared environment, non-root UID, all capabilities dropped, no new privileges, resource and wall-clock limits. Host mounts are read-only; transient container filesystems such as `/tmp` are writable. It checks the basic isolation invariants before invoking wowlua. No Docker socket or user home is mounted. The image digest is pinned because the Linux binary requires glibc 2.43; Ubuntu 24.04 could not start it.
+The acquisition command follows the current adapter release pins in `evidence/fixtures/wowlua/probe-packages.json`; replay older dated results with the repository revision containing their original pins. The adapter checks the binary and release archive SHA-256 values, the exact clean UI commit and global strings checksum, runs each fixture or release in a disposable container with no network, read-only root and bind mounts, cleared environment, non-root UID, all capabilities dropped, no new privileges, resource and wall-clock limits. Host mounts are read-only; transient container filesystems such as `/tmp` are writable. It checks the basic isolation invariants before invoking wowlua. No Docker socket or user home is mounted. The image digest is pinned because the Linux binary requires glibc 2.43; Ubuntu 24.04 could not start it.
 
 Scenario v1 records actual RPC request/response pairs. The positive fixture clicks a button and reads `SmokeClicks == 1` (true); the deliberate negative control checks `SmokeClicks == 2` (false). The fresh-profile inputs define Linen Cloth and Refreshing Spring Water, put both in a 16-slot backpack, and use a 4-slot reagent bag; inventory change grows it to six. `B`, search text and documented slash commands are simulated inputs. A separate combined-bag scenario changes only the native view setting and observes the add-on’s diagnostic moved-slot count; this does not substitute for real-client visual verification. Unexpected assertions become unsupported rather than unsupported API behavior being classified as add-on failure; a broken control aborts publication. The offline output is dated, revision-bound and does not automatically modify checked-in evidence or score. Review it before publishing; preserve the older record.
 

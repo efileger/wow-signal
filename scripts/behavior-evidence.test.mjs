@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import originalInventory from "../evidence/behavior/inventory-wowlua.json";
+import akRetest from "../evidence/behavior/akforeverbags-v0-6-0.json";
+import refreshedInventory from "../evidence/snapshots/inventory-2026-11-30T00-33-41.254Z.json";
+import observations from "../evidence/observations/inventory-launch-v0.2.json";
+import { assessEvidence } from "./assess-evidence.mjs";
 import tidyPilot from "../evidence/fixtures/wowlua/action-bars-tidy.json";
 import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
 
@@ -50,6 +55,38 @@ function run(outcomes = ["pass"], overrides = {}) {
 const summary = (...documents) => summarizeBehaviorEvidence(catalog, documents);
 
 describe("independent simulated evidence", () => {
+  it("replays the new AKForeverBags release without carrying old behavior or score forward", () => {
+    const catalog = assessEvidence(refreshedInventory, observations);
+    const addonId = akRetest.results[0].addonId;
+    const original = {
+      source: "evidence/behavior/inventory-wowlua.json",
+      data: originalInventory,
+    };
+    const retest = {
+      source: "evidence/behavior/akforeverbags-v0-6-0.json",
+      data: akRetest,
+    };
+    expect(summarizeBehaviorEvidence(catalog, [original])[addonId].status).toBe(
+      "stale",
+    );
+    const evidence = summarizeBehaviorEvidence(catalog, [original, retest])[
+      addonId
+    ];
+    expect(evidence.status).toBe("partial");
+    expect(evidence.runs.map(({ stale }) => stale)).toEqual([true, false]);
+    expect(evidence.runs[1].scenarios.map(({ outcome }) => outcome)).toEqual([
+      "pass",
+      "pass",
+      "unsupported",
+      "unsupported",
+      "pass",
+      "unsupported",
+    ]);
+    expect(
+      catalog.assessments.find((entry) => entry.addonId === addonId).score,
+    ).toBeNull();
+  });
+
   it("replays the released action-bar pilot if its revision joins the assessed cohort", () => {
     const release = tidyPilot.results[0];
     const tidyCatalog = {
