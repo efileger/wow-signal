@@ -101,7 +101,7 @@ Forever sample records successful jobs and a failed visual-proof job.
 Both document all five profession topics, which is useful for finding
 candidates but does not prove equivalent functionality or optimal routes.
 
-The `/catalog/` discovery view joins these four pinned assessments by stable
+The `/catalog/` discovery view joins the currently published pinned assessments by stable
 numeric repository ID. It displays the release tag, evidence date, documented
 topics, watch-for indicators and attributed source details, without promoting
 historical manifest claims to current compatibility or inventing a quality
@@ -116,3 +116,36 @@ identity joins. The discovery artifact contract checks row identity, pinned
 revision, relation and visible evidence. Scheduled collection/publication of
 these signals and representative-player calibration remain part of
 [issue #42](https://github.com/efileger/wow-signal/issues/42).
+
+## Refresh released pins
+
+From the repository root, check the existing reviewed cohort with a read-only
+`GITHUB_TOKEN`; optional stable IDs restrict the run to selected entries:
+
+```sh
+snapshot=$(node -p 'require("./evidence/grounded/published.json").snapshot')
+node --use-env-proxy scripts/refresh-grounded.mjs "evidence/grounded/$snapshot"
+```
+
+Each selected entry uses three serialized GitHub requests: confirm public
+repository identity, read the latest stable release (rejecting it if there
+are no ZIP assets), and resolve its tag to a commit. Asset names identify
+provider metadata, not the binary contents or same-name reuploads. A changed release identity collects the three
+additional pinned sources; unchanged entries preserve their evidence and
+assessment dates. The previous snapshot is replayed locally to validate the
+input and distinguish changed assessments from reuse. The latest stable release need not target Forever; inspect
+the selected manifest and release assets before promotion. This is a
+release-change check, not a fresh probe of check runs or missing fields at an
+unchanged revision.
+
+A complete changed run writes a new replayable snapshot in
+`.cache/assessment/` and prints request, duration, changed/reused records and
+exception metrics. A no-op writes nothing. On any failed or malformed request,
+no candidate is written; the published pointer and all previous snapshots
+remain untouched. Inspect the exact pins, declared interface, attribution
+and assessment exceptions. Copy a reviewed candidate under a new
+`evidence/grounded/refresh-<timestamp>.json` name, point
+`evidence/grounded/published.json` at it, and follow the ordinary reviewed PR
+and delivery workflow. The original pilot remains available for replay.
+Discovery still does not establish the current release or independent client
+behavior. Scheduled execution and unattended publication remain unproven.

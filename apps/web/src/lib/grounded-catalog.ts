@@ -1,5 +1,11 @@
 import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.mjs";
-import pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
+import type pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
+import published from "../../../../evidence/grounded/published.json";
+
+const snapshots = import.meta.glob<{ default: typeof pilot }>(
+  "../../../../evidence/grounded/*.json",
+  { eager: true },
+);
 
 interface Source {
   url: string;
@@ -68,12 +74,15 @@ export const releaseRelationLabels: Record<ReleaseRelation, string> = {
 // aliases. Only the separate inventory snapshot supplies known revisions.
 export function loadGroundedCatalog(
   knownRevisions: ReadonlyMap<string, string>,
+  snapshot = snapshots[`../../../../evidence/grounded/${published.snapshot}`]
+    ?.default,
 ) {
-  const result = assessGroundedEvidence(pilot) as {
+  if (!snapshot) throw new Error("Missing published grounded snapshot");
+  const result = assessGroundedEvidence(snapshot) as {
     assessments: GroundedAssessment[];
   };
   const metadata = new Map(
-    pilot.entries.map((entry) => [entry.addonId, entry]),
+    snapshot.entries.map((entry) => [entry.addonId, entry]),
   );
   return new Map<string, GroundedView>(
     result.assessments.map((assessment) => {
