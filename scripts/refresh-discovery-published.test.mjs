@@ -1,8 +1,16 @@
 import { afterEach, expect, it } from "vitest";
-import { cp, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import {
+  cp,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { refreshPublishedDiscovery } from "./refresh-discovery-published.mjs";
+import { collectDiscovery, discoveryQueries } from "./discover-addons.mjs";
 
 let directory;
 afterEach(async () => {
@@ -15,7 +23,9 @@ async function prepare() {
   });
   const pointer = join(directory, "published.json");
   const read = async (path) => JSON.parse(await readFile(path, "utf8"));
-  const initial = await read(pointer);
+  // Replay the legacy five-query sample rather than the latest live snapshot.
+  const initial = { snapshot: "github-topics-pilot.json", refreshDays: 1 };
+  await writeFile(pointer, JSON.stringify(initial));
   const previousPath = join(directory, initial.snapshot);
   const original = await readFile(previousPath, "utf8");
   const previous = JSON.parse(original);
@@ -70,22 +80,29 @@ it("preserves previous complete evidence on provider failure and recovers via a 
   const recovered = await refreshPublishedDiscovery({
     directory,
     now: due,
-    collect: async ({ previous }) => ({
-      ...previous,
-      collectedAt: new Date(due()).toISOString(),
-      projects: previous.projects.map((project, i) =>
-        i === 0 ? { ...project, availability: "not-seen" } : project,
-      ),
-    }),
+    // Exercise the real collector with complete empty search responses to
+    // prove the wider query set can migrate a preceding five-query snapshot.
+    collect: async ({ previous }) =>
+      collectDiscovery({
+        previous,
+        clock: () => new Date(due()),
+        fetcher: async () => ({
+          ok: true,
+          headers: { get: () => null },
+          json: async () => ({
+            items: [],
+            total_count: 0,
+            incomplete_results: false,
+          }),
+        }),
+      }),
   });
   expect(recovered).toMatchObject({
     updated: true,
-    requests: 5,
+    requests: discoveryQueries.length,
     projects: previous.projects.length,
     newProjects: 0,
-    notSeen: previous.projects.filter(
-      (project, i) => i === 0 || project.availability === "not-seen",
-    ).length,
+    notSeen: previous.projects.length,
   });
   expect(await read(pointer)).toEqual({
     ...initial,
@@ -93,7 +110,10 @@ it("preserves previous complete evidence on provider failure and recovers via a 
   });
   expect(await readFile(previousPath, "utf8")).toEqual(original);
   const current = await read(join(directory, recovered.snapshot));
-  expect(current.projects[0].availability).toBe("not-seen");
+  expect(current.queries).toHaveLength(9);
+  expect(
+    current.projects.every(({ availability }) => availability === "not-seen"),
+  ).toBe(true);
   const again = await refreshPublishedDiscovery({
     directory,
     now: due,
