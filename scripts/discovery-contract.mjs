@@ -3,9 +3,19 @@ import { readFile } from "node:fs/promises";
 
 const [base, revision] = process.argv.slice(2);
 assert.ok(base, "Usage: node scripts/discovery-contract.mjs URL [SHA]");
+const discoveryPointer = JSON.parse(
+  await readFile(
+    new URL("../evidence/discovery/published.json", import.meta.url),
+    "utf8",
+  ),
+);
+assert.match(discoveryPointer.snapshot, /^github-topics-[a-zA-Z0-9-]+\.json$/);
 const snapshot = JSON.parse(
   await readFile(
-    new URL("../evidence/discovery/github-topics-pilot.json", import.meta.url),
+    new URL(
+      `../evidence/discovery/${discoveryPointer.snapshot}`,
+      import.meta.url,
+    ),
     "utf8",
   ),
 );

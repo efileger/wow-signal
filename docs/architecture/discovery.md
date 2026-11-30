@@ -7,13 +7,14 @@ The `/catalog/` page adds a bounded discovery sample alongside the existing inve
 Use the documented GitHub REST repository search API after bootstrap:
 
 ```sh
-node --use-env-proxy scripts/discover-addons.mjs \
-  evidence/discovery/github-topics-pilot.json
+node --use-env-proxy scripts/refresh-discovery-published.mjs
 ```
 
 The five bounded topic queries explicitly require public repositories and select author-declared add-on projects; a returned private, internal or unclassified project invalidates the candidate. A `wow-forever` or `wow-forever-addon` topic declares a target client; it is not a pinned manifest or an in-game result. Categories normalize only recognized topic aliases; projects may belong to multiple categories, and unknown mappings remain explicit. Each project retains its stable numeric repository ID, source queries and dates. Repeated results join by ID. A rename preserves the previous repository name as an alias. If a project no longer appears in the bounded sample, retain its last observation and mark it not seen; search absence does not establish deletion.
 
-Only a complete run atomically writes a new immutable candidate under `.cache/discovery/`. On provider error, partial or conflicting data, retry after checking the provider's rate limit; leave checked-in evidence unchanged. Promote a reviewed candidate through the normal verified release path. The `/catalog/` view joins discovered and inventory-assessed project identities without comparing scores across tasks. Simulated evidence and real-client compatibility remain separate. The discovery command is not yet enrolled in unattended publication.
+The ordinary [evidence refresh](refresh.md) workflow runs the same command daily and on manual dispatch. Set `refreshDays` in `evidence/discovery/published.json` to the desired UTC-day cadence. A no-op makes no requests; a complete due collection writes a new immutable `github-topics-<date>.json` and atomically updates the working-tree pointer. On provider error, partial or conflicting data, retry after checking the provider rate limit; the previous complete snapshot and pointer stay unchanged. The existing verified PR publisher stages only the active pointer and snapshot; publication still requires its configured identity and required checks. A failed or unavailable publisher leaves the last served site intact and retains the candidate artifact, including `discovery/published.json`, the referenced snapshot, and `discovery-refresh.json` metrics.
+
+For exploratory collection without updating the pointer, run `node --use-env-proxy scripts/discover-addons.mjs <previous-snapshot.json>`; successful candidates are saved under `.cache/discovery/`. The `/catalog/` view joins discovered and inventory-assessed project identities without comparing scores across tasks. Simulated evidence and real-client compatibility remain separate.
 
 ## Provider constraints
 

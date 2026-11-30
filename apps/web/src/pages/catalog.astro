@@ -1,9 +1,17 @@
 ---
-import discovery from "../../../../evidence/discovery/github-topics-pilot.json";
+import discoveryPointer from "../../../../evidence/discovery/published.json";
+import type discoveryShape from "../../../../evidence/discovery/github-topics-pilot.json";
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
 import { evidenceDate, loadCatalog, sourceUrl } from "../lib/catalog";
 import { loadBehavior } from "../lib/behavior";
 
+const snapshots = import.meta.glob<typeof discoveryShape>(
+  "../../../../evidence/discovery/github-topics-*.json",
+  { eager: true, import: "default" },
+);
+const discovery =
+  snapshots[`../../../../evidence/discovery/${discoveryPointer.snapshot}`];
+if (!discovery) throw new Error("Missing published discovery snapshot");
 const catalog = loadCatalog();
 const behavior = loadBehavior(catalog);
 const projects = new Map(
