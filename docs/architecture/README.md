@@ -61,6 +61,8 @@ See the [v0.2 launch observations](../../evidence/observations/inventory-launch-
 
 The [independent fixtures](../../evidence/fixtures/README.md) test the calculations and evidence contract using the checked-in snapshot and synthetic cases; run `npm run test:unit`. See [issue #10](https://github.com/efileger/wow-signal/issues/10) for the accepted calibration and its in-game validation gaps. Use the [repeatable refresh cycle](refresh.md) to prepare and review newer snapshots. See [independent behavior evidence](behavior-evidence.md) for simulated-run publication and the manual in-client verification protocol.
 
+The [grounded fact pilot](grounded-assessment.md) replays revision-pinned manifest, README and provider check-run evidence for inventory, profession and quest tasks. Its documented signals are separate from the scored comparison.
+
 ## Compare add-ons by player need
 
 The primary comparison in `apps/web/src/pages/index.astro` preserves engine scores and order. Name search finds a known add-on; the bag-style filter narrows options to native enhancement, one-window replacement, or category/list organization. These styles describe the bag experience, not additional scored categories. The client-evidence filter was removed because every launch entry declared Forever support without an independent in-game result.

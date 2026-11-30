@@ -1,0 +1,334 @@
+import { readFileSync } from "node:fs";
+import { Buffer } from "node:buffer";
+import { describe, expect, it } from "vitest";
+import {
+  assessGroundedEvidence,
+  extractDocumentation,
+} from "./grounded-assessment.mjs";
+import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
+import { assessEvidence } from "./assess-evidence.mjs";
+
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const read = (path) =>
+  JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const pilot = read("../evidence/grounded/pilot-2026-11-29.json");
+const legacySnapshot = read("../evidence/snapshots/inventory-launch.json");
+const legacyJudgments = read(
+  "../evidence/observations/inventory-launch-v0.2.json",
+);
+
+describe("grounded fact assessments", () => {
+  it("replays real pinned samples without inventing ratings or compatibility", () => {
+    const { assessments, assessed, reused } = assessGroundedEvidence(pilot);
+    expect([assessed, reused]).toEqual([4, 0]);
+    expect(assessGroundedEvidence(pilot).assessments).toEqual(assessments);
+    for (const entry of assessments) {
+      expect(entry.tier).toBe("assessed");
+      expect(entry.score).toBeNull();
+      expect(entry.eligibility).toBe("provisional");
+      expect(entry.compatibility.status).toBe("declared");
+      expect(
+        entry.tasks.every(({ criteria }) =>
+          criteria.every(
+            ({ status, evidence }) =>
+              status !== "mentioned" ||
+              evidence.source.url.includes(entry.revision),
+          ),
+        ),
+      ).toBe(true);
+    }
+    const skillUp = assessments.find(({ name }) => name === "SkillUp Forever");
+    expect(skillUp.engineering.verification.status).toBe("mixed");
+    expect(skillUp.exceptions).toContain("non-passing check runs");
+    expect(skillUp.tasks[0].criteria.map(({ status }) => status)).toEqual(
+      Array(5).fill("mentioned"),
+    );
+    const ladder = assessments.find(({ name }) => name === "Craft Ladder");
+    expect(ladder.requirements.optional).toEqual(["AuctionDB", "Auctionator"]);
+    expect(
+      ladder.engineering.verification.observedRuns.map(({ name }) => name),
+    ).toEqual(["release"]);
+    const bags = assessments.find(({ name }) => name === "BetterBags");
+    const legacy = assessEvidence(
+      legacySnapshot,
+      legacyJudgments,
+    ).assessments.find(({ name }) => name === "BetterBags");
+    expect(bags.revision).toBe(legacy.revision.value.sha);
+    expect(bags.compatibility.status).toBe(legacy.compatibility.status);
+    expect(legacy.score).toBe(60);
+    expect(
+      legacy.dimensions.find(({ id }) => id === "releaseVerification").rating,
+    ).toBe(3);
+    expect(bags.engineering.verification.status).toBe("passed");
+    expect(bags.engineering.verification.scope).toMatch(/not proof/);
+  });
+
+  it("reports incomplete rather than passed when successful checks accompany cancellation or pending runs", () => {
+    const input = clone(pilot);
+    input.entries = [input.entries[0]];
+    const sample = input.entries[0].checks.value;
+    const test = sample.runs.find(({ name }) => name === "test");
+    test.conclusion = "cancelled";
+    const cancelled = assessGroundedEvidence(input).assessments[0];
+    expect(cancelled.engineering.verification.status).toBe("incomplete");
+    expect(cancelled.exceptions).toContain("non-passing check runs");
+    test.status = "in_progress";
+    test.conclusion = null;
+    expect(
+      assessGroundedEvidence(input).assessments[0].engineering.verification
+        .status,
+    ).toBe("incomplete");
+    test.status = "completed";
+    test.conclusion = "success";
+    sample.totalCount++;
+    expect(
+      assessGroundedEvidence(input).assessments[0].engineering.verification
+        .status,
+    ).toBe("incomplete");
+  });
+
+  it("uses positive and negative mentions only as topic evidence", () => {
+    const input = clone(pilot);
+    input.entries = input.entries.filter(({ name }) => name === "Craft Ladder");
+    const documentation = input.entries[0].documentation;
+    documentation.value = extractDocumentation(
+      "An addon.\nDoes not have a shopping list.",
+      ["professions"],
+    );
+    const entry = assessGroundedEvidence(input).assessments[0];
+    expect(
+      entry.tasks[0].criteria.find(({ id }) => id === "materials"),
+    ).toMatchObject({
+      status: "mentioned",
+      evidence: { quote: "Does not have a shopping list.", line: 2 },
+    });
+    expect(entry.tasks[0].criteria.find(({ id }) => id === "cost").status).toBe(
+      "unknown",
+    );
+    expect(entry.score).toBeNull();
+  });
+
+  it("does not silently promote stale, conflicting or missing evidence", () => {
+    const input = clone(pilot);
+    input.entries[0].revision = "b".repeat(40);
+    input.entries[1].documentation.status = "conflicting";
+    input.entries[2].manifest.value = null;
+    input.entries[2].checks = null;
+    input.entries[3].categories = ["constructor", "unknown"];
+    const [stale, conflicting, missing, unmapped] =
+      assessGroundedEvidence(input).assessments;
+    expect(stale.tier).toBe("discovered");
+    expect(stale.eligibility).toBe("unknown");
+    expect(
+      stale.tasks[0].criteria.every(({ status }) => status === "stale"),
+    ).toBe(true);
+    expect(stale.exceptions).toContain("stale evidence");
+    expect(
+      conflicting.tasks[0].criteria.every(
+        ({ status }) => status === "conflicting",
+      ),
+    ).toBe(true);
+    expect(conflicting.exceptions).toContain("conflicting evidence");
+    expect(missing.compatibility.status).toBe("unknown");
+    expect(missing.requirements).toBeNull();
+    expect(missing.engineering.verification.status).toBe("unknown");
+    expect(unmapped.tier).toBe("discovered");
+    expect(unmapped.tasks).toEqual([]);
+  });
+
+  it("replays only affected assessments when evidence, category, revision or method changes", () => {
+    const prior = assessGroundedEvidence(pilot);
+    const refreshed = clone(pilot);
+    refreshed.entries[0].manifest.source.observedAt = "2026-12-01T12:00:00Z";
+    expect(assessGroundedEvidence(refreshed, prior)).toMatchObject({
+      assessed: 0,
+      reused: 4,
+      assessments: prior.assessments,
+    });
+    refreshed.entries[1].documentation.value = [];
+    expect(assessGroundedEvidence(refreshed, prior)).toMatchObject({
+      assessed: 1,
+      reused: 3,
+    });
+    refreshed.entries[2].categories = ["quests"];
+    expect(assessGroundedEvidence(refreshed, prior)).toMatchObject({
+      assessed: 2,
+      reused: 2,
+    });
+    refreshed.entries[3].revision = "c".repeat(40);
+    expect(assessGroundedEvidence(refreshed, prior)).toMatchObject({
+      assessed: 3,
+      reused: 1,
+    });
+    expect(
+      assessGroundedEvidence(pilot, { ...prior, methodVersion: "old" }),
+    ).toMatchObject({ assessed: 4, reused: 0 });
+  });
+
+  it("recomputes corrupt cached results instead of preserving their claims", () => {
+    const prior = assessGroundedEvidence(pilot);
+    prior.assessments[0].score = 100;
+    const result = assessGroundedEvidence(pilot, prior);
+    expect(result).toMatchObject({ assessed: 1, reused: 3 });
+    expect(result.assessments[0].score).toBeNull();
+  });
+
+  it("rejects unpinned sources and malformed facts instead of rating them", () => {
+    const input = clone(pilot);
+    const manifestSource = input.entries[0].manifest.source.url;
+    for (const incorrect of [
+      manifestSource.replace("https://api.github.com", "https://example.com"),
+      manifestSource.replace("Cidan/BetterBags", "unrelated/repo"),
+      manifestSource.replace("contents/BetterBags_Camelot.toc", "readme"),
+      manifestSource.replace(
+        "contents/BetterBags_Camelot.toc",
+        "contents/README.md",
+      ),
+      "https://api.github.com/repos/Cidan/BetterBags/contents/README.md",
+    ]) {
+      input.entries[0].manifest.source.url = incorrect;
+      expect(() => assessGroundedEvidence(input)).toThrow(/revision-pinned/);
+    }
+    input.entries[0].manifest = clone(pilot.entries[0].manifest);
+    input.entries[0].manifest.value.interfaces = "16001";
+    expect(() => assessGroundedEvidence(input)).toThrow(/Invalid manifest/);
+  });
+});
+
+describe("pin-aware evidence collection", () => {
+  it("collects a bounded three-source sample using a caller's request adapter", async () => {
+    const entry = {
+      addonId: "github:123",
+      name: "Sample",
+      repository: "example/sample",
+      repositoryVisibility: "public",
+      repositorySource: {
+        url: "https://api.github.com/repos/example/sample",
+        observedAt: "2026-11-29T12:00:00Z",
+      },
+      categories: ["professions"],
+      manifestPath: "Sample/Sample.toc",
+      revision: "a".repeat(40),
+    };
+    const encode = (content) => ({
+      encoding: "base64",
+      content: Buffer.from(content).toString("base64"),
+    });
+    const responses = [
+      encode(
+        "## Interface: 11509\n## Interface-Forever: 16001\n## Dependencies: Foo, Bar\n## OptionalDeps: Auctionator\n",
+      ),
+      encode("# Example\nA shopping list."),
+      {
+        total_count: 2,
+        check_runs: [
+          {
+            name: "test",
+            status: "completed",
+            conclusion: "success",
+            head_sha: entry.revision,
+            html_url: "https://github.com/example/sample/actions/runs/1",
+          },
+          {
+            name: "test",
+            status: "completed",
+            conclusion: "failure",
+            head_sha: entry.revision,
+            html_url: "https://github.com/example/sample/actions/runs/2",
+          },
+        ],
+      },
+    ];
+    const paths = [];
+    const collected = await collectGroundedEvidence(
+      [entry],
+      async (path, optional) => {
+        expect(optional).toBe(true);
+        return {
+          value: responses[paths.push(path) - 1],
+          source: {
+            url: `https://api.github.com${path}`,
+            observedAt: "2026-11-29T12:00:00Z",
+          },
+        };
+      },
+    );
+    expect(paths).toEqual([
+      `/repos/example/sample/contents/Sample/Sample.toc?ref=${entry.revision}`,
+      `/repos/example/sample/readme?ref=${entry.revision}`,
+      `/repos/example/sample/commits/${entry.revision}/check-runs?per_page=100`,
+    ]);
+    expect(collected.entries[0].manifest.value).toEqual({
+      interfaces: [11509, 16001],
+      requiredDependencies: ["Foo", "Bar"],
+      optionalDependencies: ["Auctionator"],
+    });
+    const result = assessGroundedEvidence(collected).assessments[0];
+    expect(result.engineering.verification.status).toBe("conflicting");
+    expect(result.exceptions).toContain("conflicting evidence");
+    expect(
+      result.tasks[0].criteria.find(({ id }) => id === "materials").status,
+    ).toBe("mentioned");
+  });
+
+  it("refuses unconfirmed public identities before retrieving source text", async () => {
+    const entry = { ...pilot.entries[0], repositoryVisibility: "private" };
+    let requests = 0;
+    await expect(
+      collectGroundedEvidence([entry], async () => {
+        requests++;
+      }),
+    ).rejects.toThrow(/confirmed public/);
+    expect(requests).toBe(0);
+    const input = {
+      schemaVersion: 1,
+      clientInterface: 16001,
+      entries: [entry],
+    };
+    expect(() => assessGroundedEvidence(input)).toThrow(/confirmed public/);
+  });
+
+  it("drops incomplete README lines at the sampling boundary", async () => {
+    const entry = pilot.entries.find(({ name }) => name === "Craft Ladder");
+    const header = "A shopping list.\n";
+    const padding = "x".repeat(128 * 1024 - header.length - 30) + "\n";
+    const readme = header + padding + "Cost per skill-up " + "x".repeat(200);
+    const input = await collectGroundedEvidence([entry], async (path) => ({
+      value: path.includes("/readme?")
+        ? {
+            encoding: "base64",
+            content: Buffer.from(readme).toString("base64"),
+          }
+        : null,
+      source: {
+        url: `https://api.github.com${path}`,
+        observedAt: "2026-11-29T12:00:00Z",
+      },
+    }));
+    expect(input.entries[0].documentation.value).toEqual([
+      { line: 1, quote: "A shopping list." },
+    ]);
+  });
+
+  it("retains unavailable sources and fails rather than return a partial sample on request errors", async () => {
+    const entry = pilot.entries[0];
+    const unavailable = await collectGroundedEvidence(
+      [entry],
+      async (path) => ({
+        value: null,
+        source: {
+          url: `https://api.github.com${path}`,
+          observedAt: "2026-11-29T12:00:00Z",
+        },
+      }),
+    );
+    const result = assessGroundedEvidence(unavailable).assessments[0];
+    expect(result.tier).toBe("discovered");
+    expect(result.eligibility).toBe("unknown");
+    await expect(
+      collectGroundedEvidence([entry], async () => {
+        throw Error("quota");
+      }),
+    ).rejects.toThrow("quota");
+  });
+});

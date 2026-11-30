@@ -1,0 +1,467 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
+// Fact and documentation signals, not a new scoring method. The v0.2
+// purpose/engineering weights and independently observed behavior stay separate.
+export const methodVersion = "grounded-facts-v1";
+export const taskProfiles = {
+  inventory: {
+    task: "Find needed items in bags",
+    criteria: {
+      unified: [
+        "Bag organization",
+        /bag replacement|unified bags?|single bag|bag & bank view/i,
+      ],
+      search: [
+        "Item search",
+        /item search|search (?:box|function|bar)|find an item|comprehensive search/i,
+      ],
+      categories: [
+        "Category organization",
+        /items (?:are )?organized into categor|category-based view|custom(?:izable)? categories/i,
+      ],
+    },
+  },
+  professions: {
+    task: "Level a profession efficiently",
+    criteria: {
+      route: [
+        "Skill-up route",
+        /skill-up chances?|step-by-step plan|levell?ing routes?|skill range/i,
+      ],
+      cost: [
+        "Estimated leveling cost",
+        /cost per skill-up|cost-efficient routes?|cheapest (?:way|skill-up)|least gold/i,
+      ],
+      prices: [
+        "Auction price inputs",
+        /auction (?:house )?(?:prices|scan)|price unknown|no price|auctionator/i,
+      ],
+      recipes: [
+        "Recipe and rank acquisition",
+        /where to learn|trainer visits|rank quests|unlearned recipes/i,
+      ],
+      materials: [
+        "Shopping and owned materials",
+        /shopping list|materials already in your bags|bags and bank/i,
+      ],
+    },
+  },
+  quests: {
+    task: "Find and progress quests",
+    criteria: {
+      discovery: [
+        "Quest discovery",
+        /quest-start pins|unaccepted quests|available quests|levelling routes|leveling routes/i,
+      ],
+      progress: [
+        "Objective progress",
+        /objective progress|goals tick off|quests? (?:are |you are )?working on|active objective|quest tracker/i,
+      ],
+      navigation: [
+        "Navigation assistance",
+        /waypoint arrow|waypoint provider|map pins|quest[- ]start (?:pins|markers)/i,
+      ],
+    },
+  },
+};
+
+// Keep only exact, bounded, attributed lines from the README. The match proves
+// that a topic is documented, not that the add-on implements it or defaults to it.
+export function extractDocumentation(markdown, categories) {
+  const patterns = categories.flatMap((category) =>
+    Object.values(
+      Object.hasOwn(taskProfiles, category)
+        ? taskProfiles[category].criteria
+        : {},
+    ).map(([, pattern]) => pattern),
+  );
+  return markdown
+    .split(/\r?\n/)
+    .flatMap((quote, index) => {
+      const line = quote.trim();
+      if (
+        !line ||
+        line.startsWith("<") ||
+        !patterns.some((pattern) => pattern.test(line))
+      )
+        return [];
+      // Retain only complete lines; long/ambiguous text is not evidence of absence.
+      return line.length <= 320 ? [{ line: index + 1, quote: line }] : [];
+    })
+    .slice(0, 80);
+}
+
+const sha = (value) =>
+  typeof value === "string" && /^[a-f0-9]{40}$/.test(value);
+// The caller resolves and confirms public repository identities first. Each
+// source must identify the expected field, repo and its own observed SHA;
+// old valid pins remain stale evidence, not evidence of a new release.
+export function evidencePaths(entry, revision = entry.revision) {
+  const { repository, repositoryVisibility, manifestPath } = entry;
+  assert.ok(
+    repositoryVisibility === "public",
+    "Grounded collection requires a confirmed public repository",
+  );
+  assert.ok(
+    typeof repository === "string" &&
+      /^[\w.-]+\/[\w.-]+$/.test(repository) &&
+      repository.split("/").every((part) => part !== "." && part !== "..") &&
+      sha(revision) &&
+      typeof manifestPath === "string" &&
+      manifestPath.endsWith(".toc") &&
+      manifestPath
+        .split("/")
+        .every((part) => part && part !== "." && part !== ".."),
+    "Expected pinned GitHub repository and manifest identity",
+  );
+  const base = `/repos/${repository}`;
+  assert.ok(
+    entry.repositorySource?.url === `https://api.github.com${base}` &&
+      Number.isFinite(Date.parse(entry.repositorySource.observedAt)),
+    "Expected public repository metadata source",
+  );
+  return {
+    manifest: `${base}/contents/${manifestPath.split("/").map(encodeURIComponent).join("/")}?ref=${revision}`,
+    documentation: `${base}/readme?ref=${revision}`,
+    checks: `${base}/commits/${revision}/check-runs?per_page=100`,
+  };
+}
+
+function sourceStatus(evidence, entry, field) {
+  if (evidence == null) return "unknown";
+  assert.ok(
+    sha(evidence.revision) &&
+      evidence.source?.url ===
+        `https://api.github.com${evidencePaths(entry, evidence.revision)[field]}` &&
+      Number.isFinite(Date.parse(evidence.source.observedAt)),
+    "Expected revision-pinned GitHub evidence source for this repository and field",
+  );
+  assert.ok(Object.hasOwn(evidence, "value"), "Missing evidence value");
+  assert.ok(
+    [undefined, "conflicting"].includes(evidence.status),
+    "Invalid evidence status",
+  );
+  if (evidence.revision !== entry.revision) return "stale";
+  return evidence.status ?? (evidence.value === null ? "unknown" : "current");
+}
+
+function signal(evidence, entry, field, evaluate) {
+  const status = sourceStatus(evidence, entry, field);
+  return {
+    status: status === "current" ? evaluate(evidence.value) : status,
+    source: evidence?.source ?? null,
+    revision: evidence?.revision ?? null,
+  };
+}
+
+function checkStatus(checks, totalCount) {
+  const completed = checks.filter(({ status }) => status === "completed");
+  const successes = completed.filter(
+    ({ conclusion }) => conclusion === "success",
+  );
+  const failures = completed.filter(({ conclusion }) =>
+    ["failure", "timed_out", "action_required", "startup_failure"].includes(
+      conclusion,
+    ),
+  );
+  if (
+    successes.some(({ name }) =>
+      failures.some((failure) => failure.name === name),
+    )
+  )
+    return "conflicting";
+  if (successes.length && failures.length) return "mixed";
+  if (failures.length) return "failed";
+  if (
+    checks.length !== totalCount ||
+    checks.some(
+      ({ status, conclusion }) =>
+        status !== "completed" ||
+        conclusion === null ||
+        ["cancelled", "stale"].includes(conclusion),
+    )
+  )
+    return "incomplete";
+  return successes.length ? "passed" : "unknown";
+}
+
+export function validateGroundedEntry(entry) {
+  assert.ok(
+    sha(entry.revision) &&
+      typeof entry.addonId === "string" &&
+      /^github:\d+$/.test(entry.addonId) &&
+      typeof entry.name === "string" &&
+      Array.isArray(entry.categories) &&
+      entry.categories.every((category) => typeof category === "string"),
+    "Invalid grounded assessment entry",
+  );
+  evidencePaths(entry);
+  for (const field of ["manifest", "documentation", "checks"])
+    sourceStatus(entry[field], entry, field);
+  const manifest = entry.manifest?.value;
+  const docs = entry.documentation?.value;
+  const checks = entry.checks?.value;
+  const strings = (value) =>
+    Array.isArray(value) && value.every((item) => typeof item === "string");
+  if (manifest != null)
+    assert.ok(
+      (manifest.interfaces === null ||
+        (Array.isArray(manifest.interfaces) &&
+          manifest.interfaces.every(Number.isSafeInteger))) &&
+        strings(manifest.requiredDependencies) &&
+        strings(manifest.optionalDependencies),
+      "Invalid manifest facts",
+    );
+  if (docs != null)
+    assert.ok(
+      Array.isArray(docs) &&
+        docs.every(
+          ({ line, quote }) =>
+            Number.isSafeInteger(line) &&
+            line > 0 &&
+            typeof quote === "string" &&
+            quote.length <= 320,
+        ),
+      "Invalid documentation excerpts",
+    );
+  if (checks != null)
+    assert.ok(
+      Number.isSafeInteger(checks.totalCount) &&
+        Array.isArray(checks.runs) &&
+        checks.totalCount >= checks.runs.length &&
+        checks.runs.every(
+          (run) =>
+            typeof run.name === "string" &&
+            typeof run.status === "string" &&
+            (run.conclusion === null || typeof run.conclusion === "string") &&
+            sha(run.headSha),
+        ),
+      "Invalid check run observations",
+    );
+}
+
+function assessEntry(entry, clientInterface) {
+  const {
+    addonId,
+    name,
+    revision,
+    categories,
+    manifest,
+    documentation,
+    checks,
+  } = entry;
+  const compatibility = signal(manifest, entry, "manifest", (value) =>
+    value.interfaces === null
+      ? "unknown"
+      : value.interfaces.includes(clientInterface)
+        ? "declared"
+        : "not-declared",
+  );
+  const verification = signal(checks, entry, "checks", (value) =>
+    checkStatus(
+      value.runs.filter(({ headSha }) => headSha === revision),
+      value.totalCount,
+    ),
+  );
+  const docsStatus = sourceStatus(documentation, entry, "documentation");
+  const tasks = [...new Set(categories)].flatMap((category) => {
+    if (!Object.hasOwn(taskProfiles, category)) return [];
+    const profile = taskProfiles[category];
+    const criteria = Object.entries(profile.criteria).map(
+      ([id, [label, pattern]]) => {
+        const match =
+          docsStatus === "current"
+            ? documentation.value.find(({ quote }) => pattern.test(quote))
+            : null;
+        return {
+          id,
+          label,
+          status: match
+            ? "mentioned"
+            : docsStatus === "current"
+              ? "unknown"
+              : docsStatus,
+          rationale: match
+            ? "Topic appears in the revision README; behavior not verified."
+            : "No current, unambiguous documentation signal.",
+          evidence: match ? { ...match, source: documentation.source } : null,
+        };
+      },
+    );
+    const mentioned = criteria
+      .filter(({ status }) => status === "mentioned")
+      .map(({ label }) => label);
+    const unknown = criteria
+      .filter(({ status }) => status !== "mentioned")
+      .map(({ label }) => label);
+    return [
+      {
+        category,
+        task: profile.task,
+        criteria,
+        summary: mentioned.length
+          ? `Revision documentation mentions: ${mentioned.join(", ")}.`
+          : "No current task-specific documentation signal.",
+        watchFor: unknown.length
+          ? `Confirm before choosing: ${unknown.join(", ")}.`
+          : category === "professions"
+            ? "Check price freshness, unknown prices, skill-up thresholds and recipe availability in the game."
+            : "Confirm documented features and their defaults in the game.",
+      },
+    ];
+  });
+  const exceptions = [
+    ...([compatibility.status, verification.status, docsStatus].includes(
+      "stale",
+    )
+      ? ["stale evidence"]
+      : []),
+    ...([compatibility.status, verification.status, docsStatus].includes(
+      "conflicting",
+    )
+      ? ["conflicting evidence"]
+      : []),
+    ...(["failed", "mixed", "incomplete"].includes(verification.status)
+      ? ["non-passing check runs"]
+      : []),
+  ];
+  return {
+    addonId,
+    name,
+    revision,
+    tier: tasks.some(({ criteria }) =>
+      criteria.some(({ status }) => status === "mentioned"),
+    )
+      ? "assessed"
+      : "discovered",
+    eligibility:
+      compatibility.status === "declared" ? "provisional" : "unknown",
+    compatibility,
+    engineering: {
+      // Provider-reported check outcomes are not independent runtime tests or a
+      // release-verification score; even a release packaging job can pass.
+      verification: {
+        ...verification,
+        scope:
+          "Provider-reported check sample; not proof of a complete CI suite or in-game behavior.",
+        observedRuns:
+          sourceStatus(checks, entry, "checks") === "current"
+            ? checks.value.runs.filter(({ headSha }) => headSha === revision)
+            : [],
+        totalCount:
+          sourceStatus(checks, entry, "checks") === "current"
+            ? checks.value.totalCount
+            : null,
+      },
+      documentation: {
+        status: docsStatus,
+        source: documentation?.source ?? null,
+      },
+    },
+    requirements:
+      sourceStatus(manifest, entry, "manifest") === "current"
+        ? {
+            required: manifest.value.requiredDependencies,
+            optional: manifest.value.optionalDependencies,
+            source: manifest.source,
+          }
+        : null,
+    tasks,
+    score: null,
+    assessmentScope:
+      "Pinned manifest, bounded README mentions and provider check runs; no runtime or quality judgment.",
+    exceptions,
+  };
+}
+
+// Stable identifiers include method and all evidence values/source identities,
+// but not re-observation timestamps. Unchanged evidence retains assessment dates.
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .filter((key) => key !== "observedAt")
+        .map((key) => [key, canonical(value[key])]),
+    );
+  return value;
+}
+
+const hash = (value) =>
+  createHash("sha256").update(JSON.stringify(value)).digest("hex");
+
+export function assessGroundedEvidence(input, previous = null) {
+  assert.ok(
+    input?.schemaVersion === 1 &&
+      input.clientInterface === 16001 &&
+      Array.isArray(input.entries),
+    "Expected grounded Forever evidence schema v1",
+  );
+  const seen = new Set();
+  const prior = new Map(
+    previous?.methodVersion === methodVersion &&
+      Array.isArray(previous.assessments)
+      ? previous.assessments.map((record) => [record.addonId, record])
+      : [],
+  );
+  let reused = 0;
+  const assessments = input.entries.map((entry) => {
+    assert.ok(!seen.has(entry.addonId), "Duplicate grounded add-on identity");
+    seen.add(entry.addonId);
+    // Validate sources even when their unchanged values permit assessment reuse.
+    validateGroundedEntry(entry);
+    const inputKey = hash(
+      canonical({
+        methodVersion,
+        clientInterface: input.clientInterface,
+        entry,
+      }),
+    );
+    const cached = prior.get(entry.addonId);
+    if (cached?.inputKey === inputKey) {
+      const { resultKey, ...result } = cached;
+      if (resultKey === hash(result)) {
+        reused++;
+        return cached;
+      }
+    }
+    const dates = [entry.manifest, entry.documentation, entry.checks]
+      .flatMap((evidence) => (evidence ? [evidence.source.observedAt] : []))
+      .sort((a, b) => Date.parse(a) - Date.parse(b));
+    const result = {
+      ...assessEntry(entry, input.clientInterface),
+      inputKey,
+      assessedAt: dates.at(-1) ?? null,
+    };
+    return { ...result, resultKey: hash(result) };
+  });
+  return {
+    schemaVersion: 1,
+    methodVersion,
+    assessments,
+    reused,
+    assessed: assessments.length - reused,
+  };
+}
+
+if (import.meta.main) {
+  const [inputPath, previousPath] = process.argv.slice(2);
+  assert.ok(
+    inputPath,
+    "Usage: node scripts/grounded-assessment.mjs <evidence.json> [previous-assessment.json]",
+  );
+  const read = async (path) => JSON.parse(await readFile(path, "utf8"));
+  console.log(
+    JSON.stringify(
+      assessGroundedEvidence(
+        await read(inputPath),
+        previousPath ? await read(previousPath) : null,
+      ),
+      null,
+      2,
+    ),
+  );
+}
