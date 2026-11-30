@@ -4,6 +4,8 @@ import type discoveryShape from "../../../../evidence/discovery/github-topics-pi
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
 import { evidenceDate, loadCatalog, sourceUrl } from "../lib/catalog";
 import { loadBehavior } from "../lib/behavior";
+import { loadGroundedCatalog } from "../lib/grounded-catalog";
+import GroundedReleaseEvidence from "../components/GroundedReleaseEvidence.astro";
 
 const snapshots = import.meta.glob<typeof discoveryShape>(
   "../../../../evidence/discovery/github-topics-*.json",
@@ -57,9 +59,30 @@ for (const entry of catalog.assessments) {
     inventoryComparison: true,
   });
 }
-const entries = [...projects.values()].sort((a, b) =>
-  a.name.localeCompare(b.name),
+const grounded = loadGroundedCatalog(
+  new Map(
+    catalog.assessments.map((entry) => [
+      entry.addonId,
+      entry.revision.value.sha,
+    ]),
+  ),
 );
+const entries = [...projects.values()]
+  .map((entry) => {
+    const evidence = grounded.get(entry.id);
+    return {
+      ...entry,
+      name: entry.inventoryComparison
+        ? entry.name
+        : (evidence?.name ?? entry.name),
+      assessment:
+        entry.inventoryComparison || evidence?.tier !== "assessed"
+          ? entry.assessment
+          : "Pinned release facts assessed · not ranked",
+      grounded: evidence,
+    };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name));
 const labels = categoryLabels as Record<string, string>;
 const categories = Object.entries(labels).filter(([id]) =>
   entries.some((entry) => entry.categories.includes(id)),
@@ -93,9 +116,10 @@ const compatibility: Record<string, string> = {
         with several different tasks.
       </p>
       <p>
-        Discovered projects have not been assessed. A Forever topic is an author
-        declaration, not proof that the add-on works. Simulated test results are
-        not in-game observations.
+        Projects marked discovered only have no release assessment. A Forever
+        topic is an author declaration, not proof that the add-on works. Pinned
+        release facts describe a specific revision, not a current quality
+        rating. Simulated test results are not in-game observations.
       </p>
       <p>
         Latest discovery: {evidenceDate(discovery.collectedAt)} · Inventory
@@ -157,6 +181,9 @@ const compatibility: Record<string, string> = {
               <a href="/">
                 See the inventory comparison and supporting evidence
               </a>
+            )}
+            {entry.grounded && (
+              <GroundedReleaseEvidence evidence={entry.grounded} />
             )}
             {entry.sources.length > 0 && (
               <details>
