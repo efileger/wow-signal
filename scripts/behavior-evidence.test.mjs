@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import tidyPilot from "../evidence/fixtures/wowlua/action-bars-tidy.json";
 import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
 
 const revision = "a".repeat(40);
@@ -49,6 +50,38 @@ function run(outcomes = ["pass"], overrides = {}) {
 const summary = (...documents) => summarizeBehaviorEvidence(catalog, documents);
 
 describe("independent simulated evidence", () => {
+  it("replays the released action-bar pilot if its revision joins the assessed cohort", () => {
+    const release = tidyPilot.results[0];
+    const tidyCatalog = {
+      client: catalog.client,
+      assessments: [
+        {
+          addonId: release.addonId,
+          revision: { value: { sha: release.revision } },
+        },
+      ],
+    };
+    const documents = [
+      { source: "evidence/behavior/tidy.json", data: tidyPilot },
+    ];
+    const evidence = summarizeBehaviorEvidence(tidyCatalog, documents)[
+      release.addonId
+    ];
+    expect(evidence.status).toBe("partial");
+    expect(
+      evidence.runs[0].scenarios.map(({ id, outcome }) => [id, outcome]),
+    ).toEqual([
+      ["load", "pass"],
+      ["default-path", "pass"],
+      ["enable-replacement", "pass"],
+      ["configuration", "pass"],
+      ["layout-and-bindings", "unsupported"],
+    ]);
+    expect(() => summarizeBehaviorEvidence(catalog, documents)).toThrow(
+      /Unknown or invalid add-on revision/,
+    );
+  });
+
   it("distinguishes passing, failing, partial coverage, unsupported and missing", () => {
     expect(summary(run())["github:1"].status).toBe("passed");
     expect(summary(run(["fail"]))["github:1"].status).toBe("failed");
