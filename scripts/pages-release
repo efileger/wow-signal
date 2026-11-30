@@ -24,7 +24,8 @@ verify_production() {
         .result.canonical_deployment
         | select(.deployment_trigger.metadata.commit_hash == $sha and .latest_stage.status == "success")
         | {id, url, revision: .deployment_trigger.metadata.commit_hash}
-      ') && node scripts/http-contract.mjs "$production_url" "$expected" "$@"; then
+      ') && node scripts/http-contract.mjs "$production_url" "$expected" "$@" &&
+      { [[ "${1:-}" == "--health" ]] || node scripts/discovery-contract.mjs "$production_url" "$expected"; }; then
       printf '%s\n' "$deployment"
       return 0
     fi

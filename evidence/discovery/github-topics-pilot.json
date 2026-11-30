@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "provider": "github-topics",
+  "collectedAt": "2026-11-30T00:18:46.346Z",
+  "queries": [
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=5",
+      "observedAt": "2026-11-30T00:18:45.051Z",
+      "total": 39,
+      "returned": 5
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever-addon+topic%3Aprofessions&per_page=3",
+      "observedAt": "2026-11-30T00:18:45.394Z",
+      "total": 1,
+      "returned": 1
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=3",
+      "observedAt": "2026-11-30T00:18:45.691Z",
+      "total": 12,
+      "returned": 3
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=3",
+      "observedAt": "2026-11-30T00:18:46.064Z",
+      "total": 12,
+      "returned": 3
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=3",
+      "observedAt": "2026-11-30T00:18:46.346Z",
+      "total": 7,
+      "returned": 3
+    }
+  ],
+  "projects": [
+    {
+      "id": "github:1383966873",
+      "project": "cjber/adventure-guide-forever",
+      "categories": ["quests"],
+      "topics": [
+        "leveling",
+        "lua",
+        "quests",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=3",
+          "observedAt": "2026-11-30T00:18:45.691Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1379474234",
+      "project": "cjber/skillup-forever",
+      "categories": ["professions"],
+      "topics": [
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=5",
+          "observedAt": "2026-11-30T00:18:45.051Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1450236257",
+      "project": "D4rkL1ch/ReagentAtlas",
+      "categories": ["professions"],
+      "topics": [
+        "crafting",
+        "lua",
+        "professions",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=5",
+          "observedAt": "2026-11-30T00:18:45.051Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1417236191",
+      "project": "Eldodeldo/EldoUI",
+      "categories": ["action-bars", "unit-frames"],
+      "topics": [
+        "action-bars",
+        "addon",
+        "lua",
+        "nameplates",
+        "ui",
+        "unit-frames",
+        "user-interface",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=3",
+          "observedAt": "2026-11-30T00:18:46.064Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1441619021",
+      "project": "EllisKOsborn/forever-shortroyalty",
+      "categories": ["professions"],
+      "topics": [
+        "crafting",
+        "curseforge",
+        "guild",
+        "guildmanagement",
+        "lua",
+        "professions",
+        "tradeskills",
+        "warcraft-addon",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=5",
+          "observedAt": "2026-11-30T00:18:45.051Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1417882268",
+      "project": "fitzforge/polestar",
+      "categories": ["quests"],
+      "topics": [
+        "leveling",
+        "leveling-guide",
+        "lua",
+        "quests",
+        "route-optimization",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=3",
+          "observedAt": "2026-11-30T00:18:45.691Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1465720667",
+      "project": "Harmenszoon/wow-bars",
+      "categories": ["action-bars"],
+      "topics": [
+        "action-bars",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=3",
+          "observedAt": "2026-11-30T00:18:46.064Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1421808730",
+      "project": "jkc-be/goldbook-addon",
+      "categories": ["inventory", "professions", "economy"],
+      "topics": [
+        "auction",
+        "bags-inventory",
+        "classic",
+        "mail",
+        "professions",
+        "tooltips",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=3",
+          "observedAt": "2026-11-30T00:18:46.346Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1377343377",
+      "project": "Jordinarily/murgle",
+      "categories": ["quests", "unit-frames", "navigation", "utility"],
+      "topics": [
+        "chat",
+        "minimap",
+        "quality-of-life",
+        "quests",
+        "tooltip",
+        "unit-frames",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=3",
+          "observedAt": "2026-11-30T00:18:45.691Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1430382615",
+      "project": "msromike/BarVis",
+      "categories": ["action-bars", "navigation"],
+      "topics": [
+        "action-bars",
+        "data-broker",
+        "ellesmereui",
+        "map-minimap",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=3",
+          "observedAt": "2026-11-30T00:18:46.064Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1391427834",
+      "project": "msromike/SoulShardForever",
+      "categories": ["inventory", "quests"],
+      "topics": [
+        "bags-inventory",
+        "combat",
+        "quests-leveling",
+        "titan-panel",
+        "warlock",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=3",
+          "observedAt": "2026-11-30T00:18:46.346Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1416961253",
+      "project": "saintmodx/craft-ladder",
+      "categories": ["professions", "economy"],
+      "topics": [
+        "auction-house",
+        "crafting",
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-forever",
+        "wow-forever-addon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever-addon+topic%3Aprofessions&per_page=3",
+          "observedAt": "2026-11-30T00:18:45.394Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1400515534",
+      "project": "thewoolfi/ForeverNet",
+      "categories": ["professions"],
+      "topics": [
+        "bank",
+        "crafting",
+        "crafting-planner",
+        "forever",
+        "guild",
+        "localization",
+        "lua",
+        "professions",
+        "warcraft",
+        "warcraft-addon",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=5",
+          "observedAt": "2026-11-30T00:18:45.051Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1388403163",
+      "project": "xIGBClutchIx/ForeverPlusPlus",
+      "categories": [
+        "inventory",
+        "professions",
+        "quests",
+        "navigation",
+        "economy"
+      ],
+      "topics": [
+        "auction-economy",
+        "bags-inventory",
+        "chat-communication",
+        "lua",
+        "map-minimap",
+        "professions",
+        "quests-leveling",
+        "tooltips",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=5",
+          "observedAt": "2026-11-30T00:18:45.051Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=3",
+          "observedAt": "2026-11-30T00:18:46.346Z"
+        }
+      ]
+    }
+  ]
+}
