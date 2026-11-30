@@ -7,3 +7,7 @@ dist/
 LICENSE
 package-lock.json
 uv.lock
+
+# Preserve exact bytes of timestamped provider-generated evidence snapshots.
+evidence/snapshots/inventory-20*.json
+evidence/discovery/github-topics-20*.json
