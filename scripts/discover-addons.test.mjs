@@ -1,0 +1,195 @@
+import { describe, expect, it } from "vitest";
+import {
+  collectDiscovery,
+  discoveryQueries,
+  mergeDiscovery,
+  normalizeRepository,
+} from "./discover-addons.mjs";
+
+const repo = (id, full_name, topics) => ({
+  id,
+  full_name,
+  topics,
+  private: false,
+  visibility: "public",
+});
+const source = {
+  url: "https://api.github.com/search/repositories?q=test",
+  observedAt: "2026-11-29T00:00:00Z",
+};
+const observation = (repository) => ({ repository, source });
+const forever = ["wow-addon", "wow-forever"];
+
+function response(items, incomplete_results = false, status = 200) {
+  return {
+    ok: status === 200,
+    status,
+    headers: { get: () => null },
+    json: async () => ({
+      items,
+      incomplete_results,
+      total_count: items.length,
+    }),
+  };
+}
+
+describe("GitHub topic discovery", () => {
+  it("normalizes author categories and alternate labels without assigning behavior", () => {
+    expect(
+      normalizeRepository(
+        repo(123, "author/addon", [
+          ...forever,
+          "bags",
+          "bags-inventory",
+          "tradeskills",
+          "other-topic",
+        ]),
+      ),
+    ).toEqual({
+      id: "github:123",
+      project: "author/addon",
+      categories: ["inventory", "professions"],
+      topics: [
+        "bags",
+        "bags-inventory",
+        "other-topic",
+        "tradeskills",
+        "wow-addon",
+        "wow-forever",
+      ],
+      client: "declared",
+    });
+    expect(
+      normalizeRepository(
+        repo(1, "a/b", ["wow-addon", "wow-classic", "unrecognized"]),
+      ),
+    ).toMatchObject({ client: "unknown", categories: ["unmapped"] });
+    expect(
+      normalizeRepository(repo(1, "a/b", ["wow-forever", "bot"])),
+    ).toBeNull();
+    expect(
+      normalizeRepository(repo(1, "a/b", ["wow-forever-addon", "crafting"])),
+    ).toMatchObject({ client: "declared", categories: ["professions"] });
+  });
+  it("deduplicates repeated results by stable ID, records a rename, and retains vanished entries without claiming deletion", () => {
+    const prior = mergeDiscovery(
+      [],
+      [
+        observation(repo(1, "a/old", forever)),
+        observation(repo(2, "a/vanished", forever)),
+      ],
+    );
+    const renamed = observation(repo(1, "a/new", [...forever, "crafting"]));
+    const result = mergeDiscovery(prior, [
+      renamed,
+      renamed,
+      observation(repo(3, "a/added", forever)),
+    ]);
+    expect(result).toHaveLength(3);
+    expect(result.find((entry) => entry.id === "github:1")).toMatchObject({
+      project: "a/new",
+      aliases: ["a/old"],
+      categories: ["professions"],
+      availability: "seen",
+      sources: [source, source],
+    });
+    expect(result.find((entry) => entry.id === "github:2")).toEqual({
+      ...prior.find((entry) => entry.id === "github:2"),
+      availability: "not-seen",
+    });
+    expect(result.find((entry) => entry.id === "github:3")).toMatchObject({
+      availability: "seen",
+    });
+    expect(prior.find((entry) => entry.id === "github:2").availability).toBe(
+      "seen",
+    );
+  });
+  it("fails closed for private, internal or unclassified responses", () => {
+    const publicRepo = repo(1, "a/b", forever);
+    expect(() => normalizeRepository({ ...publicRepo, private: true })).toThrow(
+      /non-public/,
+    );
+    expect(() =>
+      normalizeRepository({ ...publicRepo, visibility: "internal" }),
+    ).toThrow(/non-public/);
+    expect(() =>
+      normalizeRepository({ ...publicRepo, private: undefined }),
+    ).toThrow(/non-public/);
+    expect(
+      discoveryQueries.every(([query]) =>
+        query.split(" ").includes("is:public"),
+      ),
+    ).toBe(true);
+  });
+  it("rejects contradictory records and malformed identities", () => {
+    expect(() =>
+      mergeDiscovery(
+        [],
+        [
+          observation(repo(1, "a/b", forever)),
+          observation(repo(1, "a/c", forever)),
+        ],
+      ),
+    ).toThrow(/Conflicting/);
+    expect(() =>
+      normalizeRepository(repo(1, "javascript:bad", forever)),
+    ).toThrow(/Invalid repository name/);
+  });
+  it("makes only the bounded queries, preserves source timestamps, and refreshes complete observation", async () => {
+    const urls = [];
+    const clock = () => new Date(source.observedAt);
+    const fetcher = async (url) => {
+      urls.push(new URL(url));
+      return response([repo(9, "a/b", forever)]);
+    };
+    const previous = await collectDiscovery({ fetcher, clock });
+    expect(
+      urls.map((url) => [
+        url.searchParams.get("q"),
+        Number(url.searchParams.get("per_page")),
+      ]),
+    ).toEqual(discoveryQueries);
+    expect(previous.projects).toHaveLength(1);
+    expect(previous.projects[0].sources).toHaveLength(discoveryQueries.length);
+    const refreshed = await collectDiscovery({
+      previous,
+      fetcher: async () => response([]),
+      clock: () => new Date("2026-11-30T00:00:00Z"),
+    });
+    expect(refreshed.projects[0]).toEqual({
+      ...previous.projects[0],
+      availability: "not-seen",
+    });
+    expect(refreshed.collectedAt).not.toEqual(previous.collectedAt);
+  });
+  it("rejects partial or rate-limited collections without modifying last complete data", async () => {
+    const previous = await collectDiscovery({
+      fetcher: async () => response([repo(3, "a/b", forever)]),
+      clock: () => new Date(source.observedAt),
+    });
+    const original = JSON.stringify(previous);
+    await expect(
+      collectDiscovery({ previous, fetcher: async () => response([], true) }),
+    ).rejects.toThrow(/Incomplete/);
+    await expect(
+      collectDiscovery({
+        previous,
+        fetcher: async () => response([], false, 429),
+      }),
+    ).rejects.toThrow(/429/);
+    await expect(
+      collectDiscovery({
+        previous,
+        fetcher: async () => ({
+          ...response([]),
+          json: async () => ({
+            items: [],
+            total_count: 5,
+            incomplete_results: false,
+          }),
+        }),
+      }),
+    ).rejects.toThrow(/Incomplete/);
+    expect(JSON.stringify(previous)).toBe(original);
+  });
+});

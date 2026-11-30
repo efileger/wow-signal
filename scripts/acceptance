@@ -12,6 +12,7 @@ for _ in {1..50}; do
   port=$(sed -n 's/^Serving HTTP on 127\.0\.0\.1 port \([0-9]*\) .*/\1/p' "$scratch/server.log")
   if [[ -n "$port" ]]; then
     node scripts/http-contract.mjs "http://127.0.0.1:$port" "$(git rev-parse HEAD)"
+    node scripts/discovery-contract.mjs "http://127.0.0.1:$port"
     exit
   fi
   kill -0 "$server" 2>/dev/null || break
