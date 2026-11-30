@@ -1,0 +1,108 @@
+# Replay grounded catalog signals
+
+The `grounded-facts-v1` assessment is an offline, deterministic pilot separate
+from the manually calibrated v0.1/v0.2 inventory score. It identifies documented
+player-task topics and shared engineering facts, not feature implementation,
+default behavior, compatibility observed in the client, or an overall quality
+rating. The published engine's 60/40 weights and observations are unchanged.
+
+Replay the four released, revision-pinned samples:
+
+```sh
+mkdir -p .cache/assessment
+node scripts/grounded-assessment.mjs evidence/grounded/pilot-2026-11-29.json \
+  > .cache/assessment/grounded.json
+node scripts/grounded-assessment.mjs evidence/grounded/pilot-2026-11-29.json \
+  .cache/assessment/grounded.json
+```
+
+The second command reuses all four assessments. Hold on to the exact input
+evidence and output for replay. The cache key includes stable identity,
+revision, categories, method, client, evidence values and source URLs.
+Re-observing unchanged values does not change the previous assessment time.
+Changes to any of these inputs re-evaluate only affected entries. Corrupt
+cached records are recomputed. A change to the method or criterion patterns
+requires a new method version and collection of appropriate README excerpts.
+
+## Interpret the pilot
+
+| Category    | Player task                    | Evidence topics                                                                                       |
+| ----------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Inventory   | Find needed items in bags      | Bag organization, item search, categories                                                             |
+| Professions | Level a profession efficiently | Skill-up route, estimated cost, auction prices, recipe/rank acquisition, shopping and owned materials |
+| Quests      | Find and progress quests       | Quest discovery, objective progress, navigation                                                       |
+
+- `discovered`: no current task-specific document signal.
+- `assessed`: at least one current revision-pinned task-topic signal, with
+  separate manifest and provider check facts. This is not a scored assessment.
+- Independently tested results require [independent behavior evidence](behavior-evidence.md);
+  third-party CI results and documentation do not establish that tier.
+
+A TOC containing the Forever interface makes compatibility provisional. An
+unrecognized or missing declaration remains unknown; it is not evidence of
+incompatibility. Dependencies are those declared in the selected manifest,
+not an exhaustive runtime dependency audit. Provider check results describe
+only recorded completed jobs at the exact commit; a packaging success does
+not establish passing tests or full CI coverage. The source sample preserves
+skipped jobs, separate failures and total check count (at most 100 returned).
+A positive and negative outcome for one named check is conflicting;
+successes alongside other failed jobs are mixed. Pending, cancelled or
+stale runs and truncated samples are incomplete, while skipped or neutral jobs establish no
+passing evidence. Stale or conflicting sources and non-passing recorded
+checks generate an exception.
+
+A document signal is an attributed, bounded README line that mentions a
+category-specific topic (even a stated limitation can mention a topic).
+No matching line means unknown, not that a feature is missing. The generated
+summary and watch-for text are derived from these signals. Inspect the quote
+and linked revision before drawing conclusions. The profession task does not
+assume that a cost-minimizing calculation is optimal with real prices, rank
+prerequisites, inventory, or skill-up probabilities.
+
+## Collect the same type of evidence
+
+`collectGroundedEvidence(entries, get)` in
+`scripts/collect-grounded-evidence.mjs` accepts an already resolved GitHub
+repository, stable add-on ID, name, release SHA, selected manifest path and
+category list for each entry. The caller must confirm public visibility
+from repository metadata and explicitly supply `repositoryVisibility: "public"`
+and its dated `repositorySource` API URL; other identities are rejected before
+retrieval. Each fetched source must
+match the exact API origin, repository, field endpoint and observed revision.
+Optional supplied release metadata stays with the inputs. It uses the caller's GitHub request adapter
+`get(path, optional)`, requiring a response of the form
+`{ value, source: { url, observedAt } }`. It makes three serial observations
+per entry: the manifest at its SHA, README at its SHA, and check-runs at its
+SHA. The manifest retains interface and dependency headers; the README retains
+up to 80 matching complete lines of at most 320 characters from its first
+131,072 UTF-16 code units (dropping any partly sampled line); check-runs retains
+their sampled names, head SHAs and outcomes.
+A missing source yields unknown, while a request or malformed response error
+rejects the collection rather than returning a partial result. This function
+does not execute any add-on code.
+
+The [pilot input](../../evidence/grounded/pilot-2026-11-29.json) contains real
+released samples: BetterBags v0.9.5, Craft Ladder v1.12.2, SkillUp Forever
+v1.15.6 and Polestar v0.4.3.1. Repository IDs, release tags and asset names,
+resolved commit SHAs, exact source URLs and observation timestamps are
+recorded in it. Collection used read-only GitHub REST requests via the
+authenticated CLI: 12 identity/release-resolution requests and 12 additional
+manifest/README/check requests; the latter took about 4.7 seconds on the
+Codex Cloud checkout. Four additional repository metadata reads confirmed
+public visibility. There are no model calls or paid API costs.
+
+On the unchanged BetterBags revision, declaration and check-run evidence
+agree with the v0.2 manual observation, and the README mentions both search
+and category organization. The deterministic method does not determine
+default-path simplicity, documentation quality, maintenance responsiveness,
+or the resulting manual score of 60; it must not replace that assessment.
+The Craft Ladder sample records one successful release job; the SkillUp
+Forever sample records successful jobs and a failed visual-proof job.
+Both document all five profession topics, which is useful for finding
+candidates but does not prove equivalent functionality or optimal routes.
+
+Run `npm run test:unit` to exercise the pinned samples, selective replay,
+missing/stale/conflicting evidence, and collection failure behavior.
+The discovery joins, scheduled collection/publication of these signals, and
+representative player calibration remain part of
+[issue #42](https://github.com/efileger/wow-signal/issues/42).
