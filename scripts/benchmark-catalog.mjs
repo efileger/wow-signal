@@ -23,6 +23,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const snapshotPath = "evidence/snapshots/inventory-launch.json";
 const observationsPath = "evidence/observations/inventory-launch-v0.2.json";
 const behaviorPath = "evidence/behavior/inventory-wowlua.json";
+const discoveryPath = "evidence/discovery/github-topics-pilot.json";
+const discoveryPointerPath = "evidence/discovery/published.json";
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const synthetic = (value) =>
@@ -71,6 +73,53 @@ export function expandFixtures(snapshot, observations, behavior, size) {
   };
 }
 
+export function expandDiscoveryFixtures(discovery, size) {
+  assert.ok(Number.isSafeInteger(size) && size >= discovery.projects.length);
+  return {
+    ...synthetic(discovery),
+    projects: Array.from({ length: size }, (_, index) => {
+      const template = synthetic(
+        discovery.projects[index % discovery.projects.length],
+      );
+      const serial = String(index + 1).padStart(5, "0");
+      return {
+        ...template,
+        id: `synthetic:discovery:${serial}`,
+        project: `benchmark-synthetic/benchmark-${serial}-${template.project.split("/")[1]}`,
+        aliases: template.aliases.map(
+          (_, i) => `benchmark-synthetic/alias-${serial}-${i}`,
+        ),
+      };
+    }),
+  };
+}
+
+// Replace the active discovery pointer as well as its target in the scratch
+// checkout; a later production refresh must not change benchmark input.
+export function discoveryScratchInputs(fixture) {
+  return [
+    [
+      discoveryPointerPath,
+      { snapshot: "github-topics-pilot.json", refreshDays: 1 },
+    ],
+    [discoveryPath, fixture],
+  ];
+}
+
+export function assertSyntheticDiscoveryRows(page, fixture) {
+  const ids = [
+    ...page.toString().matchAll(/<li\b[^>]*\bdata-discovery-row\b[^>]*>/g),
+  ]
+    .map(([row]) => row.match(/\bdata-id="([^"]+)"/)?.[1])
+    .filter((id) => id?.startsWith("synthetic:discovery:"));
+  assert.deepEqual(
+    ids.toSorted(),
+    fixture.projects.map(({ id }) => id).toSorted(),
+    "Scratch catalog must render every intended synthetic discovery identity exactly once",
+  );
+  return ids.length;
+}
+
 export function changeRevisions(snapshot, count) {
   return {
     ...snapshot,
@@ -113,7 +162,7 @@ function bytes(value) {
 
 // Scratch-only actual Astro build. Never overwrite evidence files or build
 // output in the working checkout. The resulting page is explicitly synthetic.
-function build(fixture, withBrowser) {
+function build(fixture, withBrowser, discoveryMode = false) {
   mkdirSync(join(root, ".cache"), { recursive: true });
   const scratch = mkdtempSync(join(root, ".cache/scale-"));
   try {
@@ -129,22 +178,26 @@ function build(fixture, withBrowser) {
       cpSync(join(root, path), dest, { recursive: true });
     }
     // Do not include independent behavior files for real IDs in a synthetic catalog.
-    rmSync(join(scratch, "evidence/behavior"), {
-      recursive: true,
-      force: true,
-    });
-    for (const [path, value] of [
-      [
-        "evidence/published.json",
-        {
-          snapshot: snapshotPath.replace("evidence/", ""),
-          observations: observationsPath.replace("evidence/", ""),
-        },
-      ],
-      [snapshotPath, fixture.snapshot],
-      [observationsPath, fixture.observations],
-      [behaviorPath, fixture.behavior],
-    ]) {
+    if (!discoveryMode)
+      rmSync(join(scratch, "evidence/behavior"), {
+        recursive: true,
+        force: true,
+      });
+    const replacements = discoveryMode
+      ? discoveryScratchInputs(fixture)
+      : [
+          [
+            "evidence/published.json",
+            {
+              snapshot: snapshotPath.replace("evidence/", ""),
+              observations: observationsPath.replace("evidence/", ""),
+            },
+          ],
+          [snapshotPath, fixture.snapshot],
+          [observationsPath, fixture.observations],
+          [behaviorPath, fixture.behavior],
+        ];
+    for (const [path, value] of replacements) {
       mkdirSync(dirname(join(scratch, path)), { recursive: true });
       writeFileSync(join(scratch, path), json(value));
     }
@@ -177,7 +230,12 @@ function build(fixture, withBrowser) {
             `Build exited ${result.status} (${result.signal})`),
       };
     const directory = join(scratch, "apps/web/dist");
-    const page = readFileSync(join(directory, "index.html"));
+    const page = readFileSync(
+      join(directory, discoveryMode ? "catalog/index.html" : "index.html"),
+    );
+    const syntheticRows = discoveryMode
+      ? assertSyntheticDiscoveryRows(page, fixture)
+      : null;
     const files = readdirSync(directory, { recursive: true })
       .map((path) => statSync(join(directory, path)))
       .filter((stat) => stat.isFile());
@@ -186,8 +244,15 @@ function build(fixture, withBrowser) {
       artifactBytes: files.reduce((sum, stat) => sum + stat.size, 0),
       pageBytes: page.byteLength,
       pageGzipBytes: gzipSync(page).byteLength,
+      ...(discoveryMode ? { syntheticRows } : {}),
       ...(withBrowser
-        ? { browser: browserBenchmark(directory, page.byteLength) }
+        ? {
+            browser: browserBenchmark(
+              directory,
+              page.byteLength,
+              discoveryMode,
+            ),
+          }
         : {}),
     };
   } finally {
@@ -195,13 +260,17 @@ function build(fixture, withBrowser) {
   }
 }
 
-function browserBenchmark(directory, pageBytes) {
+function browserBenchmark(directory, pageBytes, discoveryMode) {
   if (pageBytes > 25 * 1024 ** 2)
     return { skipped: "Page exceeds the Pages per-file size limit" };
   const result = spawnSync(
     "python3",
-    [join(root, "scripts/benchmark-catalog-browser.py"), directory],
-    { encoding: "utf8", timeout: 60_000 },
+    [
+      join(root, "scripts/benchmark-catalog-browser.py"),
+      directory,
+      ...(discoveryMode ? ["--discovery"] : []),
+    ],
+    { encoding: "utf8", timeout: discoveryMode ? 120_000 : 60_000 },
   );
   return result.status === 0
     ? JSON.parse(result.stdout)
@@ -255,9 +324,12 @@ function benchmark(fixture, withBuild, withBrowser) {
 if (import.meta.main) {
   const sizeOption = process.argv.find((arg) => arg.startsWith("--size="));
   const sizes = sizeOption ? [Number(sizeOption.slice(7))] : [100, 1000, 10000];
+  const discoveryMode = process.argv.includes("--discovery");
+  const withBrowser = process.argv.includes("--browser");
   const snapshot = read(snapshotPath);
   const observations = read(observationsPath);
   const behavior = read(behaviorPath);
+  const discovery = discoveryMode ? read(discoveryPath) : null;
   console.log(
     JSON.stringify({
       machine: {
@@ -267,18 +339,38 @@ if (import.meta.main) {
         memoryBytes: totalmem(),
         node: process.version,
       },
-      provenance: {
-        snapshotPath,
-        observationsPath,
-        behaviorPath,
-        actualEntries: snapshot.addons.length,
-        synthetic: true,
-        changeRate: 0.01,
-        providerRequestsPerformed: 0,
-      },
+      provenance: discoveryMode
+        ? {
+            discoveryPath,
+            actualEntries: discovery.projects.length,
+            retainedRealInventoryEntries: snapshot.addons.length,
+            synthetic: true,
+            providerRequestsPerformed: 0,
+          }
+        : {
+            snapshotPath,
+            observationsPath,
+            behaviorPath,
+            actualEntries: snapshot.addons.length,
+            synthetic: true,
+            changeRate: 0.01,
+            providerRequestsPerformed: 0,
+          },
     }),
   );
   for (const size of sizes) {
+    if (discoveryMode) {
+      const fixture = expandDiscoveryFixtures(discovery, size);
+      console.log(
+        JSON.stringify({
+          size,
+          discoveryInput: bytes(fixture),
+          realInventoryEntries: snapshot.addons.length,
+          build: build(fixture, withBrowser, true),
+        }),
+      );
+      continue;
+    }
     const fixture = expandFixtures(snapshot, observations, behavior, size);
     console.log(
       JSON.stringify(
