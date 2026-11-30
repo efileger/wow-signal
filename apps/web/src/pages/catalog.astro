@@ -1,4 +1,14 @@
 ---
+import "../styles/theme.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import {
+  LayoutGrid,
+  Search,
+  ListFilter,
+  Clock,
+  Info,
+  ExternalLink,
+} from "@lucide/astro";
 import discoveryPointer from "../../../../evidence/discovery/published.json";
 import type discoveryShape from "../../../../evidence/discovery/github-topics-pilot.json";
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
@@ -103,31 +113,57 @@ const compatibility: Record<string, string> = {
     <title>WoW Signal · Explore Forever add-ons</title>
   </head>
   <body>
-    <header>
-      <strong>WoW Signal</strong>
-      <a href="/">Inventory comparison</a>
-    </header>
-    <main>
-      <h1>Explore Forever add-ons</h1>
+    <SiteHeader active="catalog" />
+    <svg
+      class="icon-definitions"
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <ExternalLink
+          id="catalog-project-link"
+          aria-hidden="true"
+          focusable="false"
+        />
+      </defs>
+    </svg>
+    <main class="shell">
+      <div class="section-heading">
+        <span class="icon-tile">
+          <LayoutGrid size={24} aria-hidden="true" focusable="false" />
+        </span>
+        <h1>Explore Forever add-ons</h1>
+      </div>
       <p>
         Find projects by category. The discovery pilot covers a limited sample
         of public GitHub repositories, not the whole add-on ecosystem or a
         ranking. Categories come from author-selected topics; a project may help
         with several different tasks.
       </p>
-      <p>
-        Projects marked discovered only have no release assessment. A Forever
-        topic is an author declaration, not proof that the add-on works. Pinned
-        release facts describe a specific revision, not a current quality
-        rating. Simulated test results are not in-game observations.
+      <p class="evidence-note">
+        <Info size={18} aria-hidden="true" focusable="false" />{" "}
+        <span>
+          Projects marked discovered only have no release assessment. A Forever
+          topic is an author declaration, not proof that the add-on works.
+          Pinned release facts describe a specific revision, not a current
+          quality rating. Simulated test results are not in-game observations.
+        </span>
       </p>
-      <p>
-        Latest discovery: {evidenceDate(discovery.collectedAt)} · Inventory
-        evidence: {evidenceDate(catalog.evidenceCollectedAt)}
+      <p class="freshness icon-label">
+        <Clock size={16} aria-hidden="true" focusable="false" />{" "}
+        <span>
+          Latest discovery: {evidenceDate(discovery.collectedAt)} · Inventory
+          evidence: {evidenceDate(catalog.evidenceCollectedAt)}
+        </span>
       </p>
       <div class="controls" hidden>
         <label for="search">
-          Search projects
+          <span class="icon-label">
+            <Search size={16} aria-hidden="true" focusable="false" /> Search
+            projects
+          </span>
           <input
             id="search"
             type="search"
@@ -136,7 +172,10 @@ const compatibility: Record<string, string> = {
           />
         </label>
         <label for="category">
-          Category
+          <span class="icon-label">
+            <ListFilter size={16} aria-hidden="true" focusable="false" />{" "}
+            Category
+          </span>
           <select id="category">
             <option value="all">All categories</option>
             {categories.map(([id, label]) => (
@@ -162,10 +201,25 @@ const compatibility: Record<string, string> = {
             data-categories={entry.categories.join(" ")}
           >
             <h2>
-              <a href={entry.link}>{entry.name}</a>
+              <a href={entry.link}>
+                {entry.name}{" "}
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#catalog-project-link" />
+                </svg>
+              </a>
             </h2>
             <p class="categories">
-              {entry.categories.map((category) => labels[category]).join(" · ")}
+              {entry.categories.map((category) => (
+                <>
+                  <span class="category-chip">{labels[category]}</span>{" "}
+                </>
+              ))}
             </p>
             <p class="assessment">{entry.assessment}</p>
             <p>
@@ -229,61 +283,53 @@ const compatibility: Record<string, string> = {
   filter();
 </script>
 <style>
-  :global(*) {
-    box-sizing: border-box;
+  .icon-definitions {
+    position: absolute;
   }
-  :global(html) {
-    color-scheme: dark;
-  }
-  :global(body) {
-    margin: 0;
-    background: #101820;
-    color: #eaf1f2;
-    font:
-      1rem/1.55 system-ui,
-      sans-serif;
-  }
-  :global([hidden]) {
-    display: none !important;
-  }
-  :global(a) {
-    color: #99e5c8;
-    text-underline-offset: 0.2em;
-  }
-  :global(:focus-visible) {
-    outline: 2px solid #b4f1d8;
-    outline-offset: 3px;
-  }
-  header,
   main {
-    padding: 1rem clamp(1rem, 3vw, 2rem);
-    max-width: 75rem;
-    margin: auto;
+    padding-block: 1.5rem 2rem;
   }
-  header {
-    display: flex;
-    flex-wrap: wrap;
+  .section-heading {
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    border-bottom: 1px solid #30414d;
   }
-  header strong {
-    font-size: 1.35rem;
+  .evidence-note {
+    display: flex;
+    gap: 0.65rem;
+    align-items: start;
+    font-size: 0.94rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.8rem;
+  }
+  .evidence-note svg {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--info);
+  }
+  .freshness {
+    font-size: 0.875rem;
   }
   h1 {
     margin: 0;
+    text-wrap: balance;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
     font-size: clamp(1.75rem, 3.5vw, 2.65rem);
   }
   p {
     margin: 0.4rem 0;
-    color: #becdd3;
+    color: var(--muted);
   }
   .controls {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     gap: 1rem;
     margin-top: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    padding: 0.8rem;
   }
   label {
     font-weight: 600;
@@ -294,9 +340,9 @@ const compatibility: Record<string, string> = {
     display: block;
     min-width: 0;
     width: 100%;
-    background: #17232d;
-    color: #eaf1f2;
-    border: 1px solid #647789;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
     border-radius: 0.35rem;
     padding: 0.55rem;
     font: inherit;
@@ -309,8 +355,8 @@ const compatibility: Record<string, string> = {
     gap: 0.8rem;
   }
   li {
-    border: 1px solid #30414d;
-    background: #17232d;
+    border: 1px solid var(--border);
+    background: var(--surface);
     border-radius: 0.55rem;
     padding: 1rem;
     min-width: 0;
@@ -320,12 +366,25 @@ const compatibility: Record<string, string> = {
     margin: 0;
     font-size: 1.15rem;
   }
+  h2 a svg {
+    vertical-align: -0.12em;
+    color: var(--muted);
+  }
   .categories {
     font-size: 0.875rem;
-    color: #99e5c8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .category-chip {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    color: var(--secondary);
+    border-radius: 0.3rem;
   }
   .assessment {
-    color: #eaf1f2;
+    color: var(--text);
     font-weight: 600;
   }
   details {

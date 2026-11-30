@@ -1,0 +1,121 @@
+---
+import { Backpack, LayoutGrid, BookOpen } from "@lucide/astro";
+interface Props {
+  active: "comparison" | "catalog";
+}
+const { active } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="shell brand">
+    <div class="wordmark">
+      <span class="brand-mark" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      {active === "comparison" ? (
+        <h1>WoW Signal</h1>
+      ) : (
+        <strong>WoW Signal</strong>
+      )}
+    </div>
+    <nav aria-label="Main navigation">
+      <a
+        href="/"
+        aria-current={active === "comparison" ? "page" : undefined}
+        class="icon-label"
+      >
+        <Backpack size={18} aria-hidden="true" focusable="false" /> Inventory
+        comparison
+      </a>
+      <a
+        href="/catalog/"
+        aria-current={active === "catalog" ? "page" : undefined}
+        class="icon-label"
+      >
+        <LayoutGrid size={18} aria-hidden="true" focusable="false" /> Explore
+        catalog
+      </a>
+      {active === "comparison" && (
+        <a href="#methodology" class="icon-label">
+          <BookOpen size={18} aria-hidden="true" focusable="false" /> How we
+          score
+        </a>
+      )}
+    </nav>
+  </div>
+</header>
+<style>
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem 1.25rem;
+    padding-block: 0.65rem;
+  }
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  h1,
+  strong {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+  }
+  .brand-mark {
+    display: flex;
+    align-items: end;
+    gap: 0.18rem;
+  }
+  .brand-mark i {
+    width: 0.34rem;
+    height: 0.6rem;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .brand-mark i:nth-child(2) {
+    height: 1rem;
+  }
+  .brand-mark i:nth-child(3) {
+    height: 1.4rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  nav a {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.65rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  nav a:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  nav a[aria-current="page"] {
+    color: var(--accent);
+    background: var(--accent-surface);
+  }
+  @media (max-width: 600px) {
+    nav {
+      width: 100%;
+    }
+    nav a {
+      padding-inline: 0.45rem;
+    }
+  }
+</style>
