@@ -1,5 +1,6 @@
 """Opt-in, offline release probes using wowlua's existing MCP test interface."""
 
+import argparse
 import datetime
 import hashlib
 import json
@@ -7,6 +8,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 IMAGE = "ubuntu@sha256:29ac5e68db830ab61b7d77c1ffdb78c73f0631de88a5d77bf4399868f64f38dd"
@@ -14,18 +16,22 @@ BINARY = "0e7e851693a357f6a43185a3669cae50571a636e77aef00043907cde8b77d4e5"
 UI_REVISION = "4cd0ab752a77164f654ccbca9d0c1fe8dafceebe"
 STRINGS_REVISION = "c5a49d394564f20c508c71014d6f60d9cd240c71"
 STRINGS_HASH = "913b816604dedc2083c3d585d103971265e08a410a463b468496e5bab9827e8d"
-PACKAGES = {
-    "AKForeverBags": (
-        "github:1379284941", "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
-        "v0.5.1", "AKForeverBags-v0.5.1-forever.zip",
-        "78a9a44f5aca022b6e721740a2923fae5fe81e00bde8a5137d9cc20a1665f4ba",
-    ),
-    "BagsForever": (
-        "github:1411699833", "deaad5a278e455e573a33c483ee81b777812d6c0",
-        "v1.00", "BagsForever-1.00.zip",
-        "ebcb21b91647baee23a437f5e5f67946c2b9501bc6c7034e552ec92bc64c0cdf",
-    ),
+# Keep release pins separate from scenario code, so changing one release does
+# not invalidate unrelated observations that share this runner.
+PACKAGES = json.loads((pathlib.Path(__file__).resolve().parent.parent /
+                       "evidence/fixtures/wowlua/probe-packages.json").read_text())
+PROFILES = {
+    "inventory": ("AKForeverBags", "BagsForever"),
+    "action-bars": ("Tidy",),
 }
+CLIENT = {"name": "World of Warcraft: Forever", "interface": 16001, "build": "70450", "apiBuild": "70888"}
+HARNESS = {
+    "name": "wowlua", "version": "0.13.17", "revision": "ea50b8feaf991e45ac6d8ef2928ab390911c9149",
+    "sourceUrl": "https://github.com/DomenikIrrgang/wowlua/tree/ea50b8feaf991e45ac6d8ef2928ab390911c9149",
+    "binarySha256": BINARY, "uiRevision": UI_REVISION, "stringsRevision": STRINGS_REVISION,
+    "stringsSha256": STRINGS_HASH, "containerImage": IMAGE,
+}
+SCENARIO_VERSION = 1
 BAGS = ('mock.defineItem(2589, {name="Linen Cloth", quality=1}); '
         'mock.defineItem(159, {name="Refreshing Spring Water", quality=1}); '
         'mock.setBag(0, {slots=16, items={[1]=2589,[2]=159}}); '
@@ -39,7 +45,25 @@ def pinned(path, digest):
         raise ValueError(f"Pinned checksum differs: {path.name}")
 
 
-def run(root, package, transcript):
+def visible_button(tree, label):
+    """Locate a labeled control using its actual visible frame tree, not coordinates guessed from source."""
+    matches = []
+
+    def visit(node):
+        children = node.get("children", [])
+        if node.get("visible") and any(child.get("text") == label and child.get("visible") for child in children):
+            matches.extend(child["rect"] for child in children
+                           if child.get("type") == "Button" and child.get("visible") and child.get("rect"))
+        for child in children:
+            visit(child)
+    visit(tree)
+    if len(matches) != 1:
+        return None
+    rect = matches[0]
+    return {"x": rect["x"] + rect["width"] / 2, "y": rect["y"] + rect["height"] / 2}
+
+
+def run(root, package, transcript, profile):
     name = package.name
     bind = lambda src, dst: ["--mount", f"type=bind,src={src},dst={dst},readonly"]
     args = ["docker", "run", "--rm", "-i", "--pull=never", "--network", "none",
@@ -98,6 +122,8 @@ def run(root, package, transcript):
                 # Both the positive control and a deliberately false assertion must be distinguished.
                 if ev("SmokeClicks == 1") != true or ev("SmokeClicks == 2") != "false (boolean)":
                     raise RuntimeError("Harness sanity controls failed")
+                if profile == "action-bars":
+                    return ev("MainActionBar and MainActionBar:IsVisible()")
                 tool("world", script='mock.setBag(5, {slots=4, items={[1]=2589}})')
                 ev("OpenAllBags()")
                 advance()
@@ -110,6 +136,41 @@ def run(root, package, transcript):
             loaded = ev(f'C_AddOns.IsAddOnLoaded("{name}")')
             result.append(scenario("load", "Simulator reports release loaded", loaded == "true, true (boolean)",
                                    f"Raw released TOC/Lua after login: IsAddOnLoaded = {loaded}; this flag alone cannot establish absence of Lua errors."))
+            if profile == "action-bars":
+                native = ev("MainActionBar and MainActionBar:IsVisible()")
+                replacement = ev("TidyBar1 and TidyBar1:IsVisible()")
+                result.append(scenario("default-path", "Stock action bar remains visible by default",
+                                       native == true and replacement == "nil (nil)",
+                                       f"Stock bar visible: {native}; replacement visibility: {replacement}."))
+                tool("slash", command="/tidy")
+                advance()
+                opened = ev("TidyOptions and TidyOptions:IsVisible()")
+                if opened != true:
+                    result.append(scenario("enable-replacement", "Replaces stock bars when enabled", False,
+                                           "Configuration window not visible."))
+                else:
+                    tree, _ = json.JSONDecoder().raw_decode(tool("frame_tree", root="TidyOptions"))
+                    switch = visible_button(tree, "Enabled")
+                    if switch is not None:
+                        tool("click", **switch)
+                        advance()
+                        enabled = ev("TidyBar1 and TidyBar1:IsVisible()")
+                        stock = ev("MainActionBar and MainActionBar:IsVisible()")
+                        detail = f"After activating the visible Enabled switch: replacement {enabled}; stock {stock}."
+                        result.append(scenario("enable-replacement", "Replaces stock bars when enabled",
+                                               enabled == true and stock == "false (boolean)", detail))
+                    else:
+                        result.append(scenario("enable-replacement", "Replaces stock bars when enabled", False,
+                                               "Expected unique visible Enabled switch not found."))
+                tool("slash", command="/tidy")
+                advance()
+                closed = ev("TidyOptions and TidyOptions:IsVisible()")
+                result.append(scenario("configuration", "Opens and closes settings with /tidy",
+                                       opened == true and closed == "false (boolean)",
+                                       f"Options visibility after opening: {opened}; after closing: {closed}."))
+                result.append(scenario("layout-and-bindings", "Changes bar layout and assigned keys", False,
+                                       "Not exercised; requires a working configuration workflow and independently checked secure bindings."))
+                return result
             tool("world", script=BAGS)
             advance(5)
             initial = ev("C_Container.GetContainerNumSlots(5)")
@@ -186,8 +247,70 @@ def run(root, package, transcript):
                     raise RuntimeError("Harness exited unsuccessfully")
 
 
-def main():
-    root, log = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2])
+def cache_inputs(profile, names):
+    return {
+        "profile": profile, "scenarioVersion": SCENARIO_VERSION,
+        "client": CLIENT, "harness": HARNESS,
+        "runnerSha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
+        "packages": {name: PACKAGES[name] for name in names},
+    }
+
+
+def check_snapshot(snapshot, names):
+    # Selection is based on the actual collected release identity, not a name
+    # match or a stale branch/tag. Unknown releases need a reviewed adapter pin.
+    client = snapshot["client"]
+    if any(client.get(field) != CLIENT[field] for field in ("name", "interface")):
+        raise ValueError("Snapshot targets a different client")
+    for name in names:
+        package = PACKAGES[name]
+        matches = [addon for addon in snapshot["addons"] if addon["id"] == package["addonId"]]
+        if len(matches) != 1:
+            raise ValueError(f"{name}: no unique entry in snapshot")
+        addon = matches[0]
+        actual_revision = addon["revision"]["value"] or {}
+        actual_release = addon["release"]["value"] or {}
+        declaration = addon["clientDeclaration"]["value"] or []
+        if (actual_revision.get("kind") != "release-tag" or actual_revision.get("sha") != package["revision"]
+                or actual_release.get("tag") != package["release"]
+                or not any(a["name"] == package["archive"] and a["id"] == package["assetId"]
+                           for a in actual_release.get("assets", []))
+                or CLIENT["interface"] not in declaration):
+            raise ValueError(f"{name}: current collected release does not match reviewed probe pins")
+
+
+def content_key(inputs):
+    return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+
+
+def cached_probe(cache_dir, inputs, collect):
+    # Cache complete records, including their original observation time and
+    # transcript. An interrupted/failed run never becomes reusable evidence.
+    key = content_key(inputs)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    path = cache_dir / f"{key}.json"
+    if path.exists():
+        bundle = json.loads(path.read_text())
+        if bundle["inputs"] != inputs or bundle["key"] != key:
+            raise ValueError("Cache inputs do not match; discard the local cache entry")
+        payload = bundle["payload"]
+        if bundle["payloadSha256"] != content_key(payload):
+            raise ValueError("Cache record failed its integrity check")
+        if not isinstance(payload["record"]["results"], list) or not payload["transcript"]:
+            raise ValueError("Incomplete cached probe")
+        print(f"Using cached probe {key}", file=sys.stderr)
+        return payload
+    payload = collect()
+    bundle = {"key": key, "inputs": inputs, "payload": payload, "payloadSha256": content_key(payload)}
+    with tempfile.TemporaryDirectory(dir=cache_dir) as working:
+        file = pathlib.Path(working) / "result.json"
+        file.write_text(json.dumps(bundle))
+        file.replace(path)
+    return payload
+
+
+def collect_probe(root, profile, names):
+    started = time.monotonic()
     pinned(root / "wowlua", BINARY)
     pinned(root / f"ui/strings/{STRINGS_REVISION}.lua", STRINGS_HASH)
     ui = root / "ui/camelot"
@@ -205,31 +328,62 @@ def main():
         smoke.chmod(0o755)
         for path in smoke.iterdir():
             path.chmod(0o644)
-        before, after = run(root, smoke, transcript)
-        if (before, after) != ("4 (number)", "4 (number)"):
+        control = run(root, smoke, transcript, profile)
+        expected = ("4 (number)", "4 (number)") if profile == "inventory" else "true (boolean)"
+        if control != expected:
             raise RuntimeError("Native baseline changed; recalibrate evidence before publishing")
-        for name, (addon_id, revision, release, archive, digest) in PACKAGES.items():
-            pinned(root / archive, digest)
-            with zipfile.ZipFile(root / archive) as bundle:
+        for name in names:
+            pin = PACKAGES[name]
+            pinned(root / pin["archive"], pin["archiveSha256"])
+            with zipfile.ZipFile(root / pin["archive"]) as bundle:
                 bundle.extractall(staging)  # exact, previously inspected release bytes only
             package = staging / name
             for path in [package, *package.rglob("*")]:
                 path.chmod(0o755 if path.is_dir() else 0o644)
-            results.append({"addonId": addon_id, "revision": revision, "release": release, "archiveSha256": digest,
-                            "scenarios": run(root, package, transcript), "limitations": [
+            results.append({"addonId": pin["addonId"], "revision": pin["revision"], "release": pin["release"],
+                            "archiveSha256": pin["archiveSha256"], "assetId": pin["assetId"],
+                            "scenarios": run(root, package, transcript, profile), "limitations": [
                                 "Offline simulated interaction only; not observed in the game.",
                                 "Mixed-build emulator: runtime reports 70450; API/UI source pinned at 70888. Exact client compatibility is unverified.",
-                                "Limited named bag UI scenarios, not combat, game server, all configurations, comprehensive Lua error/taint checks or actual rendering.",
+                                "Limited named UI scenarios, not combat, game server, all configurations, comprehensive Lua error/taint checks or actual rendering.",
                                 "Unsupported outcomes are inconclusive, not proof of incompatibility."]})
-    log.write_text("".join(json.dumps({"package": package, **call}) + "\n"
-                           for package, calls in transcript.items() for call in calls))
-    print(json.dumps({"schemaVersion": 1, "evidenceKind": "simulated",
-                      "observedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                      "client": {"name": "World of Warcraft: Forever", "interface": 16001, "build": "70450", "apiBuild": "70888"},
-                      "harness": {"name": "wowlua", "version": "0.13.17", "revision": "ea50b8feaf991e45ac6d8ef2928ab390911c9149",
-                                  "sourceUrl": "https://github.com/DomenikIrrgang/wowlua/tree/ea50b8feaf991e45ac6d8ef2928ab390911c9149",
-                                  "binarySha256": BINARY, "uiRevision": UI_REVISION, "stringsRevision": STRINGS_REVISION},
-                      "scenarioVersion": 1, "transcript": str(log), "results": results}, indent=2, ensure_ascii=False))
+    return {
+        "transcript": "".join(json.dumps({"package": package, **call}) + "\n"
+                              for package, calls in transcript.items() for call in calls),
+        "record": {"schemaVersion": 1, "evidenceKind": "simulated",
+                   "observedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   "client": CLIENT, "harness": HARNESS, "profile": profile,
+                   "scenarioVersion": SCENARIO_VERSION, "results": results,
+                   "execution": {"wallSeconds": round(time.monotonic() - started, 3),
+                                 "containers": len(names) + 1, "cpuLimit": 1, "memoryLimitMiB": 1536}},
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("public_inputs", type=pathlib.Path)
+    parser.add_argument("transcript", type=pathlib.Path)
+    parser.add_argument("--profile", choices=PROFILES, default="inventory")
+    parser.add_argument("--addon", choices=PACKAGES)
+    parser.add_argument("--cache-dir", type=pathlib.Path)
+    parser.add_argument("--snapshot", type=pathlib.Path, help="Require the selected release to match a collected provider snapshot.")
+    args = parser.parse_args()
+    names = PROFILES[args.profile]
+    if args.addon and args.addon not in names:
+        parser.error("add-on has no adapter for this profile")
+    if args.addon:
+        names = (args.addon,)
+    if args.cache_dir and not args.addon:
+        parser.error("select one add-on for incremental cache use")
+    if args.snapshot:
+        check_snapshot(json.loads(args.snapshot.read_text()), names)
+    inputs = cache_inputs(args.profile, names)
+    collect = lambda: collect_probe(args.public_inputs.resolve(), args.profile, names)
+    payload = cached_probe(args.cache_dir, inputs, collect) if args.cache_dir else collect()
+    args.transcript.write_text(payload["transcript"])
+    record = dict(payload["record"], transcript=str(args.transcript), inputDigest=content_key(inputs),
+                  runnerSha256=inputs["runnerSha256"])
+    print(json.dumps(record, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

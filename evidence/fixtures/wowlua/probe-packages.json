@@ -1,0 +1,26 @@
+{
+  "AKForeverBags": {
+    "addonId": "github:1379284941",
+    "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+    "release": "v0.5.1",
+    "archive": "AKForeverBags-v0.5.1-forever.zip",
+    "archiveSha256": "78a9a44f5aca022b6e721740a2923fae5fe81e00bde8a5137d9cc20a1665f4ba",
+    "assetId": 745197918
+  },
+  "Tidy": {
+    "addonId": "github:1454614865",
+    "revision": "d1069d4651cb4e8a52fe6ac8f6a6cec834c82b4a",
+    "release": "v0.3.5",
+    "archive": "Tidy-v0.3.5-forever.zip",
+    "archiveSha256": "2539dd4b52db66a71b88a073408d664f1d0fbc5ecf988ba9749f791fd320f274",
+    "assetId": 768615826
+  },
+  "BagsForever": {
+    "addonId": "github:1411699833",
+    "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+    "release": "v1.00",
+    "archive": "BagsForever-1.00.zip",
+    "archiveSha256": "ebcb21b91647baee23a437f5e5f67946c2b9501bc6c7034e552ec92bc64c0cdf",
+    "assetId": 624734747
+  }
+}
