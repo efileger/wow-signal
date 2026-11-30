@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  categoryLabels,
   collectDiscovery,
   discoveryQueries,
   mergeDiscovery,
@@ -134,6 +135,31 @@ describe("GitHub topic discovery", () => {
     expect(() =>
       normalizeRepository(repo(1, "javascript:bad", forever)),
     ).toThrow(/Invalid repository name/);
+  });
+  it("samples all eight player facets within the bounded search budget", () => {
+    const categories = new Set(
+      discoveryQueries.flatMap(
+        ([query]) =>
+          normalizeRepository(
+            repo(1, "a/b", [
+              "wow-addon",
+              ...query
+                .split(" ")
+                .filter((term) => term.startsWith("topic:"))
+                .map((term) => term.slice(6)),
+            ]),
+          ).categories,
+      ),
+    );
+    expect(categories).toEqual(
+      new Set(
+        Object.keys(categoryLabels).filter(
+          (category) => category !== "unmapped",
+        ),
+      ),
+    );
+    expect(discoveryQueries).toHaveLength(9);
+    expect(discoveryQueries.every(([, limit]) => limit === 25)).toBe(true);
   });
   it("makes only the bounded queries, preserves source timestamps, and refreshes complete observation", async () => {
     const urls = [];
