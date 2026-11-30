@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "methodVersion": "profession-leveling-task-v1",
+  "clientInterface": 16001,
+  "groundedInput": "evidence/grounded/refresh-2026-11-30T23-52-35-591Z.json",
+  "observedAt": "2026-11-30T23:54:42Z",
+  "professions": ["Tailoring", "Enchanting", "Cooking"],
+  "candidates": [
+    {
+      "addonId": "github:1379474234",
+      "repository": "cjber/skillup-forever",
+      "revision": "3fc5affdf7f067ae11c3cd215e8992beaa149735",
+      "releaseTag": "v1.15.8",
+      "asset": {
+        "id": 812462374,
+        "name": "SkillUpForever-v1.15.8-forever.zip",
+        "sha256": "9c0424e4b13d561178d42d2fad118bd7e4bb945e5128896f81c0e7aed175cbee",
+        "source": "https://api.github.com/repos/cjber/skillup-forever/releases/tags/v1.15.8"
+      },
+      "coverage": {
+        "kind": "declared-data",
+        "professions": ["Tailoring", "Enchanting", "Cooking"],
+        "source": "https://api.github.com/repos/cjber/skillup-forever/contents/Data/Recipes.lua?ref=3fc5affdf7f067ae11c3cd215e8992beaa149735",
+        "detail": "Recipe data names Tailoring, Enchanting and Cooking at lines 11199–11209; this does not establish route support or correctness."
+      },
+      "licenseSource": "https://api.github.com/repos/cjber/skillup-forever/contents/LICENSE?ref=3fc5affdf7f067ae11c3cd215e8992beaa149735",
+      "license": "GPL-3.0",
+      "contrast": "Documents recipe sorting by expected cost per skill-up, choice of pricing source, and explicit valuation of owned materials.",
+      "limitations": "README warns shared bag items may be counted for two tracked professions; listed recipe data and provider checks do not establish correct routes or cost."
+    },
+    {
+      "addonId": "github:1416961253",
+      "repository": "saintmodx/craft-ladder",
+      "revision": "2a40562cbccaa2ee510e90b651fb313293c77d74",
+      "releaseTag": "v1.12.2",
+      "asset": {
+        "id": 797344926,
+        "name": "CraftLadder-v1.12.2-forever.zip",
+        "sha256": "05e620829882f13083e2aae785249d847866a19853a9bcbe0ff07a4aa94b7aad",
+        "source": "https://api.github.com/repos/saintmodx/craft-ladder/releases/tags/v1.12.2"
+      },
+      "coverage": {
+        "kind": "declared-data",
+        "professions": ["Tailoring", "Enchanting", "Cooking"],
+        "source": "https://api.github.com/repos/saintmodx/craft-ladder/readme?ref=2a40562cbccaa2ee510e90b651fb313293c77d74",
+        "detail": "README line 13 lists all three as crafting professions; the release tree also contains respective files in CraftLadder/Data/."
+      },
+      "licenseSource": "https://api.github.com/repos/saintmodx/craft-ladder/contents/CraftLadder/LICENSE?ref=2a40562cbccaa2ee510e90b651fb313293c77d74",
+      "license": "GPL-3.0",
+      "contrast": "Documents a ladder from 1 to 300 and a vendor-sales mode to estimate guaranteed expenditure, with recipe acquisition and stock-aware shopping.",
+      "limitations": "Unknown auction prices leave Gold empty per README; vendor returns, skill-up assumptions and feasibility must be checked independently."
+    }
+  ],
+  "otherCandidates": [
+    {
+      "name": "Profs!",
+      "status": "discovery-only",
+      "addonId": "github:1448903022",
+      "source": "https://api.github.com/repos/ErikTMA/Profs/releases/latest",
+      "reason": "Public repository and v0.6.5 tag resolved to 76cfda3723390a92354a70fba61fc19dace395b1; release has no uploaded asset. No reviewed license or packaged Forever build."
+    },
+    {
+      "name": "Forever Profession Trainer (repository named Profession Planner)",
+      "status": "discovery-only",
+      "addonId": "github:1456940805",
+      "source": "https://api.github.com/repos/RozziP/wow-forever-profession-planner/releases/latest",
+      "reason": "v0.4.8 has a Forever zip; README documents selectable guide routes for all three professions. Candidate for a guide-style contrast, but no reviewed license or grounded pin. Do not assume this is another similarly named planner."
+    },
+    {
+      "name": "ProfessionLevelingRoute",
+      "status": "discovery-only",
+      "addonId": "github:1392623222",
+      "source": "https://api.github.com/repos/Erfwazbezbek/ProfessionLevelingRoute",
+      "reason": "Public Forever and Retail project; latest release endpoint returned 404. No independently established equivalence to PLG."
+    },
+    {
+      "name": "TradeCraft",
+      "status": "unresolved",
+      "source": "https://api.github.com/search/repositories?q=tradecraft%20wow%20addon%20is%3Apublic",
+      "reason": "Bounded public GitHub search returned no matches; not evidence of absence on other providers."
+    },
+    {
+      "name": "PLG",
+      "status": "unresolved",
+      "source": "https://api.github.com/search/repositories?q=plg%20wow%20addon%20is%3Apublic",
+      "reason": "Bounded public GitHub search returned no matches; abbreviation and provider identity remain unresolved."
+    }
+  ],
+  "scenarioInputs": [
+    "clientBuild, interface, profession, startingSkill, targetSkill, currentRank, characterLevel, faction and rank prerequisites",
+    "known and attainable recipes, recipe/rank acquisition cost, per-craft reagents/output and skill-up chance by current skill; label uncertain estimates",
+    "initial item counts, accessible stock, intermediate outputs and alternative material uses",
+    "dated realm price inputs with available quantity, guaranteed vendor values, uncertain/missing prices and conditional auction/disenchant proceeds",
+    "priority (cash, economic cost, fewer crafts or owned stock), price source and planner settings"
+  ],
+  "criteria": [
+    {
+      "id": "feasibility",
+      "question": "Can I actually reach my target with this character?",
+      "measure": "Route respects recipe and rank prerequisites, supply quantities, available trainers and cooldowns; classify infeasible separately from unknown."
+    },
+    {
+      "id": "cash",
+      "question": "How much gold must I actually spend?",
+      "measure": "Gross purchases and acquisition fees; net incremental outlay after guaranteed vendor receipts only. Track missing-price quantities; never treat unknown price as zero."
+    },
+    {
+      "id": "opportunity-cost",
+      "question": "Is consuming my own stock worth it?",
+      "measure": "Show separately the value of consumed owned stock, cash already spent excluded; economic cost adds foregone material value to net incremental outlay. Compare against saved purchases without double counting intermediates."
+    },
+    {
+      "id": "skill-up",
+      "question": "How much progress and uncertainty does each craft buy?",
+      "measure": "Expected skill gain and expected crafts by skill and recipe, with assumption provenance; gold per expected skill point. Actual skill-ups and expenditures are separate observations."
+    },
+    {
+      "id": "shopping",
+      "question": "What exactly do I need to obtain?",
+      "measure": "Reconcile total reagents, available owned stock, required intermediate output and purchases, including shortfalls and excess or unused materials."
+    },
+    {
+      "id": "resale",
+      "question": "How much can I recover afterward?",
+      "measure": "Separate guaranteed NPC vendor proceeds from conditional auction/disenchant estimates; never count unsold or uncertain output as guaranteed gold."
+    },
+    {
+      "id": "effort",
+      "question": "Is a more expensive route worth the time saved?",
+      "measure": "Expected crafts, recipe/rank trips and travel assumptions; compare cost vs effort and owned-stock tradeoffs, not an overall score."
+    }
+  ],
+  "scenarioFamilies": [
+    "Matched short Tailoring interval with purchased or crafted intermediate materials",
+    "Matched Enchanting interval with owned stock and unknown or changing reagent prices",
+    "Matched Cooking interval across a recipe or rank prerequisite"
+  ],
+  "baseline": "Independent fixed feasible route and hand-checkable or bounded reference on exactly the same inputs; synthetic controls belong to #58, not observed market data."
+}
