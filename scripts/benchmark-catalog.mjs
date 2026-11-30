@@ -168,6 +168,7 @@ function build(fixture, withBrowser, discoveryMode = false) {
   try {
     for (const path of [
       "apps/web/src",
+      "apps/web/public",
       "apps/web/tsconfig.json",
       "scripts",
       "package.json",

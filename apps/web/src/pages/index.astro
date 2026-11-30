@@ -1,6 +1,7 @@
 ---
 import "../styles/theme.css";
 import SiteHeader from "../components/SiteHeader.astro";
+import AddonArtwork from "../components/AddonArtwork.astro";
 import {
   Backpack,
   Search,
@@ -196,26 +197,32 @@ const anyGameTest = catalog.assessments.some((addon) =>
                         </a>
                       </div>
                     </div>
-                    <div class="metric">
-                      <div>
-                        <span class="metric-label icon-label">
-                          <Gauge
-                            size={16}
-                            aria-hidden="true"
-                            focusable="false"
-                          />{" "}
-                          Estimated score
-                        </span>
-                        <div class="score">
-                          {addon.score === null
-                            ? "Not scored"
-                            : formatNumber(addon.score)}
-                          {addon.score !== null && <small>/100</small>}
+                    <div class="card-visual">
+                      <div class="metric">
+                        <div>
+                          <span class="metric-label icon-label">
+                            <Gauge
+                              size={16}
+                              aria-hidden="true"
+                              focusable="false"
+                            />{" "}
+                            Estimated score
+                          </span>
+                          <div class="score">
+                            {addon.score === null
+                              ? "Not scored"
+                              : formatNumber(addon.score)}
+                            {addon.score !== null && <small>/100</small>}
+                          </div>
                         </div>
+                        {addon.coverage.overall < 100 && (
+                          <p class="metric-label">Some evidence missing</p>
+                        )}
                       </div>
-                      {addon.coverage.overall < 100 && (
-                        <p class="metric-label">Some evidence missing</p>
-                      )}
+                      <AddonArtwork
+                        categories={["inventory"]}
+                        style={profile?.style}
+                      />
                     </div>
                   </div>
                   <details class="evidence">
@@ -591,7 +598,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
   .addon-summary {
     padding: 1.25rem;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(8rem, 0.23fr);
+    grid-template-columns: minmax(0, 1fr) minmax(13.5rem, 0.34fr);
     gap: 1.35rem;
     align-items: start;
   }
@@ -663,10 +670,22 @@ const anyGameTest = catalog.assessments.some((addon) =>
     gap: 0.15rem;
     font-variant-numeric: tabular-nums;
   }
-  .addon-summary > .metric {
+  .card-visual {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .card-visual > .metric {
     padding: 0.75rem;
     background: var(--canvas);
     border-radius: 0.5rem;
+  }
+  .card-visual > .metric > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.65rem;
   }
   .score,
   .coverage {
@@ -859,8 +878,9 @@ const anyGameTest = catalog.assessments.some((addon) =>
     .identity {
       grid-column: 1 / -1;
     }
-    .addon-summary > .metric {
-      padding: 0.75rem;
+    .card-visual {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      align-items: start;
     }
 
     .dimensions,
@@ -872,6 +892,11 @@ const anyGameTest = catalog.assessments.some((addon) =>
     }
     .methodology {
       padding: 1rem;
+    }
+  }
+  @media (max-width: 380px) {
+    .card-visual {
+      grid-template-columns: 1fr;
     }
   }
 </style>
