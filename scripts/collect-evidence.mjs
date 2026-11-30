@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import defaultPolicy from "../evidence/refresh-policy.json" with { type: "json" };
 
 // Curated repository identities and manifest paths for the inventory cohort.
 const cohort = [
@@ -131,7 +132,7 @@ function workflowNames(files) {
     .sort();
 }
 
-function githubRequests({ fetcher, clock, token }) {
+export function githubRequests({ fetcher, clock, token }) {
   let rateLimitReset;
   return async (path, optional = false) => {
     assert.ok(
@@ -172,57 +173,119 @@ export async function collectEvidence({
   fetcher = fetch,
   clock = () => new Date(),
   token,
+  previous,
+  policy = defaultPolicy,
+  onRequest = () => {},
 } = {}) {
-  const get = githubRequests({ fetcher, clock, token });
+  assert.ok(
+    Object.keys(defaultPolicy).every(
+      (key) => Number.isSafeInteger(policy[key]) && policy[key] > 0,
+    ),
+    "Invalid refresh cadence",
+  );
+  const request = githubRequests({ fetcher, clock, token });
+  const get = (...args) => {
+    onRequest();
+    return request(...args);
+  };
+  const now = clock().getTime();
+  const due = (field, days) =>
+    !field ||
+    Math.floor(now / 86_400_000) -
+      Math.floor(Date.parse(field.source.observedAt) / 86_400_000) >=
+      days;
+  const old = new Map(previous?.addons.map((addon) => [addon.id, addon]));
   const addons = [];
   for (const [name, slug, id, toc] of cohort) {
     const path = `/repos/${slug}`;
-    const repository = await get(path);
-    const repo = checked(repository.value, isRecord, "repository");
-    assert.equal(repo.id, id, "Unexpected repository ID from GitHub");
-    const release = await get(`${path}/releases?per_page=5`);
-    release.value = releaseMetadata(release.value);
-    const ref =
-      release.value?.tag ??
-      checked(repo.default_branch, isText, "default branch");
-    const revision = await get(`${path}/commits/${encodeURIComponent(ref)}`);
-    const sha = checked(
-      revision.value?.sha,
-      (value) => typeof value === "string" && /^[a-f0-9]{40}$/.test(value),
-      "commit SHA",
+    const prior = old.get(`github:${id}`);
+    const stable =
+      prior?.release.value?.publishedAt &&
+      prior.repository.value.pushedAt &&
+      [prior.release.value.publishedAt, prior.repository.value.pushedAt].every(
+        (date) => now - Date.parse(date) >= policy.stableAfterDays * 86_400_000,
+      );
+    const releaseDue = due(
+      prior?.release,
+      stable ? policy.stableReleaseDays : policy.releaseDays,
     );
-    revision.value = {
-      kind: release.value ? "release-tag" : "default-branch",
-      ref,
-      sha,
-    };
-    const clientDeclaration = await get(
-      `${path}/contents/${toc}?ref=${sha}`,
-      true,
-    );
-    clientDeclaration.value = declaredInterfaces(clientDeclaration.value);
-    const workflows = await get(
-      `${path}/contents/.github/workflows?ref=${sha}`,
-      true,
-    );
-    workflows.value = workflowNames(workflows.value);
-    repository.value = {
-      id,
-      url: `https://github.com/${slug}`,
-      stars: checked(
-        repo.stargazers_count,
-        isInteger,
-        "repository stars",
+    let repository = prior?.repository;
+    let defaultBranch;
+    async function fetchRepository() {
+      const result = await get(path);
+      const repo = checked(result.value, isRecord, "repository");
+      assert.equal(repo.id, id, "Unexpected repository ID from GitHub");
+      defaultBranch = checked(repo.default_branch, isText, "default branch");
+      result.value = {
+        id,
+        url: `https://github.com/${slug}`,
+        stars: checked(
+          repo.stargazers_count,
+          isInteger,
+          "repository stars",
+          true,
+        ),
+        pushedAt: checked(
+          repo.pushed_at,
+          isDate,
+          "repository pushed date",
+          true,
+        ),
+        license: checked(
+          repo.license?.spdx_id,
+          isText,
+          "repository license",
+          true,
+        ),
+      };
+      repository = result;
+    }
+    if (due(repository, policy.repositoryDays)) await fetchRepository();
+    let release = prior?.release;
+    let revision = prior?.revision;
+    if (releaseDue || !revision) {
+      release = await get(`${path}/releases?per_page=5`);
+      release.value = releaseMetadata(release.value);
+      // Resolve every due release again; tags can move. If no release exists,
+      // recheck the repository's default branch before resolving it.
+      if (!release.value && !defaultBranch) await fetchRepository();
+      const ref = release.value?.tag ?? defaultBranch;
+      revision = await get(`${path}/commits/${encodeURIComponent(ref)}`);
+      const sha = checked(
+        revision.value?.sha,
+        (value) => typeof value === "string" && /^[a-f0-9]{40}$/.test(value),
+        "commit SHA",
+      );
+      revision.value = {
+        kind: release.value ? "release-tag" : "default-branch",
+        ref,
+        sha,
+      };
+    }
+    const sha = revision.value.sha;
+    const changed = prior?.revision.value.sha !== sha;
+    let clientDeclaration = prior?.clientDeclaration;
+    let workflows = prior?.workflows;
+    if (
+      changed ||
+      !clientDeclaration ||
+      (clientDeclaration.value === null &&
+        due(clientDeclaration, policy.missingContentDays))
+    ) {
+      clientDeclaration = await get(`${path}/contents/${toc}?ref=${sha}`, true);
+      clientDeclaration.value = declaredInterfaces(clientDeclaration.value);
+    }
+    if (
+      changed ||
+      !workflows ||
+      (workflows.value === null && due(workflows, policy.missingContentDays))
+    ) {
+      workflows = await get(
+        `${path}/contents/.github/workflows?ref=${sha}`,
         true,
-      ),
-      pushedAt: checked(repo.pushed_at, isDate, "repository pushed date", true),
-      license: checked(
-        repo.license?.spdx_id,
-        isText,
-        "repository license",
-        true,
-      ),
-    };
+      );
+      workflows.value = workflowNames(workflows.value);
+    }
     addons.push({
       id: `github:${id}`,
       name,
@@ -233,10 +296,23 @@ export async function collectEvidence({
       workflows,
     });
   }
+  // A no-op is not a new observation. Preserve exact previous collection time.
+  const changed =
+    !previous ||
+    addons.some((addon) => {
+      const prior = old.get(addon.id);
+      return [
+        "repository",
+        "release",
+        "revision",
+        "clientDeclaration",
+        "workflows",
+      ].some((key) => addon[key] !== prior?.[key]);
+    });
   return {
     schemaVersion: 1,
     provider: "github-rest",
-    collectedAt: clock().toISOString(),
+    collectedAt: changed ? clock().toISOString() : previous.collectedAt,
     client: { name: "World of Warcraft: Forever", interface: 16001 },
     addons,
   };

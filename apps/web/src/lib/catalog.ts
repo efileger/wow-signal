@@ -1,6 +1,14 @@
 import { assessEvidence } from "../../../../scripts/assess-evidence.mjs";
-import snapshot from "../../../../evidence/snapshots/inventory-launch.json";
-import observations from "../../../../evidence/observations/inventory-launch-v0.2.json";
+import published from "../../../../evidence/published.json";
+
+const snapshots = import.meta.glob<{ default: { addons: SnapshotEntry[] } }>(
+  "../../../../evidence/snapshots/*.json",
+  { eager: true },
+);
+const judgments = import.meta.glob<{ default: unknown }>(
+  "../../../../evidence/observations/*.json",
+  { eager: true },
+);
 
 interface Source {
   url: string;
@@ -95,6 +103,12 @@ export function buildCatalog(
 }
 
 export function loadCatalog() {
+  const snapshot =
+    snapshots[`../../../../evidence/${published.snapshot}`]?.default;
+  const observations =
+    judgments[`../../../../evidence/${published.observations}`]?.default;
+  if (!snapshot || !observations)
+    throw new Error("Published inputs are missing");
   return buildCatalog(snapshot, observations);
 }
 

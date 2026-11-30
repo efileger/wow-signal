@@ -31,7 +31,12 @@ const sha = "a".repeat(40);
 const observedAt = "2026-11-25T00:00:00.000Z";
 const clock = () => new Date(observedAt);
 
-function fixtureFetch({ failure, malformed = false, rateLimit = false } = {}) {
+function fixtureFetch({
+  failure,
+  malformed = false,
+  rateLimit = false,
+  changed = false,
+} = {}) {
   const requests = [];
   const fetcher = async (url) => {
     requests.push(url);
@@ -82,9 +87,11 @@ function fixtureFetch({ failure, malformed = false, rateLimit = false } = {}) {
     }
     if (path.startsWith("/commits/")) {
       expect(path).toBe(id === 905553 ? "/commits/main" : "/commits/v1.0");
-      return response({ sha });
+      return response({ sha: changed && id === 905553 ? "b".repeat(40) : sha });
     }
-    expect(endpoint.searchParams.get("ref")).toBe(sha);
+    expect(endpoint.searchParams.get("ref")).toBe(
+      changed && id === 905553 ? "b".repeat(40) : sha,
+    );
     if (path === `/contents/${toc}`)
       return id === 1379284941
         ? response({}, 404)
@@ -209,5 +216,90 @@ describe("GitHub evidence contract", () => {
       collectAndSave(dir, { ...fixtureFetch({ malformed: true }), clock }),
     ).rejects.toThrow(/repository ID/i);
     expect(await readdir(dir)).toEqual([]);
+  });
+});
+
+describe("incremental cadence", () => {
+  const afterDays = (days) => () =>
+    new Date(Date.parse(observedAt) + days * 86_400_000);
+
+  it("does not request anything early or advance the collection timestamp", async () => {
+    const previous = await collectEvidence({ ...fixtureFetch(), clock });
+    const { fetcher, requests } = fixtureFetch();
+    expect(
+      await collectEvidence({ previous, fetcher, clock: afterDays(0.5) }),
+    ).toEqual(previous);
+    expect(requests).toHaveLength(0);
+  });
+
+  it("rechecks release and revision daily, retaining pinned content evidence", async () => {
+    const previous = await collectEvidence({ ...fixtureFetch(), clock });
+    const { fetcher, requests } = fixtureFetch();
+    const next = await collectEvidence({
+      previous,
+      fetcher,
+      clock: afterDays(1),
+    });
+    expect(requests).toHaveLength(25);
+    expect(next.addons[1].clientDeclaration).toEqual(
+      previous.addons[1].clientDeclaration,
+    );
+    expect(next.addons[1].repository).toEqual(previous.addons[1].repository);
+    expect(next.addons[1].revision.source.observedAt).toBe(
+      afterDays(1)().toISOString(),
+    );
+  });
+
+  it("fetches pinned content again on a changed revision; preserves prior input", async () => {
+    const previous = await collectEvidence({ ...fixtureFetch(), clock });
+    const { fetcher, requests } = fixtureFetch({ changed: true });
+    const next = await collectEvidence({
+      previous,
+      fetcher,
+      clock: afterDays(1),
+    });
+    expect(requests).toHaveLength(27);
+    expect(next.addons[0].revision.value.sha).toBe("b".repeat(40));
+    expect(next.addons[0].clientDeclaration.source.url).toContain(
+      "b".repeat(40),
+    );
+    expect(previous.addons[0].revision.value.sha).toBe(sha);
+  });
+
+  it("refreshes repository metadata weekly and retries missing pinned observations", async () => {
+    const previous = await collectEvidence({ ...fixtureFetch(), clock });
+    const { fetcher, requests } = fixtureFetch();
+    const next = await collectEvidence({
+      previous,
+      fetcher,
+      clock: afterDays(7),
+    });
+    expect(requests).toHaveLength(38);
+    expect(next.addons[3].clientDeclaration.source.observedAt).toBe(
+      afterDays(7)().toISOString(),
+    );
+    expect(next.addons[1].repository.source.observedAt).toBe(
+      afterDays(7)().toISOString(),
+    );
+  });
+
+  it("uses a less frequent, bounded release schedule for stable entries", async () => {
+    const previous = await collectEvidence({ ...fixtureFetch(), clock });
+    for (const addon of previous.addons) {
+      if (addon.release.value)
+        addon.release.value.publishedAt = afterDays(-31)().toISOString();
+      if (addon.repository.value.pushedAt)
+        addon.repository.value.pushedAt = afterDays(-31)().toISOString();
+    }
+    const { fetcher, requests } = fixtureFetch();
+    const next = await collectEvidence({
+      previous,
+      fetcher,
+      clock: afterDays(1),
+    });
+    expect(requests).toHaveLength(3);
+    expect(next.addons[1].release).toEqual(previous.addons[1].release);
+    await collectEvidence({ previous: next, fetcher, clock: afterDays(3) });
+    expect(requests).toHaveLength(28);
   });
 });

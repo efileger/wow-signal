@@ -76,7 +76,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
           {anyGameTest
             ? "Check each add-on’s game test status."
             : "No confirmed in-game results for these versions."}{" "}
-          Latest evidence: {evidenceDate(catalog.evidenceCollectedAt)}.
+          Latest provider check: {evidenceDate(catalog.evidenceCollectedAt)}.
         </p>
         <p
           class="client"
@@ -135,6 +135,7 @@ const anyGameTest = catalog.assessments.some((addon) =>
                 data-name={addon.name}
                 data-style={profile?.style ?? "unknown"}
                 data-compatibility={addon.compatibility.status}
+                data-rank={rank}
                 data-score={addon.score ?? ""}
               >
                 <article>

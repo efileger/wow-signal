@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assessEvidence } from "../../../../scripts/assess-evidence.mjs";
 import snapshot from "../../../../evidence/snapshots/2026-11-25T21-31-27.043Z-3a21de7f-58fb-4098-b450-c63033edcc37.json";
+import cohort from "../../../../evidence/snapshots/inventory-launch.json";
 import observations from "../../../../evidence/observations/2026-11-25-inventory-calibration.json";
 import {
   buildCatalog,
@@ -15,13 +16,9 @@ describe("comparison data", () => {
     const current = loadCatalog();
     expect(current.methodVersion).toBe("v0.2");
     expect(current.assessments.length).toBeGreaterThanOrEqual(12);
-    expect(current.assessments[0]).toMatchObject({
-      addonId: "github:1379284941",
-    });
-    expect(current.assessments[1]).toMatchObject({
-      addonId: "github:1448404926",
-      score: 80,
-    });
+    expect(new Set(current.assessments.map(({ addonId }) => addonId))).toEqual(
+      new Set(cohort.addons.map(({ id }) => id)),
+    );
     expect(buildCatalog(snapshot, observations).methodVersion).toBe("v0.1");
   });
 

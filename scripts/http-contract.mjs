@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { assessEvidence } from "./assess-evidence.mjs";
+import published from "../evidence/published.json" with { type: "json" };
+import cohort from "../evidence/snapshots/inventory-launch.json" with { type: "json" };
 import {
   assertBehaviorContent,
   loadBehaviorContract,
@@ -27,10 +29,7 @@ const body = await page.text();
 assert.match(body, /<h1\b[^>]*>WoW Signal<\/h1>/);
 if (mode !== "--health") {
   const [snapshot, observations] = await Promise.all(
-    [
-      "snapshots/inventory-launch.json",
-      "observations/inventory-launch-v0.2.json",
-    ].map(async (path) =>
+    [published.snapshot, published.observations].map(async (path) =>
       JSON.parse(
         await readFile(new URL(`../evidence/${path}`, import.meta.url), "utf8"),
       ),
@@ -38,12 +37,10 @@ if (mode !== "--health") {
   );
   const expected = assessEvidence(snapshot, observations);
   const behavior = await loadBehaviorContract(expected);
-  assert.ok(
-    expected.assessments.filter(
-      ({ score, compatibility }) =>
-        score !== null && compatibility.recommendation !== "ineligible",
-    ).length >= 12,
-    "At least 12 distinct rankable score estimates",
+  assert.deepEqual(
+    expected.assessments.map(({ addonId }) => addonId).sort(),
+    cohort.addons.map(({ id }) => id).sort(),
+    "Entire distinct inventory cohort retained",
   );
   const rows = [
     ...body.matchAll(/<[^>]+\bdata-assessment-row(?:="[^"]*")?[^>]*>/g),
@@ -52,13 +49,19 @@ if (mode !== "--health") {
     addonId: row.match(/\bdata-addon-id="([^"]+)"/)?.[1],
     score: row.match(/\bdata-score="([^"]+)"/)?.[1],
     compatibility: row.match(/\bdata-compatibility="([^"]+)"/)?.[1],
+    rank: Number(row.match(/\bdata-rank="([^"]+)"/)?.[1]),
   }));
+  const rankable = expected.assessments.filter(
+    ({ score, compatibility }) =>
+      score !== null && compatibility.recommendation !== "ineligible",
+  );
   assert.deepEqual(
     actual,
-    expected.assessments.map(({ addonId, score, compatibility }) => ({
-      addonId,
-      score: score === null ? undefined : String(score),
-      compatibility: compatibility.status,
+    expected.assessments.map((addon) => ({
+      addonId: addon.addonId,
+      score: addon.score === null ? undefined : String(addon.score),
+      compatibility: addon.compatibility.status,
+      rank: rankable.indexOf(addon) + 1,
     })),
     "Rendered inventory rows match replayed engine results and order",
   );
