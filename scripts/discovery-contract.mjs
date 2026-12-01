@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { categoryLabels } from "./discover-addons.mjs";
+import {
+  catalogPagePath,
+  catalogPageSize,
+  notSeenNotice,
+} from "../apps/web/src/lib/discovery-search.ts";
+import { assessGroundedEvidence } from "./grounded-assessment.mjs";
 
 const [base, revision] = process.argv.slice(2);
 assert.ok(base, "Usage: node scripts/discovery-contract.mjs URL [SHA]");
@@ -26,29 +32,83 @@ const inventory = JSON.parse(
     "utf8",
   ),
 );
-const url = new URL("/catalog/", base);
-if (revision) url.searchParams.set("revision", revision);
-const response = await fetch(url, {
-  cache: "no-store",
-  signal: AbortSignal.timeout(10_000),
-});
-assert.equal(response.status, 200);
-const html = await response.text();
+const expectedIds = [
+  ...new Set(
+    [...snapshot.projects, ...inventory.addons].map((entry) => entry.id),
+  ),
+].sort();
+async function get(path) {
+  const url = new URL(path, base);
+  if (revision) url.searchParams.set("revision", revision);
+  const response = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  assert.equal(response.status, 200, path);
+  return response;
+}
+const index = await (await get("/catalog/search.json")).json();
+assert.deepEqual(
+  index.map(({ id }) => id).toSorted(),
+  expectedIds,
+  "Search index contains the complete catalog exactly once",
+);
+const pageCount = Math.ceil(expectedIds.length / catalogPageSize);
+const pages = [];
+for (let page = 1; page <= pageCount; page++) {
+  const path = catalogPagePath(page);
+  const content = await (await get(path)).text();
+  const cards = [
+    ...content.matchAll(/<li\b[^>]*\bdata-discovery-row\b[^>]*>/g),
+  ];
+  assert.equal(
+    cards.length,
+    Math.min(
+      catalogPageSize,
+      expectedIds.length - (page - 1) * catalogPageSize,
+    ),
+  );
+  assert.deepEqual(
+    cards.map(([row]) => row.match(/\bdata-id="([^"]+)"/)?.[1]),
+    index
+      .slice((page - 1) * catalogPageSize, page * catalogPageSize)
+      .map(({ id }) => id),
+  );
+  for (const [position, [row]] of cards.entries()) {
+    const item = index[(page - 1) * catalogPageSize + position];
+    assert.equal(item.href, `${path}#${encodeURIComponent(item.id)}`);
+    assert.ok(row.includes(` id="${item.id}"`), "Search target exists");
+    assert.deepEqual(
+      item.categories,
+      row
+        .match(/data-categories="([^"]*)"/)?.[1]
+        .split(" ")
+        .filter(Boolean),
+    );
+    assert.ok(
+      item.terms.includes(item.name.toLowerCase()),
+      "Display name is searchable",
+    );
+  }
+  if (page < pageCount)
+    assert.ok(
+      content.includes(`href="${catalogPagePath(page + 1)}"`),
+      "Next page link",
+    );
+  if (page > 1)
+    assert.ok(
+      content.includes(`href="${catalogPagePath(page - 1)}"`),
+      "Previous page link",
+    );
+  pages.push(content);
+}
+const html = pages.join("\n");
 const rows = [...html.matchAll(/<li\b[^>]*\bdata-discovery-row\b[^>]*>/g)];
 const ids = rows.map(([row]) => row.match(/\bdata-id="([^"]+)"/)?.[1]);
-assert.equal(
-  new Set(ids).size,
-  ids.length,
-  "Catalog identities are deduplicated",
-);
 assert.deepEqual(
   ids.toSorted(),
-  [
-    ...new Set(
-      [...snapshot.projects, ...inventory.addons].map((entry) => entry.id),
-    ),
-  ].sort(),
-  "Catalog contains both complete pilot and inventory cohorts",
+  expectedIds,
+  "Catalog contains both complete cohorts",
 );
 const sprite = await fetch(new URL("/addon-art.svg", base), {
   signal: AbortSignal.timeout(10_000),
@@ -56,8 +116,11 @@ const sprite = await fetch(new URL("/addon-art.svg", base), {
 assert.equal(sprite.status, 200);
 assert.match(sprite.headers.get("content-type") ?? "", /^image\/svg\+xml\b/);
 const artwork = await sprite.text();
-for (const [index, row] of rows.entries()) {
-  const content = html.slice(row.index, rows[index + 1]?.index ?? html.length);
+for (const [position, row] of rows.entries()) {
+  const content = html.slice(
+    row.index,
+    rows[position + 1]?.index ?? html.length,
+  );
   const categories =
     row[0].match(/data-categories="([^"]*)"/)?.[1].split(" ") ?? [];
   const category =
@@ -68,7 +131,7 @@ for (const [index, row] of rows.entries()) {
   const variant = content.match(/data-art-variant="([^"]+)"/)?.[1];
   assert.ok(
     variant === categoryArt ||
-      (inventory.addons.some((entry) => entry.id === ids[index]) &&
+      (inventory.addons.some((entry) => entry.id === ids[position]) &&
         categories.includes("inventory") &&
         ["native", "unified", "organized"].includes(variant)),
     "Every card depicts its normalized category or assessed bag style",
@@ -79,8 +142,34 @@ for (const [index, row] of rows.entries()) {
     "Referenced illustration exists",
   );
   assert.ok(content.includes("Illustration · not a screenshot"));
+  const searchEntry = index[position];
+  assert.ok(
+    content.includes(searchEntry.assessment),
+    "Search result preserves evidence tier",
+  );
+  assert.ok(
+    content.includes(searchEntry.support),
+    "Search result preserves support limitations",
+  );
+  assert.equal(
+    searchEntry.notice,
+    content.includes(notSeenNotice) ? notSeenNotice : undefined,
+    "Search result preserves not-seen warning",
+  );
 }
+const searchById = new Map(index.map((entry) => [entry.id, entry]));
 for (const project of snapshot.projects) {
+  const item = searchById.get(project.id);
+  assert.equal(
+    item.notice,
+    project.availability === "not-seen" ? notSeenNotice : undefined,
+  );
+  const terms = item.terms;
+  for (const alias of [project.project, ...project.aliases])
+    assert.ok(
+      terms.includes(alias.toLowerCase()),
+      "Repository and aliases are searchable",
+    );
   assert.ok(ids.includes(project.id), `Missing project ${project.id}`);
   const index = ids.indexOf(project.id);
   const content = html.slice(
@@ -102,9 +191,19 @@ for (const project of snapshot.projects) {
 }
 // Release-specific facts must join only to the stable project identity, not
 // confer a current revision, status, score or in-game result on discoveries.
+const groundedPointer = JSON.parse(
+  await readFile(
+    new URL("../evidence/grounded/published.json", import.meta.url),
+    "utf8",
+  ),
+);
+assert.match(groundedPointer.snapshot, /^[a-zA-Z0-9-]+\.json$/);
 const pinned = JSON.parse(
   await readFile(
-    new URL("../evidence/grounded/pilot-2026-11-29.json", import.meta.url),
+    new URL(
+      `../evidence/grounded/${groundedPointer.snapshot}`,
+      import.meta.url,
+    ),
     "utf8",
   ),
 );
@@ -126,7 +225,14 @@ const inventoryRevisions = new Map(
     entry.revision.value.sha,
   ]),
 );
+const groundedAssessments = new Map(
+  assessGroundedEvidence(pinned).assessments.map((entry) => [
+    entry.addonId,
+    entry,
+  ]),
+);
 for (const entry of pinned.entries) {
+  const assessment = groundedAssessments.get(entry.addonId);
   const index = ids.indexOf(entry.addonId);
   assert.notEqual(index, -1, `Missing pinned project ${entry.addonId}`);
   const content = html.slice(
@@ -144,9 +250,12 @@ for (const entry of pinned.entries) {
   assert.ok(content.includes(`data-grounded-relation="${relation}"`));
   assert.ok(content.includes(entry.release.tag), "Pinned release tag visible");
   assert.match(content, /Release evidence and limits \(not a quality score\)/);
-  assert.match(content, /README line \d+/);
+  if (assessment.tier === "assessed") assert.match(content, /README line \d+/);
+  else assert.doesNotMatch(content, /README line \d+/);
   if (known === undefined) {
-    assert.match(content, /Pinned release facts assessed · not ranked/);
+    if (assessment.tier === "assessed")
+      assert.match(content, /Pinned release facts assessed · not ranked/);
+    else assert.match(content, /Discovered · not assessed/);
     assert.match(
       content,
       /current release has not been established by discovery/,

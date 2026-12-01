@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
+import published from "../../../../evidence/grounded/published.json";
 import { groupGroundedCriteria, loadGroundedCatalog } from "./grounded-catalog";
 
 const betterBags = "github:716469792";
@@ -7,8 +10,31 @@ const skillUp = "github:1379474234";
 const polestar = "github:1417882268";
 
 describe("release-specific catalog evidence", () => {
-  it("joins the real pinned assessment by stable numeric repository ID", () => {
+  it("renders the active published pins independently of historical replay", () => {
+    const snapshot = JSON.parse(
+      readFileSync(
+        new URL(
+          `../../../../evidence/grounded/${published.snapshot}`,
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ) as typeof pilot;
     const results = loadGroundedCatalog(new Map());
+    expect([...results.keys()].sort()).toEqual(
+      snapshot.entries.map(({ addonId }) => addonId).sort(),
+    );
+    for (const entry of snapshot.entries) {
+      expect(results.get(entry.addonId)).toMatchObject({
+        revision: entry.revision,
+        releaseTag: entry.release.tag,
+        relation: "current-release-unknown",
+        score: null,
+      });
+    }
+  });
+  it("joins the real pinned assessment by stable numeric repository ID", () => {
+    const results = loadGroundedCatalog(new Map(), pilot);
     expect([...results.keys()].sort()).toEqual(
       [betterBags, craftLadder, skillUp, polestar].sort(),
     );
@@ -24,8 +50,8 @@ describe("release-specific catalog evidence", () => {
   });
 
   it("lists every task criterion without repeating the same source line", () => {
-    const criteria = loadGroundedCatalog(new Map()).get(craftLadder)!.tasks[0]
-      .criteria;
+    const criteria = loadGroundedCatalog(new Map(), pilot).get(craftLadder)!
+      .tasks[0].criteria;
     const groups = groupGroundedCriteria(criteria);
     expect(groups.flatMap(({ labels }) => labels).sort()).toEqual(
       criteria.map(({ label }) => label).sort(),
@@ -43,12 +69,14 @@ describe("release-specific catalog evidence", () => {
   it("only distinguishes matching and historical pins when a published revision is known", () => {
     const matching = loadGroundedCatalog(
       new Map([[betterBags, "a1116a1a583aaea382335be4a618217c2c9d0e65"]]),
+      pilot,
     );
     expect(matching.get(betterBags)?.relation).toBe("snapshot-match");
     expect(matching.get(craftLadder)?.relation).toBe("current-release-unknown");
 
     const different = loadGroundedCatalog(
       new Map([[betterBags, "b".repeat(40)]]),
+      pilot,
     );
     expect(different.get(betterBags)?.relation).toBe("different-revision");
     expect(different.get(betterBags)?.revision).toBe(

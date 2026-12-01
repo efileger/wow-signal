@@ -1,0 +1,112 @@
+import discoveryPointer from "../../../../evidence/discovery/published.json";
+import type discoveryShape from "../../../../evidence/discovery/github-topics-pilot.json";
+import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
+import { loadCatalog, sourceUrl } from "./catalog";
+import { loadBehavior } from "./behavior";
+import { loadGroundedCatalog } from "./grounded-catalog";
+
+import { playerProfile } from "./player-view";
+
+const snapshots = import.meta.glob<typeof discoveryShape>(
+  "../../../../evidence/discovery/github-topics-*.json",
+  { eager: true, import: "default" },
+);
+const discovery =
+  snapshots[`../../../../evidence/discovery/${discoveryPointer.snapshot}`];
+if (!discovery) throw new Error("Missing published discovery snapshot");
+
+export function loadDiscoveryCatalog() {
+  const catalog = loadCatalog();
+  const behavior = loadBehavior(catalog);
+  const profiles = new Map(
+    catalog.assessments.map((entry) => [entry.addonId, playerProfile(entry)]),
+  );
+  const projects = new Map(
+    discovery.projects.map((project) => [
+      project.id,
+      {
+        ...project,
+        aliases: project.aliases as string[],
+        name: project.project.split("/")[1],
+        link: sourceUrl(`https://github.com/${project.project}`),
+        assessment: "Discovered · not assessed",
+        test: "No independent test recorded",
+        inventoryComparison: false,
+      },
+    ]),
+  );
+  for (const entry of catalog.assessments) {
+    const existing = projects.get(entry.addonId);
+    const assessedProject = new URL(entry.source).pathname.slice(1);
+    projects.set(entry.addonId, {
+      id: entry.addonId,
+      project: existing?.project ?? assessedProject,
+      name: entry.name,
+      link: existing?.link ?? entry.source,
+      categories: [...new Set(["inventory", ...(existing?.categories ?? [])])],
+      topics: existing?.topics ?? [],
+      aliases: [
+        ...new Set([
+          ...(existing?.aliases ?? []),
+          ...(existing && existing.project !== assessedProject
+            ? [assessedProject]
+            : []),
+        ]),
+      ],
+      availability: existing?.availability ?? "curated",
+      sources: existing?.sources ?? [],
+      client: entry.compatibility.status,
+      assessment:
+        entry.score === null
+          ? "Inventory assessment incomplete or stale"
+          : "Assessed for simple bags and search",
+      test: behavior[entry.addonId]?.label ?? "No independent test recorded",
+      inventoryComparison: true,
+    });
+  }
+  const grounded = loadGroundedCatalog(
+    new Map(
+      catalog.assessments.map((entry) => [
+        entry.addonId,
+        entry.revision.value.sha,
+      ]),
+    ),
+  );
+  const entries = [...projects.values()]
+    .map((entry) => {
+      const evidence = grounded.get(entry.id);
+      return {
+        ...entry,
+        name: entry.inventoryComparison
+          ? entry.name
+          : (evidence?.name ?? entry.name),
+        assessment:
+          entry.inventoryComparison || evidence?.tier !== "assessed"
+            ? entry.assessment
+            : "Pinned release facts assessed · not ranked",
+        grounded: evidence,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const labels = categoryLabels as Record<string, string>;
+  const categories = Object.entries(labels).filter(([id]) =>
+    entries.some((entry) => entry.categories.includes(id)),
+  );
+  const compatibility: Record<string, string> = {
+    declared: "Forever support declared · not tested in game",
+    unknown: "Forever support uncertain",
+    verified: "In-game tested · worked",
+    incompatible: "In-game issue · incompatible",
+  };
+  return {
+    entries,
+    categories,
+    labels,
+    compatibility,
+    profiles,
+    discoveryCollectedAt: discovery.collectedAt,
+    inventoryCollectedAt: catalog.evidenceCollectedAt,
+  };
+}
+
+export type DiscoveryCatalog = ReturnType<typeof loadDiscoveryCatalog>;

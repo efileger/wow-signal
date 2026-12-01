@@ -234,9 +234,32 @@ function build(fixture, withBrowser, discoveryMode = false) {
     const page = readFileSync(
       join(directory, discoveryMode ? "catalog/index.html" : "index.html"),
     );
-    const syntheticRows = discoveryMode
-      ? assertSyntheticDiscoveryRows(page, fixture)
+    const index = discoveryMode
+      ? readFileSync(join(directory, "catalog/search.json"))
       : null;
+    const allCatalogPages = discoveryMode
+      ? [
+          page,
+          ...readdirSync(join(directory, "catalog"), { recursive: true })
+            .filter((path) => /^page\/\d+\/index\.html$/.test(path))
+            .map((path) => readFileSync(join(directory, "catalog", path))),
+        ]
+      : [];
+    const syntheticRows = discoveryMode
+      ? assertSyntheticDiscoveryRows(
+          globalThis.Buffer.concat(allCatalogPages),
+          fixture,
+        )
+      : null;
+    if (discoveryMode) {
+      assert.deepEqual(
+        JSON.parse(index)
+          .filter(({ id }) => id.startsWith("synthetic:discovery:"))
+          .map(({ id }) => id)
+          .toSorted(),
+        fixture.projects.map(({ id }) => id).toSorted(),
+      );
+    }
     const files = readdirSync(directory, { recursive: true })
       .map((path) => statSync(join(directory, path)))
       .filter((stat) => stat.isFile());
@@ -245,7 +268,17 @@ function build(fixture, withBrowser, discoveryMode = false) {
       artifactBytes: files.reduce((sum, stat) => sum + stat.size, 0),
       pageBytes: page.byteLength,
       pageGzipBytes: gzipSync(page).byteLength,
-      ...(discoveryMode ? { syntheticRows } : {}),
+      ...(discoveryMode
+        ? {
+            syntheticRows,
+            staticPages: allCatalogPages.length,
+            largestCatalogPageBytes: Math.max(
+              ...allCatalogPages.map((html) => html.byteLength),
+            ),
+            searchIndexBytes: index.byteLength,
+            searchIndexGzipBytes: gzipSync(index).byteLength,
+          }
+        : {}),
       ...(withBrowser
         ? {
             browser: browserBenchmark(
