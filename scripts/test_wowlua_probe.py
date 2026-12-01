@@ -92,9 +92,15 @@ class CacheTests(unittest.TestCase):
 
 class SelectionTests(unittest.TestCase):
     def test_real_inventory_snapshot_accepts_pinned_releases_and_rejects_stale_release(self):
-        snapshot_path = pathlib.Path(__file__).parent.parent / "evidence/snapshots/2026-11-29-inventory-refresh.json"
+        evidence = pathlib.Path(__file__).parent.parent / "evidence"
+        snapshot_path = evidence / "snapshots/inventory-2026-11-30T00-33-41.254Z.json"
         snapshot = json.loads(snapshot_path.read_text())
         probe.check_snapshot(snapshot, ("BagsForever", "AKForeverBags"))
+        previous = json.loads((evidence / "snapshots/2026-11-29-inventory-refresh.json").read_text())
+        with self.assertRaisesRegex(ValueError, "does not match reviewed probe pins"):
+            probe.check_snapshot(previous, ("AKForeverBags",))
+        # The unchanged release can still use its independent cache.
+        probe.check_snapshot(previous, ("BagsForever",))
         current = next(a for a in snapshot["addons"] if a["id"] == probe.PACKAGES["BagsForever"]["addonId"])
         current["release"]["value"]["assets"][0]["id"] += 1
         with self.assertRaisesRegex(ValueError, "does not match reviewed probe pins"):

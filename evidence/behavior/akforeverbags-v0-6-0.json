@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "simulated",
+  "observedAt": "2026-11-30T23:54:29.268465+00:00",
+  "client": {
+    "name": "World of Warcraft: Forever",
+    "interface": 16001,
+    "build": "70450",
+    "apiBuild": "70888"
+  },
+  "harness": {
+    "name": "wowlua",
+    "version": "0.13.17",
+    "revision": "ea50b8feaf991e45ac6d8ef2928ab390911c9149",
+    "sourceUrl": "https://github.com/DomenikIrrgang/wowlua/tree/ea50b8feaf991e45ac6d8ef2928ab390911c9149",
+    "binarySha256": "0e7e851693a357f6a43185a3669cae50571a636e77aef00043907cde8b77d4e5",
+    "uiRevision": "4cd0ab752a77164f654ccbca9d0c1fe8dafceebe",
+    "stringsRevision": "c5a49d394564f20c508c71014d6f60d9cd240c71",
+    "stringsSha256": "913b816604dedc2083c3d585d103971265e08a410a463b468496e5bab9827e8d",
+    "containerImage": "ubuntu@sha256:29ac5e68db830ab61b7d77c1ffdb78c73f0631de88a5d77bf4399868f64f38dd"
+  },
+  "profile": "inventory",
+  "scenarioVersion": 1,
+  "results": [
+    {
+      "addonId": "github:1379284941",
+      "revision": "7e2dc41a74519c384ef95ca7304b903255f3f496",
+      "release": "v0.6.0",
+      "archiveSha256": "2f84566ecab3741369f56a3f7afe1d7ca26b6ee8d0138fc21600ca9fc2f3540f",
+      "assetId": 809943414,
+      "scenarios": [
+        {
+          "id": "load",
+          "label": "Simulator reports release loaded",
+          "outcome": "pass",
+          "detail": "Raw released TOC/Lua after login: IsAddOnLoaded = true, true (boolean); this flag alone cannot establish absence of Lua errors."
+        },
+        {
+          "id": "open",
+          "label": "Opens native backpack and reagent bag with B",
+          "outcome": "pass",
+          "detail": "Native backpack visible: true (boolean); reagent bag visible: true (boolean)."
+        },
+        {
+          "id": "search",
+          "label": "Native bag search filters inventory",
+          "outcome": "unsupported",
+          "detail": "Entered \"Linen\" (string); wowlua's native SetItemSearch is a no-op. Filtering cannot be established."
+        },
+        {
+          "id": "inventory-change",
+          "label": "Updates native reagent layout when the bag grows",
+          "outcome": "unsupported",
+          "detail": "Model slots 4 (number) → 6 (number); native UI still has 4 (number). See fixture baseline for the same discrepancy without the add-on."
+        },
+        {
+          "id": "default-path",
+          "label": "Backpack key option enabled by default",
+          "outcome": "pass",
+          "detail": "Fresh profile option: true (boolean); backpack and equipped reagent frames opened earlier with B. This does not establish differentiation from the stock client."
+        },
+        {
+          "id": "reagent-merge",
+          "label": "Merges reagent slots into the combined view",
+          "outcome": "unsupported",
+          "detail": "Combined-bags setting: \"1\" (string); combined UI visible: false (boolean); diagnostic moved slots: 0 (number). This probe does not independently establish real-client behavior."
+        }
+      ],
+      "limitations": [
+        "Offline simulated interaction only; not observed in the game.",
+        "Mixed-build emulator: runtime reports 70450; API/UI source pinned at 70888. Exact client compatibility is unverified.",
+        "Limited named UI scenarios, not combat, game server, all configurations, comprehensive Lua error/taint checks or actual rendering.",
+        "Unsupported outcomes are inconclusive, not proof of incompatibility."
+      ]
+    }
+  ],
+  "execution": {
+    "wallSeconds": 36.021,
+    "containers": 2,
+    "cpuLimit": 1,
+    "memoryLimitMiB": 1536
+  },
+  "transcript": "evidence/fixtures/wowlua/akforeverbags-v0-6-0-transcript.jsonl",
+  "inputDigest": "5b02360a9085374a5cdf0c3541fa5a585f492ec3068ae6dbe16d3cc7b7d2fe2b",
+  "runnerSha256": "ac0ff5269f14ceb91e8705563500dc683d91f638cbd5a0ea3c7da17ae89b5f8c"
+}
