@@ -27,17 +27,19 @@ The pinned wowlua runner has two profiles (scenario version 1):
 
 Every uncached run also exercises the independent smoke fixture's successful click and deliberately false assertion. The load flag is mechanical; visible configuration and response to a simulated player click are separate observations. A missing capability or inconclusive result is unsupported, not an add-on failure.
 
-After the [ordinary refresh](refresh.md), opt in to a single known release against the collected snapshot. First acquire the [pinned public inputs](../decisions/0002-reuse-offline-addon-emulation.md#reproduce-the-small-offline-experiment) in an isolated scratch directory. Then, for example:
+After the [ordinary refresh](refresh.md), opt in to a single known release against the collected snapshot. A new release requires checking the provider release and manifest, reviewing the archive and recording its exact tag, resolved commit, asset ID, archive name and SHA-256 in the probe pins before execution. Keep historical observations and transcripts; do not alter their dates or reinterpret their outcomes. First acquire the [pinned public inputs](../decisions/0002-reuse-offline-addon-emulation.md#reproduce-the-small-offline-experiment) in an isolated scratch directory. Then, for example:
 
 ```sh
 mkdir -p .cache/evidence
 python scripts/probe-wowlua.py "$work" .cache/evidence/bags-transcript.jsonl \
   --profile inventory --addon BagsForever \
-  --snapshot evidence/snapshots/2026-11-29-inventory-refresh.json \
+  --snapshot "evidence/$(node -p 'require("./evidence/published.json").snapshot')" \
   --cache-dir .cache/evidence/probes > .cache/evidence/bags.json
 ```
 
-Replace the snapshot path with the current complete provider snapshot. The selected Forever release must match catalog ID, revision, tag, asset ID/name and declared interface; an unmatched release needs reviewed adapter pins before execution. Acquisition checks the archive's exact SHA-256. The runner keys the cache to the selected release and archive, client/API builds, harness/runtime pins, scenario version/profile, and runner code digest. It caches the complete record and transcript, retaining the original observation date, and refuses corrupted cache entries. Changing an unrelated package pin does not invalidate this result. Run without the optional cache for a fresh dated observation.
+Use the current complete provider snapshot (or the exact reviewed candidate before promotion). The selected Forever release must match catalog ID, revision, tag, asset ID/name and declared interface; an unmatched release needs reviewed adapter pins before execution. Acquisition checks the archive's exact SHA-256. The runner keys the cache to the selected release and archive, client/API builds, harness/runtime pins, scenario version/profile, and runner code digest. It caches the complete record and transcript, retaining the original observation date, and refuses corrupted cache entries. Changing an unrelated package pin does not invalidate this result. Run without the optional cache for a fresh dated observation.
+
+The inventory retest of [AKForeverBags v0.6.0](../../evidence/behavior/akforeverbags-v0-6-0.json) retains its own [RPC transcript](../../evidence/fixtures/wowlua/akforeverbags-v0-6-0-transcript.jsonl). The historical v0.5.1 run remains visible as a different revision on the current snapshot; the new result does not restore stale manual scoring.
 
 The `action-bars` pilot is [a dated result](../../evidence/fixtures/wowlua/action-bars-tidy.json) with its [RPC transcript](../../evidence/fixtures/wowlua/action-bars-transcript.jsonl), not published catalog evidence yet: Tidy is not in the assessed cohort. It uses a unique visible labeled control from the actual frame tree and a screen click to change the stock/replacement visibility, not a setting injected directly into the add-on.
 
