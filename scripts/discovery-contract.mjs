@@ -6,6 +6,7 @@ import {
   catalogPageSize,
   notSeenNotice,
 } from "../apps/web/src/lib/discovery-search.ts";
+import { assessGroundedEvidence } from "./grounded-assessment.mjs";
 
 const [base, revision] = process.argv.slice(2);
 assert.ok(base, "Usage: node scripts/discovery-contract.mjs URL [SHA]");
@@ -190,9 +191,19 @@ for (const project of snapshot.projects) {
 }
 // Release-specific facts must join only to the stable project identity, not
 // confer a current revision, status, score or in-game result on discoveries.
+const groundedPointer = JSON.parse(
+  await readFile(
+    new URL("../evidence/grounded/published.json", import.meta.url),
+    "utf8",
+  ),
+);
+assert.match(groundedPointer.snapshot, /^[a-zA-Z0-9-]+\.json$/);
 const pinned = JSON.parse(
   await readFile(
-    new URL("../evidence/grounded/pilot-2026-11-29.json", import.meta.url),
+    new URL(
+      `../evidence/grounded/${groundedPointer.snapshot}`,
+      import.meta.url,
+    ),
     "utf8",
   ),
 );
@@ -214,7 +225,14 @@ const inventoryRevisions = new Map(
     entry.revision.value.sha,
   ]),
 );
+const groundedAssessments = new Map(
+  assessGroundedEvidence(pinned).assessments.map((entry) => [
+    entry.addonId,
+    entry,
+  ]),
+);
 for (const entry of pinned.entries) {
+  const assessment = groundedAssessments.get(entry.addonId);
   const index = ids.indexOf(entry.addonId);
   assert.notEqual(index, -1, `Missing pinned project ${entry.addonId}`);
   const content = html.slice(
@@ -232,9 +250,12 @@ for (const entry of pinned.entries) {
   assert.ok(content.includes(`data-grounded-relation="${relation}"`));
   assert.ok(content.includes(entry.release.tag), "Pinned release tag visible");
   assert.match(content, /Release evidence and limits \(not a quality score\)/);
-  assert.match(content, /README line \d+/);
+  if (assessment.tier === "assessed") assert.match(content, /README line \d+/);
+  else assert.doesNotMatch(content, /README line \d+/);
   if (known === undefined) {
-    assert.match(content, /Pinned release facts assessed · not ranked/);
+    if (assessment.tier === "assessed")
+      assert.match(content, /Pinned release facts assessed · not ranked/);
+    else assert.match(content, /Discovered · not assessed/);
     assert.match(
       content,
       /current release has not been established by discovery/,
