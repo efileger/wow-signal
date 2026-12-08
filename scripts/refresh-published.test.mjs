@@ -23,6 +23,11 @@ async function prepare() {
 
 it("does not create checkpoints on no-op or failed collection and can recover", async () => {
   const { pointer, read, initial, original, previousPath } = await prepare();
+  const published = JSON.parse(original);
+  const recoveredAt = new Date(
+    Date.parse(published.collectedAt) + 1_000,
+  ).toISOString();
+  const changedAddon = published.addons[0];
   const before = await readdir(join(directory, "snapshots"));
   expect(
     await refreshPublished({
@@ -54,8 +59,11 @@ it("does not create checkpoints on no-op or failed collection and can recover", 
     collect: async ({ previous, onRequest }) => {
       onRequest();
       const next = globalThis.structuredClone(previous);
-      next.collectedAt = "2026-12-06T10:00:00.000Z";
-      next.addons[0].revision.value.sha = "b".repeat(40);
+      next.collectedAt = recoveredAt;
+      next.addons[0].revision.value.sha =
+        changedAddon.revision.value.sha === "b".repeat(40)
+          ? "a".repeat(40)
+          : "b".repeat(40);
       next.addons[0].revision.source.observedAt = next.collectedAt;
       return next;
     },
@@ -63,12 +71,12 @@ it("does not create checkpoints on no-op or failed collection and can recover", 
   expect(recovered).toMatchObject({
     updated: true,
     requests: 1,
-    changedRevisionAddonIds: ["github:905553"],
+    changedRevisionAddonIds: [changedAddon.id],
   });
   const promoted = await read(pointer);
   expect(promoted).toEqual({ ...initial, snapshot: recovered.snapshot });
   expect(await readFile(previousPath, "utf8")).toEqual(original);
   expect(await read(join(directory, promoted.snapshot))).toMatchObject({
-    collectedAt: "2026-12-06T10:00:00.000Z",
+    collectedAt: recoveredAt,
   });
 });
