@@ -15,6 +15,23 @@ const discovery =
   snapshots[`../../../../evidence/discovery/${discoveryPointer.snapshot}`];
 if (!discovery) throw new Error("Missing published discovery snapshot");
 
+type DiscoveryRelease = {
+  source: { url: string; observedAt: string };
+} & (
+  | { status: "unavailable" }
+  | {
+      status: "observed";
+      id: number;
+      tag: string;
+      publishedAt: string;
+      permalink: string;
+    }
+);
+
+const discoveryProjects: ((typeof discoveryShape.projects)[number] & {
+  latestRelease?: DiscoveryRelease;
+})[] = discovery.projects;
+
 export function loadDiscoveryCatalog() {
   const catalog = loadCatalog();
   const behavior = loadBehavior(catalog);
@@ -22,10 +39,11 @@ export function loadDiscoveryCatalog() {
     catalog.assessments.map((entry) => [entry.addonId, playerProfile(entry)]),
   );
   const projects = new Map(
-    discovery.projects.map((project) => [
+    discoveryProjects.map((project) => [
       project.id,
       {
         ...project,
+        latestRelease: project.latestRelease,
         aliases: project.aliases as string[],
         name: project.project.split("/")[1],
         link: sourceUrl(`https://github.com/${project.project}`),
@@ -55,6 +73,7 @@ export function loadDiscoveryCatalog() {
       ],
       availability: existing?.availability ?? "curated",
       sources: existing?.sources ?? [],
+      latestRelease: existing?.latestRelease,
       client: entry.compatibility.status,
       assessment:
         entry.score === null

@@ -188,6 +188,32 @@ for (const project of snapshot.projects) {
     content.includes(`https://github.com/${project.project}`),
     "Project attribution present",
   );
+  assert.ok(
+    content.includes(
+      `data-release-status="${project.latestRelease?.status ?? "unchecked"}"`,
+    ),
+    "Release observation status is explicit",
+  );
+  if (project.latestRelease) {
+    assert.ok(
+      content.includes(project.latestRelease.source.url),
+      "Release source present",
+    );
+    assert.ok(
+      content.includes("Package and client not verified."),
+      "Release limitations visible",
+    );
+    if (project.latestRelease.status === "observed") {
+      assert.ok(
+        content.includes(`data-release-id="${project.latestRelease.id}"`),
+        "Exact release identity present",
+      );
+      assert.ok(
+        content.includes(project.latestRelease.permalink),
+        "Release attribution present",
+      );
+    }
+  }
 }
 // Release-specific facts must join only to the stable project identity, not
 // confer a current revision, status, score or in-game result on discoveries.
