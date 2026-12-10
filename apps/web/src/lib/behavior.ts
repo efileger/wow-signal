@@ -1,5 +1,7 @@
 import { summarizeBehaviorEvidence } from "../../../../scripts/behavior-evidence.mjs";
 import { loadCatalog } from "./catalog";
+export { default as behaviorProjects } from "../../../../evidence/behavior-projects.json";
+import projects from "../../../../evidence/behavior-projects.json";
 
 export interface BehaviorEvidenceView {
   status: string;
@@ -8,6 +10,7 @@ export interface BehaviorEvidenceView {
     source: string;
     observedAt: string;
     revision: string;
+    release?: string;
     stale: boolean;
     client: {
       name: string;
@@ -18,6 +21,7 @@ export interface BehaviorEvidenceView {
     harness: {
       name: string;
       revision: string;
+      release?: string;
       version?: string;
       sourceUrl: string;
     };
@@ -43,5 +47,6 @@ export function loadBehavior(catalog: ReturnType<typeof loadCatalog>) {
       source: path.replace("../../../../", ""),
       data,
     })),
+    projects,
   ) as Record<string, BehaviorEvidenceView>;
 }

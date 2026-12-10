@@ -77,7 +77,7 @@ def measure_discovery(page, search, published=False):
         stage = "open matching evidence card"
         page.get_by_role("link", name="View project and evidence").click()
         card = rows.filter(has=page.get_by_role("heading", name=target, exact=True))
-        detail = card.locator("details")
+        detail = card.locator("details").filter(has=page.get_by_text("Discovery source and author topics", exact=True))
         detail.locator("summary").click()
         assert detail.get_attribute("open") is not None
         assert detail.get_by_text("GitHub search").first.is_visible()

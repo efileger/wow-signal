@@ -135,10 +135,34 @@ it("counts the real published union once and rejects missing or duplicated rows 
     catalogEntries: 2,
     discoveryProjects: 2,
     curatedInventoryEntries: 1,
+    supplementalBehaviorProjects: 0,
     overlap: 1,
     notSeen: 1,
     evidenceTiers: { Assessed: 1, Discovered: 1 },
   });
+  const supplemental = [{ id: "github:2" }, { id: "github:3" }];
+  const withSupplemental = [...pages, page("github:3")];
+  const fullIndex = [...index, { id: "github:3", assessment: "Simulated" }];
+  expect(
+    publishedCoverage(
+      snapshot,
+      discovery,
+      withSupplemental,
+      fullIndex,
+      supplemental,
+    ),
+  ).toEqual({
+    catalogEntries: 3,
+    discoveryProjects: 2,
+    curatedInventoryEntries: 1,
+    supplementalBehaviorProjects: 2,
+    overlap: 2,
+    notSeen: 1,
+    evidenceTiers: { Assessed: 1, Discovered: 1, Simulated: 1 },
+  });
+  expect(() =>
+    publishedCoverage(snapshot, discovery, pages, index, supplemental),
+  ).toThrow(/render every actual/);
   expect(() =>
     publishedCoverage(snapshot, discovery, pages.slice(1), index),
   ).toThrow(/render every actual/);

@@ -126,9 +126,19 @@ export function assertSyntheticDiscoveryRows(page, fixture) {
 
 // Validate both static cards and the index against the exact active provider
 // and curated identities. Overlapping project IDs count once, not twice.
-export function publishedCoverage(snapshot, discovery, pages, index) {
+export function publishedCoverage(
+  snapshot,
+  discovery,
+  pages,
+  index,
+  supplemental = [],
+) {
   const ids = [
-    ...new Set([...snapshot.addons, ...discovery.projects].map(({ id }) => id)),
+    ...new Set(
+      [...snapshot.addons, ...discovery.projects, ...supplemental].map(
+        ({ id }) => id,
+      ),
+    ),
   ].sort();
   assert.deepEqual(
     discoveryRowIds(globalThis.Buffer.concat(pages)).sort(),
@@ -151,7 +161,12 @@ export function publishedCoverage(snapshot, discovery, pages, index) {
       ({ availability }) => availability === "not-seen",
     ).length,
     curatedInventoryEntries: snapshot.addons.length,
-    overlap: snapshot.addons.length + discovery.projects.length - ids.length,
+    supplementalBehaviorProjects: supplemental.length,
+    overlap:
+      snapshot.addons.length +
+      discovery.projects.length +
+      supplemental.length -
+      ids.length,
     evidenceTiers,
   };
 }
@@ -317,6 +332,7 @@ function build(fixture, withBrowser, discoveryMode = false, published = false) {
                   fixture.discovery,
                   allCatalogPages,
                   JSON.parse(index),
+                  fixture.supplemental,
                 )
               : { syntheticRows }),
             staticPages: allCatalogPages.length,
@@ -414,11 +430,13 @@ function benchmarkPublished(withBrowser) {
     observations: `evidence/${inventory.observations}`,
     discovery: `evidence/discovery/${discovery.snapshot}`,
     grounded: `evidence/grounded/${grounded.snapshot}`,
+    supplemental: "evidence/behavior-projects.json",
   };
   const fixture = {
     snapshot: read(paths.inventory),
     observations: read(paths.observations),
     discovery: read(paths.discovery),
+    supplemental: read(paths.supplemental),
   };
   const assessment = assessEvidence(fixture.snapshot, fixture.observations);
   return {
