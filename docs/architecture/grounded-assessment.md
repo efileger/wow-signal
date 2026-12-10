@@ -163,9 +163,11 @@ credential is required.
 
 The initial budget is up to ten distinct repository identities per UTC day.
 Previously unattempted, eligible discoveries and older pinned evidence are
-selected deterministically; only supported task profiles (inventory,
-professions and quests) are eligible for new grounded assessment. An
-unsupported category remains discovered. A candidate records each selected
+selected deterministically. New projects must be seen, declare Forever, and
+have a supported task profile (inventory, professions or quests); projects
+with a sampled release are preferred. Older attempts normally become due
+after seven UTC days; a newer observed changed release tag can make a prior
+pin due sooner. An unsupported category remains discovered. A candidate records each selected
 identity's latest dated attempt and outcome, including expected source
 absence or ambiguity. Previous snapshot bytes remain available for replay.
 The same-day repeat does not request provider data, change assessment dates
@@ -175,8 +177,11 @@ each attempted identity as a new score.
 
 The batch resolves public stable repository identity, current stable
 release metadata and exact commit, and selects a pinned source manifest
-only when it can do so unambiguously. This does not install or execute a
-package. Inconclusive evidence is not a failed add-on. Pinned facts and
+only when it can do so unambiguously: preserve a prior reviewed regular
+manifest path, otherwise select a single regular TOC or unique explicit
+Forever/Camelot variant in a complete bounded tree. At most seven serial
+provider requests per selected identity (70 per full batch). This does not
+install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
 scores remain separate; the current v0.2 manual score is unchanged. A
 missing release or unambiguous manifest is an assessment exception, while
 transport, rate-limit or malformed provider responses abort before
