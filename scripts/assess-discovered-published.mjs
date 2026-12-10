@@ -1,0 +1,461 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { link, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import { githubRequests } from "./collect-evidence.mjs";
+import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
+import {
+  assessGroundedEvidence,
+  evidencePaths,
+  taskProfiles,
+  validateAssessmentAttempts,
+} from "./grounded-assessment.mjs";
+
+export const assessmentBudget = 10;
+const day = (date) => Math.floor(date / 86_400_000);
+const read = async (path) => JSON.parse(await readFile(path, "utf8"));
+const supported = (categories) =>
+  categories.some((category) => Object.hasOwn(taskProfiles, category));
+const stableId = /^github:[1-9]\d*$/;
+const commitSha = /^[a-f0-9]{40}$/;
+
+// Prioritize seen and unattempted projects with supported tasks. Once checked,
+// retry oldest attempts after seven calendar days, or when newer discovery
+// metadata establishes a different release tag. Previously pinned projects
+// remain candidates even after disappearing from bounded topic searches.
+export function selectAssessmentCandidates(previous, discovery, now, limit) {
+  assert.ok(
+    discovery?.schemaVersion === 1 &&
+      discovery.provider === "github-topics" &&
+      Array.isArray(discovery.projects),
+    "Invalid discovery snapshot",
+  );
+  const pinned = new Map(
+    previous.entries.map((entry) => [entry.addonId, entry]),
+  );
+  const attempts = new Map(
+    validateAssessmentAttempts(previous).map((entry) => [entry.addonId, entry]),
+  );
+  const projects = new Map();
+  for (const project of discovery.projects) {
+    assert.ok(
+      stableId.test(project.id) &&
+        Number.isSafeInteger(Number(project.id.slice(7))) &&
+        !projects.has(project.id) &&
+        typeof project.project === "string" &&
+        Array.isArray(project.categories) &&
+        project.categories.every((category) => typeof category === "string") &&
+        ["seen", "not-seen"].includes(project.availability),
+      "Invalid or duplicate discovery identity",
+    );
+    projects.set(project.id, project);
+  }
+  const ids = new Set([
+    ...[...projects.values()]
+      .filter(
+        (p) =>
+          p.availability === "seen" &&
+          p.client === "declared" &&
+          supported(p.categories),
+      )
+      .map((p) => p.id),
+    ...pinned.keys(),
+  ]);
+  return [...ids]
+    .flatMap((addonId) => {
+      const prior = pinned.get(addonId);
+      const project = projects.get(addonId);
+      const categories =
+        project?.availability === "seen" && supported(project.categories)
+          ? project.categories
+          : prior?.categories;
+      const attempt = attempts.get(addonId);
+      const last =
+        attempt?.attemptedAt ??
+        prior?.revisionSource?.observedAt ??
+        prior?.manifest?.source.observedAt;
+      const latest = project?.latestRelease;
+      const changed =
+        prior &&
+        latest?.status === "observed" &&
+        latest.tag !== prior.release.tag &&
+        Date.parse(latest.source.observedAt) > Date.parse(last);
+      if (last && !changed && day(now) - day(Date.parse(last)) < 7) return [];
+      return [
+        {
+          addonId,
+          categories,
+          prior,
+          last: last ?? "",
+          observed: latest?.status === "observed",
+          changed: !!changed,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        Number(!!a.last) - Number(!!b.last) ||
+        (a.last
+          ? Number(b.changed) - Number(a.changed) ||
+            Date.parse(a.last) - Date.parse(b.last)
+          : Number(b.observed) - Number(a.observed)) ||
+        a.addonId.localeCompare(b.addonId),
+    )
+    .slice(0, limit);
+}
+
+// Only complete bounded recursive trees can establish a unique selection.
+// Symlinks, submodules and directories are not regular manifests.
+export function selectManifest(data, sha, preferredPath) {
+  assert.ok(
+    data?.sha === sha &&
+      typeof data.truncated === "boolean" &&
+      Array.isArray(data.tree),
+    "Invalid pinned tree response",
+  );
+  if (data.truncated || data.tree.length > 10_000)
+    return {
+      reason:
+        "Pinned recursive tree is incomplete or exceeds the assessment bound.",
+    };
+  const files = new Set();
+  for (const item of data.tree) {
+    assert.ok(
+      typeof item?.path === "string" &&
+        typeof item.type === "string" &&
+        typeof item.mode === "string",
+      "Malformed pinned tree entry",
+    );
+    if (
+      item.type !== "blob" ||
+      !["100644", "100755"].includes(item.mode) ||
+      !/\.toc$/i.test(item.path)
+    )
+      continue;
+    assert.ok(
+      item.path
+        .split("/")
+        .every(
+          (part) =>
+            part && part !== "." && part !== ".." && !part.includes("\0"),
+        ),
+      "Invalid manifest path",
+    );
+    assert.ok(!files.has(item.path), "Duplicate manifest tree entry");
+    files.add(item.path);
+  }
+  // A previously reviewed or selected exact manifest path is stronger than
+  // guessing which module to assess from this release's source filenames.
+  if (files.has(preferredPath)) return { path: preferredPath };
+  if (files.size === 1) return { path: [...files][0] };
+  const variants = [...files].filter((path) =>
+    /(?:^|[-_. ])(?:forever|camelot)\.toc$/i.test(path.split("/").at(-1)),
+  );
+  if (variants.length === 1) return { path: variants[0] };
+  return {
+    reason: files.size
+      ? "Multiple pinned TOC manifests; Forever/Camelot selection is ambiguous."
+      : "No regular pinned TOC manifest found.",
+  };
+}
+
+async function collectCandidate(candidate, get, currentProject) {
+  const { addonId, categories, prior } = candidate;
+  const base = `/repositories/${addonId.slice(7)}`;
+  const unavailable = (reason, source) => ({
+    status: "unavailable",
+    reason,
+    source,
+  });
+  const repository = await get(base, true);
+  if (repository.value === null)
+    return unavailable("Public repository is unavailable.", repository.source);
+  const repo = repository.value;
+  assert.equal(`github:${repo.id}`, addonId, "Repository identity mismatch");
+  if (
+    repo.private === true &&
+    ["private", "internal"].includes(repo.visibility)
+  )
+    return unavailable("Repository is not public.", repository.source);
+  assert.ok(
+    repo.private === false &&
+      repo.visibility === "public" &&
+      typeof repo.full_name === "string" &&
+      /^[\w.-]+\/[\w.-]+$/.test(repo.full_name) &&
+      repo.full_name.split("/").every((part) => part !== "." && part !== ".."),
+    "Invalid public repository identity",
+  );
+  if (repo.full_name.toLowerCase() === currentProject.toLowerCase())
+    return unavailable(
+      "The WoW Signal repository is not an assessment target.",
+      repository.source,
+    );
+  const release = await get(`${base}/releases/latest`, true);
+  if (release.value === null)
+    return unavailable("No latest stable release available.", release.source);
+  const {
+    tag_name: tag,
+    published_at: publishedAt,
+    assets,
+    draft,
+    prerelease,
+  } = release.value;
+  assert.ok(
+    typeof tag === "string" &&
+      !!tag &&
+      draft === false &&
+      prerelease === false &&
+      Number.isFinite(Date.parse(publishedAt)) &&
+      Array.isArray(assets) &&
+      assets.every((asset) => typeof asset?.name === "string" && !!asset.name),
+    "Invalid stable release response",
+  );
+  const assetNames = assets
+    .map((asset) => asset.name)
+    .filter((name) => /\.zip$/i.test(name))
+    .sort();
+  if (!assetNames.length)
+    return unavailable(
+      "Latest stable release has no ZIP asset.",
+      release.source,
+    );
+  const revision = await get(
+    `${base}/commits/${encodeURIComponent(tag)}`,
+    true,
+  );
+  if (revision.value === null)
+    return unavailable(
+      "Release tag cannot be resolved to a commit.",
+      revision.source,
+    );
+  const sha = revision.value?.sha;
+  const treeSha = revision.value?.commit?.tree?.sha;
+  assert.match(sha, commitSha);
+  assert.match(treeSha, commitSha);
+  if (
+    prior &&
+    prior.repository === repo.full_name &&
+    prior.revision === sha &&
+    prior.release.tag === tag &&
+    prior.release.publishedAt === publishedAt &&
+    isDeepStrictEqual([...prior.release.assetNames].sort(), assetNames) &&
+    isDeepStrictEqual(prior.categories, categories) &&
+    prior.manifest?.value != null &&
+    ["manifest", "documentation", "checks"].every(
+      (field) =>
+        prior[field]?.revision === sha &&
+        prior[field]?.status !== "conflicting",
+    )
+  ) {
+    return { status: "unchanged", reason: null, source: revision.source };
+  }
+  const tree = await get(`${base}/git/trees/${treeSha}?recursive=1`, true);
+  if (tree.value === null)
+    return unavailable("Pinned recursive tree unavailable.", tree.source);
+  const selection = selectManifest(tree.value, treeSha, prior?.manifestPath);
+  if (!selection.path) return unavailable(selection.reason, tree.source);
+  const entry = {
+    addonId,
+    name: prior?.name ?? repo.full_name.split("/")[1],
+    repository: repo.full_name,
+    categories,
+    repositoryVisibility: "public",
+    repositorySource: repository.source,
+    stableRepositoryPaths: true,
+    revision: sha,
+    revisionSource: revision.source,
+    release: { tag, publishedAt, assetNames, source: release.source },
+    manifestPath: selection.path,
+    manifestTree: { revision: sha, sha: treeSha, source: tree.source },
+  };
+  // Confirm the chosen regular blob before fetching optional README/checks.
+  const manifestPath = evidencePaths(entry).manifest;
+  const manifest = await get(manifestPath, true);
+  if (manifest.value === null)
+    return unavailable(
+      "Selected pinned manifest unavailable.",
+      manifest.source,
+    );
+  const collected = await collectGroundedEvidence([entry], (path, optional) =>
+    path === manifestPath ? manifest : get(path, optional),
+  );
+  return {
+    status: "collected",
+    reason: null,
+    source: revision.source,
+    entry: collected.entries[0],
+  };
+}
+
+export async function assessDiscoveredPublished({
+  directory = "evidence/grounded",
+  discoveryDirectory = "evidence/discovery",
+  token,
+  now = () => Date.now(),
+  limit = assessmentBudget,
+  currentProject = process.env.GITHUB_REPOSITORY ?? "efileger/wow-signal",
+  request = githubRequests({
+    fetcher: fetch,
+    clock: () => new Date(now()),
+    token,
+  }),
+} = {}) {
+  assert.ok(
+    Number.isSafeInteger(limit) && limit > 0 && limit <= assessmentBudget,
+    "Invalid assessment batch limit",
+  );
+  const pointer = join(directory, "published.json");
+  const published = await read(pointer);
+  assert.match(published.snapshot, /^(?:pilot|refresh)-[a-zA-Z0-9-]+\.json$/);
+  const previous = await read(join(directory, published.snapshot));
+  const priorAssessment = assessGroundedEvidence(previous);
+  if (published.lastBatchAt !== undefined) {
+    const last = Date.parse(published.lastBatchAt);
+    assert.ok(Number.isFinite(last), "Invalid last assessment batch date");
+    if (day(now()) <= day(last))
+      return {
+        updated: false,
+        requests: 0,
+        attempted: 0,
+        collected: 0,
+        unchanged: 0,
+        unavailable: 0,
+      };
+  }
+  const discoveryPointer = await read(
+    join(discoveryDirectory, "published.json"),
+  );
+  assert.match(
+    discoveryPointer.snapshot,
+    /^github-topics-[a-zA-Z0-9-]+\.json$/,
+  );
+  const discovery = await read(
+    join(discoveryDirectory, discoveryPointer.snapshot),
+  );
+  const start = now();
+  const candidates = selectAssessmentCandidates(
+    previous,
+    discovery,
+    start,
+    limit,
+  );
+  const metrics = {
+    updated: false,
+    requests: 0,
+    attempted: 0,
+    collected: 0,
+    unchanged: 0,
+    unavailable: 0,
+  };
+  if (!candidates.length) return metrics;
+  const get = async (path, optional) => {
+    assert.ok(
+      ++metrics.requests <= assessmentBudget * 7,
+      "Assessment request budget exceeded",
+    );
+    const result = await request(path, optional);
+    assert.ok(
+      result &&
+        Object.hasOwn(result, "value") &&
+        result.source?.url === `https://api.github.com${path}` &&
+        Number.isFinite(Date.parse(result.source.observedAt)),
+      "Malformed assessment observation",
+    );
+    return result;
+  };
+  const entries = new Map(
+    previous.entries.map((entry) => [entry.addonId, entry]),
+  );
+  const attempts = new Map(
+    validateAssessmentAttempts(previous).map((entry) => [entry.addonId, entry]),
+  );
+  const batch = [];
+  for (const candidate of candidates) {
+    const { status, reason, source, entry } = await collectCandidate(
+      candidate,
+      get,
+      currentProject,
+    );
+    if (entry) entries.set(candidate.addonId, entry);
+    const attempt = {
+      addonId: candidate.addonId,
+      attemptedAt: new Date(now()).toISOString(),
+      status,
+      reason,
+      source,
+    };
+    attempts.set(candidate.addonId, attempt);
+    batch.push(attempt);
+    metrics.attempted++;
+    metrics[status]++;
+  }
+  const next = {
+    ...previous,
+    entries: [...entries.values()],
+    assessmentAttempts: [...attempts.values()].sort((a, b) =>
+      a.addonId.localeCompare(b.addonId),
+    ),
+  };
+  const replay = assessGroundedEvidence(next, priorAssessment);
+  const lastBatchAt = new Date(now()).toISOString();
+  // A batch belongs to the UTC day on which it began. Record its completion
+  // and refuse publishing across midnight to avoid double-counting daily work.
+  assert.equal(
+    day(start),
+    day(Date.parse(lastBatchAt)),
+    "Assessment batch crossed UTC day boundary",
+  );
+  const snapshot = `refresh-${lastBatchAt.replaceAll(":", "-").replace(".", "-")}.json`;
+  const candidate = join(directory, `${snapshot}-${randomUUID()}.tmp`);
+  const temporaryPointer = `${pointer}-${randomUUID()}.tmp`;
+  const content = `${JSON.stringify(next, null, 2)}\n`;
+  try {
+    await writeFile(candidate, content, { flag: "wx" });
+    try {
+      await link(candidate, join(directory, snapshot));
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      assert.equal(
+        await readFile(join(directory, snapshot), "utf8"),
+        content,
+        "Immutable assessment snapshot collision",
+      );
+    }
+    await writeFile(
+      temporaryPointer,
+      `${JSON.stringify({ ...published, snapshot, lastBatchAt }, null, 2)}\n`,
+      { flag: "wx" },
+    );
+    await rename(temporaryPointer, pointer);
+  } finally {
+    await rm(candidate, { force: true });
+    await rm(temporaryPointer, { force: true });
+  }
+  return {
+    ...metrics,
+    updated: true,
+    snapshot,
+    lastBatchAt,
+    durationMs: now() - start,
+    assessed: replay.assessed,
+    reused: replay.reused,
+    batch,
+    exceptions: replay.assessments.flatMap(({ addonId, exceptions }) =>
+      exceptions.length ? [{ addonId, exceptions }] : [],
+    ),
+  };
+}
+
+if (import.meta.main) {
+  try {
+    console.log(
+      JSON.stringify(
+        await assessDiscoveredPublished({ token: process.env.GITHUB_TOKEN }),
+      ),
+    );
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

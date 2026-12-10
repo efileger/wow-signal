@@ -110,18 +110,30 @@ export function evidencePaths(entry, revision = entry.revision) {
       repository.split("/").every((part) => part !== "." && part !== "..") &&
       sha(revision) &&
       typeof manifestPath === "string" &&
-      manifestPath.endsWith(".toc") &&
+      /\.toc$/i.test(manifestPath) &&
       manifestPath
         .split("/")
         .every((part) => part && part !== "." && part !== ".."),
     "Expected pinned GitHub repository and manifest identity",
   );
-  const base = `/repos/${repository}`;
+  const namedBase = `/repos/${repository}`;
+  const stableBase = `/repositories/${entry.addonId?.slice(7)}`;
+  const stableIdentity =
+    /^github:[1-9]\d*$/.test(entry.addonId) &&
+    Number.isSafeInteger(Number(entry.addonId.slice(7)));
   assert.ok(
-    (entry.repositorySource?.url === `https://api.github.com${base}` ||
-      (/^github:\d+$/.test(entry.addonId) &&
+    entry.stableRepositoryPaths === undefined ||
+      (entry.stableRepositoryPaths === true &&
+        stableIdentity &&
+        entry.repositorySource?.url === `https://api.github.com${stableBase}`),
+    "Expected stable public repository API paths",
+  );
+  const base = entry.stableRepositoryPaths ? stableBase : namedBase;
+  assert.ok(
+    (entry.repositorySource?.url === `https://api.github.com${namedBase}` ||
+      (stableIdentity &&
         entry.repositorySource?.url ===
-          `https://api.github.com/repositories/${entry.addonId.split(":")[1]}`)) &&
+          `https://api.github.com${stableBase}`)) &&
       Number.isFinite(Date.parse(entry.repositorySource.observedAt)),
     "Expected public repository metadata source",
   );
@@ -201,6 +213,17 @@ export function validateGroundedEntry(entry) {
     "Invalid grounded assessment entry",
   );
   evidencePaths(entry);
+  if (entry.manifestTree !== undefined) {
+    const tree = entry.manifestTree;
+    assert.ok(
+      tree?.revision === entry.revision &&
+        sha(tree.sha) &&
+        tree.source?.url ===
+          `https://api.github.com/repositories/${entry.addonId.slice(7)}/git/trees/${tree.sha}?recursive=1` &&
+        Number.isFinite(Date.parse(tree.source.observedAt)),
+      "Invalid pinned manifest tree source",
+    );
+  }
   for (const field of ["manifest", "documentation", "checks"])
     sourceStatus(entry[field], entry, field);
   const manifest = entry.manifest?.value;
@@ -396,6 +419,51 @@ function canonical(value) {
 const hash = (value) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
+// The latest attempt per stable ID is separate from the revision-pinned
+// evidence. Older snapshots without an attempt log remain replayable.
+export function validateAssessmentAttempts(input) {
+  const attempts =
+    input.assessmentAttempts === undefined ? [] : input.assessmentAttempts;
+  assert.ok(Array.isArray(attempts), "Invalid assessment attempts");
+  const ids = new Set(input.entries.map(({ addonId }) => addonId));
+  const seen = new Set();
+  for (const attempt of attempts) {
+    const { addonId, attemptedAt, status, reason, source } = attempt;
+    assert.ok(
+      typeof addonId === "string" &&
+        /^github:[1-9]\d*$/.test(addonId) &&
+        Number.isSafeInteger(Number(addonId.slice(7))) &&
+        !seen.has(addonId) &&
+        typeof attemptedAt === "string" &&
+        Number.isFinite(Date.parse(attemptedAt)) &&
+        ["collected", "unchanged", "unavailable"].includes(status) &&
+        (status === "unavailable"
+          ? typeof reason === "string" &&
+            !!reason.trim() &&
+            reason.length <= 300
+          : reason === null && ids.has(addonId)),
+      "Invalid assessment attempt record",
+    );
+    seen.add(addonId);
+    const base = `https://api.github.com/repositories/${addonId.slice(7)}`;
+    const pathPattern =
+      status === "unavailable"
+        ? /^(?:|\/releases\/latest|\/commits\/[^/?#]+|\/git\/trees\/[a-f0-9]{40}\?recursive=1|\/contents\/[^?#]+\?ref=[a-f0-9]{40})$/
+        : /^\/commits\/[^/?#]+$/;
+    assert.ok(
+      typeof source?.url === "string" &&
+        source.url.startsWith(base) &&
+        new URL(source.url).href === source.url &&
+        pathPattern.test(source.url.slice(base.length)) &&
+        typeof source.observedAt === "string" &&
+        Number.isFinite(Date.parse(source.observedAt)) &&
+        Date.parse(source.observedAt) <= Date.parse(attemptedAt),
+      "Invalid assessment attempt source",
+    );
+  }
+  return attempts;
+}
+
 export function assessGroundedEvidence(input, previous = null) {
   assert.ok(
     input?.schemaVersion === 1 &&
@@ -403,6 +471,7 @@ export function assessGroundedEvidence(input, previous = null) {
       Array.isArray(input.entries),
     "Expected grounded Forever evidence schema v1",
   );
+  validateAssessmentAttempts(input);
   const seen = new Set();
   const prior = new Map(
     previous?.methodVersion === methodVersion &&
