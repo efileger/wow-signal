@@ -7,7 +7,12 @@ import { loadGroundedCatalog } from "./grounded-catalog";
 
 import { playerProfile } from "./player-view";
 
-const snapshots = import.meta.glob<typeof discoveryShape>(
+type DiscoverySnapshot = Omit<typeof discoveryShape, "projects"> & {
+  projects: (Omit<(typeof discoveryShape)["projects"][number], "aliases"> & {
+    aliases: string[];
+  })[];
+};
+const snapshots = import.meta.glob<DiscoverySnapshot>(
   "../../../../evidence/discovery/github-topics-*.json",
   { eager: true, import: "default" },
 );
@@ -15,18 +20,18 @@ const discovery =
   snapshots[`../../../../evidence/discovery/${discoveryPointer.snapshot}`];
 if (!discovery) throw new Error("Missing published discovery snapshot");
 
-export function loadDiscoveryCatalog() {
+export function loadDiscoveryCatalog(snapshot = discovery!) {
   const catalog = loadCatalog();
   const behavior = loadBehavior(catalog);
   const profiles = new Map(
     catalog.assessments.map((entry) => [entry.addonId, playerProfile(entry)]),
   );
   const projects = new Map(
-    discovery.projects.map((project) => [
+    snapshot.projects.map((project) => [
       project.id,
       {
         ...project,
-        aliases: project.aliases as string[],
+        aliases: project.aliases,
         name: project.project.split("/")[1],
         link: sourceUrl(`https://github.com/${project.project}`),
         assessment: "Discovered · not assessed",
@@ -67,22 +72,35 @@ export function loadDiscoveryCatalog() {
   // Some independently evaluated projects have no discovery topics. Keep
   // their observed identity separate from the topic sample and never rank them.
   for (const project of behaviorProjects) {
-    if (projects.has(project.id) || !behavior[project.id]?.runs.length)
-      continue;
+    if (!behavior[project.id]?.runs.length) continue;
+    const existing = projects.get(project.id);
     projects.set(project.id, {
+      ...existing,
       id: project.id,
-      project: project.repository,
-      name: project.repository.split("/")[1],
-      link: sourceUrl(`https://github.com/${project.repository}`),
-      categories: [project.category],
-      topics: [],
-      aliases: [],
-      availability: "curated",
-      sources: [],
-      client: "unknown",
-      assessment: "Independent simulation · not ranked",
+      project: existing?.project ?? project.repository,
+      name: existing?.name ?? project.repository.split("/")[1],
+      link:
+        existing?.link ?? sourceUrl(`https://github.com/${project.repository}`),
+      categories: [
+        ...new Set([...(existing?.categories ?? []), project.category]),
+      ],
+      topics: existing?.topics ?? [],
+      aliases: [
+        ...new Set([
+          ...(existing?.aliases ?? []),
+          ...(existing && existing.project !== project.repository
+            ? [project.repository]
+            : []),
+        ]),
+      ],
+      availability: existing?.availability ?? "curated",
+      sources: existing?.sources ?? [],
+      client: existing?.client ?? "unknown",
+      assessment: existing?.inventoryComparison
+        ? existing.assessment
+        : "Independent simulation · not ranked",
       test: behavior[project.id].label,
-      inventoryComparison: false,
+      inventoryComparison: existing?.inventoryComparison ?? false,
     });
   }
   const grounded = loadGroundedCatalog(
@@ -133,7 +151,7 @@ export function loadDiscoveryCatalog() {
     labels,
     compatibility,
     profiles,
-    discoveryCollectedAt: discovery.collectedAt,
+    discoveryCollectedAt: snapshot.collectedAt,
     inventoryCollectedAt: catalog.evidenceCollectedAt,
   };
 }

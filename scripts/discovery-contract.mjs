@@ -252,7 +252,10 @@ for (const project of behaviorProjects) {
   const expected = behavior[project.id];
   assert.ok(expected.runs.length, "Supplemental project has recorded behavior");
   assert.ok(
-    rows[index][0].includes(project.category),
+    rows[index][0]
+      .match(/data-categories="([^"]+)"/)?.[1]
+      .split(" ")
+      .includes(project.category),
     "Supplemental project category",
   );
   assert.ok(
@@ -297,7 +300,15 @@ for (const entry of pinned.entries) {
   if (known === undefined) {
     if (assessment.tier === "assessed")
       assert.match(content, /Pinned release facts assessed · not ranked/);
-    else assert.match(content, /Discovered · not assessed/);
+    else
+      assert.ok(
+        content.includes(
+          behavior[entry.addonId]?.runs.length
+            ? "Independent simulation · not ranked"
+            : "Discovered · not assessed",
+        ),
+        "Discoveries without assessed pinned facts preserve independent evidence tier",
+      );
     assert.match(
       content,
       /current release has not been established by discovery/,
