@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { link, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { collectDiscovery, discoveryQueries } from "./discover-addons.mjs";
+import { releaseBudget } from "./discovery-releases.mjs";
 
 const day = (date) => Math.floor(date / 86_400_000);
 const read = async (path) => JSON.parse(await readFile(path, "utf8"));
@@ -62,6 +63,12 @@ export async function refreshPublishedDiscovery({
     discoveryQueries.length,
     "Incomplete discovery query set",
   );
+  assert.ok(
+    Number.isSafeInteger(next.releaseRequests) &&
+      next.releaseRequests >= 0 &&
+      next.releaseRequests <= releaseBudget,
+    "Invalid release discovery request count",
+  );
   const stamp = next.collectedAt.replaceAll(":", "-").replace(".", "-");
   const snapshot = `github-topics-${stamp}.json`;
   assert.ok(validName(snapshot));
@@ -93,7 +100,8 @@ export async function refreshPublishedDiscovery({
   return {
     updated: true,
     snapshot,
-    requests: next.queries.length,
+    requests: next.queries.length + next.releaseRequests,
+    releaseRequests: next.releaseRequests,
     durationMs: Date.now() - start,
     projects: next.projects.length,
     newProjects: [...nextIds].filter((id) => !priorIds.has(id)).length,
