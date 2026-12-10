@@ -118,7 +118,10 @@ export function evidencePaths(entry, revision = entry.revision) {
   );
   const base = `/repos/${repository}`;
   assert.ok(
-    entry.repositorySource?.url === `https://api.github.com${base}` &&
+    (entry.repositorySource?.url === `https://api.github.com${base}` ||
+      (/^github:\d+$/.test(entry.addonId) &&
+        entry.repositorySource?.url ===
+          `https://api.github.com/repositories/${entry.addonId.split(":")[1]}`)) &&
       Number.isFinite(Date.parse(entry.repositorySource.observedAt)),
     "Expected public repository metadata source",
   );
