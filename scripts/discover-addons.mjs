@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { collectDiscoveryReleases } from "./discovery-releases.mjs";
 
 const topicFacets = {
   inventory: ["bags-inventory", "inventory", "bags"],
@@ -129,6 +130,7 @@ export function mergeDiscovery(previous, observations) {
       aliases,
       availability: "seen",
       sources: [...(existing?.sources ?? []), source],
+      ...(prior?.latestRelease ? { latestRelease: prior.latestRelease } : {}),
     });
   }
   for (const record of previous) {
@@ -189,6 +191,10 @@ export async function collectDiscovery({
       ...data.items.map((repository) => ({ repository, source })),
     );
   }
+  const releases = await collectDiscoveryReleases(
+    mergeDiscovery(previous?.projects ?? [], observations),
+    { fetcher, clock },
+  );
   const collectedAt = clock().toISOString();
   assert.ok(
     !previous || Date.parse(collectedAt) >= Date.parse(previous.collectedAt),
@@ -199,7 +205,7 @@ export async function collectDiscovery({
     provider: "github-topics",
     collectedAt,
     queries,
-    projects: mergeDiscovery(previous?.projects ?? [], observations),
+    ...releases,
   };
 }
 

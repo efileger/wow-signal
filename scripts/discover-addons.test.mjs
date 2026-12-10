@@ -166,16 +166,22 @@ describe("GitHub topic discovery", () => {
     const clock = () => new Date(source.observedAt);
     const fetcher = async (url) => {
       urls.push(new URL(url));
-      return response([repo(9, "a/b", forever)]);
+      return url.endsWith("/releases/latest")
+        ? response([], false, 404)
+        : response([repo(9, "a/b", forever)]);
     };
     const previous = await collectDiscovery({ fetcher, clock });
     expect(
-      urls.map((url) => [
-        url.searchParams.get("q"),
-        Number(url.searchParams.get("per_page")),
-      ]),
+      urls
+        .filter((url) => url.pathname === "/search/repositories")
+        .map((url) => [
+          url.searchParams.get("q"),
+          Number(url.searchParams.get("per_page")),
+        ]),
     ).toEqual(discoveryQueries);
     expect(previous.projects).toHaveLength(1);
+    expect(previous.releaseRequests).toBe(1);
+    expect(previous.projects[0].latestRelease.status).toBe("unavailable");
     expect(previous.projects[0].sources).toHaveLength(discoveryQueries.length);
     const refreshed = await collectDiscovery({
       previous,
@@ -190,7 +196,10 @@ describe("GitHub topic discovery", () => {
   });
   it("rejects partial or rate-limited collections without modifying last complete data", async () => {
     const previous = await collectDiscovery({
-      fetcher: async () => response([repo(3, "a/b", forever)]),
+      fetcher: async (url) =>
+        url.endsWith("/releases/latest")
+          ? response([], false, 404)
+          : response([repo(3, "a/b", forever)]),
       clock: () => new Date(source.observedAt),
     });
     const original = JSON.stringify(previous);

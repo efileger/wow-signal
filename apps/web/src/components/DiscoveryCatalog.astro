@@ -73,7 +73,9 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
           Projects marked discovered only have no release assessment. A Forever
           topic is an author declaration, not proof that the add-on works.
           Pinned release facts describe a specific revision, not a current
-          quality rating. Simulated test results are not in-game observations.
+          quality rating. A sampled GitHub release is not a pinned revision or
+          verified installation. Simulated test results are not in-game
+          observations.
         </span>
       </p>
       <p class="freshness icon-label">
@@ -156,6 +158,41 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
             <p>
               {compatibility[entry.client]} · {entry.test}
             </p>
+            {entry.latestRelease ? (
+              <p
+                data-release-status={entry.latestRelease.status}
+                data-release-id={
+                  entry.latestRelease.status === "observed"
+                    ? entry.latestRelease.id
+                    : undefined
+                }
+              >
+                {entry.latestRelease.status === "observed" ? (
+                  <>
+                    Stable GitHub release when checked:{" "}
+                    <a href={sourceUrl(entry.latestRelease.permalink)}>
+                      {entry.latestRelease.tag}
+                    </a>{" "}
+                    · Published {evidenceDate(entry.latestRelease.publishedAt)}
+                  </>
+                ) : (
+                  <>
+                    Stable GitHub release unavailable (not proof of no release)
+                  </>
+                )}{" "}
+                ·{" "}
+                <a href={sourceUrl(entry.latestRelease.source.url)}>
+                  Checked {evidenceDate(entry.latestRelease.source.observedAt)}
+                </a>{" "}
+                · Package and client not verified.
+              </p>
+            ) : (
+              entry.sources.length > 0 && (
+                <p data-release-status="unchecked">
+                  Stable GitHub release not checked in this sample.
+                </p>
+              )
+            )}
             {entry.availability === "not-seen" && <p>{notSeenNotice}</p>}
             {entry.inventoryComparison && (
               <a href="/">
