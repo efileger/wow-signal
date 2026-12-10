@@ -1,0 +1,844 @@
+{
+  "schemaVersion": 1,
+  "clientInterface": 16001,
+  "entries": [
+    {
+      "addonId": "github:716469792",
+      "name": "BetterBags",
+      "repository": "Cidan/BetterBags",
+      "categories": [
+        "inventory"
+      ],
+      "manifestPath": "BetterBags_Camelot.toc",
+      "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/Cidan/BetterBags/commits/v0.9.7",
+        "observedAt": "2026-12-10T19:55:21.338Z"
+      },
+      "release": {
+        "tag": "v0.9.7",
+        "publishedAt": "2026-12-02T15:48:01Z",
+        "assetNames": [
+          "BetterBags-v0.9.7.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/releases/latest",
+          "observedAt": "2026-12-10T19:55:21.021Z"
+        }
+      },
+      "manifest": {
+        "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/contents/BetterBags_Camelot.toc?ref=1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+          "observedAt": "2026-12-10T19:55:21.614Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "LibStub",
+            "Masque",
+            "CallbackHandler-1.0",
+            "Ace3",
+            "LibSharedMedia-3.0",
+            "_DebugLog",
+            "ConsolePort",
+            "Pawn",
+            "WagoAnalytics",
+            "GW2_UI",
+            "ElvUI",
+            "DevTool"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/readme?ref=1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+          "observedAt": "2026-12-10T19:55:21.914Z"
+        },
+        "value": [
+          {
+            "line": 13,
+            "quote": "BetterBags is a bag replacement addon for World of Warcraft, inspired by AdiBags."
+          },
+          {
+            "line": 37,
+            "quote": "The Retail main player bag view with multiple custom categories."
+          },
+          {
+            "line": 62,
+            "quote": "- Items are organized into categories and displayed in a Section Grid."
+          },
+          {
+            "line": 66,
+            "quote": "- Customizable categories that contain items with multiple sorting options that can be pinned and toggled."
+          },
+          {
+            "line": 67,
+            "quote": "- Search based categories where the items within the category are defined by a search function."
+          },
+          {
+            "line": 71,
+            "quote": "- Comprehensive Search that allows you to find an item most properties of an item (`Type`, `Subtype`, `iLvl`, and many more)."
+          },
+          {
+            "line": 76,
+            "quote": "- Robust plugin system allows for custom categories, configurations for user fine-tuning and even localization."
+          },
+          {
+            "line": 83,
+            "quote": "## Bag & Bank View"
+          },
+          {
+            "line": 84,
+            "quote": "BetterBags offers its users a powerful category-based view, which also carry over to the bank."
+          },
+          {
+            "line": 221,
+            "quote": "Categories have a few ways in which they can be configured. All categories can be pinned. Custom categories can be deleted."
+          },
+          {
+            "line": 252,
+            "quote": "Configure Custom Categories in Retail."
+          },
+          {
+            "line": 380,
+            "quote": "BetterBags offers a comprehensive Search option that can be toggled with a keybinding (`BetterBags > Search Bags`)."
+          },
+          {
+            "line": 489,
+            "quote": "BetterBags also allows you to turn on a search bar near the top of the bag instead of the floating search box."
+          },
+          {
+            "line": 494,
+            "quote": "*In-Bag Search Bar in Retail.*"
+          },
+          {
+            "line": 497,
+            "quote": "## Custom Categories"
+          },
+          {
+            "line": 498,
+            "quote": "BetterBags allows items to be grouped into custom categories. These categories can be manually populated by the user, created by plugins, or created from a search."
+          },
+          {
+            "line": 501,
+            "quote": "### Manual Custom Categories"
+          },
+          {
+            "line": 541,
+            "quote": "### Search-based Custom Categories"
+          },
+          {
+            "line": 587,
+            "quote": "Themes are data: a theme describes how each kind of window and element looks, and BetterBags applies it to every bag, bank, dialog, panel, item button, tab, section title, search box and button. Addon authors can write their own; see [`sonata/README.md`](sonata/README.md)."
+          },
+          {
+            "line": 677,
+            "quote": "BetterBags has a robust plugin system that allows developers to write custom categories."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/commits/1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:22.469Z"
+        },
+        "value": {
+          "totalCount": 18,
+          "runs": [
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/48564271012/job/149214632610"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/48564271117/job/149214630162"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47990642813/job/147221802957"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47990641875/job/147221801484"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47990642746/job/147221801108"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47902877678/job/146920166433"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47902877427/job/146920148195"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47648516613/job/146078972951"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47648516515/job/146078971782"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47648516646/job/146078971256"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47130736115/job/144339401631"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47130736282/job/144339396030"
+            },
+            {
+              "name": "changelog-preview",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448101/job/143592880315"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448375/job/143592879138"
+            },
+            {
+              "name": "changelog-generator",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448101/job/143592878456"
+            },
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448101/job/143592877501"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918446512/job/143592875436"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918405616/job/143592726632"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/716469792",
+        "observedAt": "2026-12-10T19:55:20.635Z"
+      }
+    },
+    {
+      "addonId": "github:1416961253",
+      "name": "Craft Ladder",
+      "repository": "saintmodx/craft-ladder",
+      "categories": [
+        "professions"
+      ],
+      "manifestPath": "CraftLadder/CraftLadder.toc",
+      "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/saintmodx/craft-ladder/commits/v1.12.3",
+        "observedAt": "2026-12-10T19:55:23.399Z"
+      },
+      "release": {
+        "tag": "v1.12.3",
+        "publishedAt": "2026-12-01T09:28:01Z",
+        "assetNames": [
+          "CraftLadder-v1.12.3-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/releases/latest",
+          "observedAt": "2026-12-10T19:55:23.132Z"
+        }
+      },
+      "manifest": {
+        "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/contents/CraftLadder/CraftLadder.toc?ref=c0e76835be9c018a168b51417bc03a8274db39c8",
+          "observedAt": "2026-12-10T19:55:23.555Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "AuctionDB",
+            "Auctionator"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/readme?ref=c0e76835be9c018a168b51417bc03a8274db39c8",
+          "observedAt": "2026-12-10T19:55:23.815Z"
+        },
+        "value": [
+          {
+            "line": 3,
+            "quote": "Craft Ladder is a smart **profession leveling and crafting optimization addon** for **World of Warcraft: Forever**. It helps you find cost-efficient routes from skill 1 to 300 using auction house prices, vendor costs, and materials already in your bags."
+          },
+          {
+            "line": 18,
+            "quote": "- **Vendor sales** (gathering: **Skill**): level up for the least gold you're sure to spend. What you make is counted"
+          },
+          {
+            "line": 29,
+            "quote": "- The recipe, the skill range and about how many crafts it takes, coloured as the game colours it."
+          },
+          {
+            "line": 30,
+            "quote": "- Where to learn it: trainer, vendor, quest, auction house or a recipe already in your bags, with the NPC and its"
+          },
+          {
+            "line": 43,
+            "quote": "- **Auction house tab**: the ladder as a shopping list, a row per step with its reagents. With Auctionator, its"
+          },
+          {
+            "line": 44,
+            "quote": "Search button opens Auctionator's Shopping tab with exactly what to buy."
+          },
+          {
+            "line": 51,
+            "quote": "givers on the map, the quests done or in your log, what they ask for against your bags and bank, the recipes you"
+          },
+          {
+            "line": 67,
+            "quote": "The auction house tab, and what its Search button opens in Auctionator."
+          },
+          {
+            "line": 71,
+            "quote": "![Auctionator's Shopping tab with Craft Ladder's list](screenshots/auctionator.png)"
+          },
+          {
+            "line": 86,
+            "quote": "For auction house prices, install **AuctionDB** (the main source) or **Auctionator** (used when AuctionDB has no"
+          },
+          {
+            "line": 88,
+            "quote": "from the auction house say \"no price\" and Gold is empty."
+          },
+          {
+            "line": 132,
+            "quote": "GatherMate2_Data; prices in game come from AuctionDB and Auctionator. Full credits: `CraftLadder/CREDITS.txt`."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/commits/c0e76835be9c018a168b51417bc03a8274db39c8/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:24.132Z"
+        },
+        "value": {
+          "totalCount": 2,
+          "runs": [
+            {
+              "name": "Dependabot",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "c0e76835be9c018a168b51417bc03a8274db39c8",
+              "url": "https://github.com/saintmodx/craft-ladder/actions/runs/46752802344/job/143020208686"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "c0e76835be9c018a168b51417bc03a8274db39c8",
+              "url": "https://github.com/saintmodx/craft-ladder/actions/runs/46616684945/job/142535503468"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1416961253",
+        "observedAt": "2026-12-10T19:55:22.783Z"
+      }
+    },
+    {
+      "addonId": "github:1379474234",
+      "name": "SkillUp Forever",
+      "repository": "cjber/skillup-forever",
+      "categories": [
+        "professions"
+      ],
+      "manifestPath": "SkillUpForever.toc",
+      "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/cjber/skillup-forever/commits/v1.22.0",
+        "observedAt": "2026-12-10T19:55:25.016Z"
+      },
+      "release": {
+        "tag": "v1.22.0",
+        "publishedAt": "2026-12-10T15:07:59Z",
+        "assetNames": [
+          "SkillUpForever-v1.22.0-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/releases/latest",
+          "observedAt": "2026-12-10T19:55:24.683Z"
+        }
+      },
+      "manifest": {
+        "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/contents/SkillUpForever.toc?ref=b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+          "observedAt": "2026-12-10T19:55:25.178Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Auctionator",
+            "TradeSkillMaster",
+            "AuctionDB",
+            "NaowhForever",
+            "NaowhForever_QoL",
+            "ForeverLedger",
+            "TomTom",
+            "Syndicator",
+            "ShortestPathForever",
+            "QuestieDB",
+            "Questie",
+            "AtlasLootClassic",
+            "ForeverCore"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/readme?ref=b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+          "observedAt": "2026-12-10T19:55:25.435Z"
+        },
+        "value": [
+          {
+            "line": 13,
+            "quote": "SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in the Professions window, with levelling routes, shopping lists, crafted gear and buffs in its side panel."
+          },
+          {
+            "line": 25,
+            "quote": "- Prices need an auction scan or a price addon; until then, steps show a price unknown."
+          },
+          {
+            "line": 39,
+            "quote": "The thresholds on the game's own bar, then each reagent's price and cost per skill-up."
+          },
+          {
+            "line": 43,
+            "quote": "- **Recipe rows and tooltips** show skill-up chance, cost, colour thresholds and what your bags can make."
+          },
+          {
+            "line": 44,
+            "quote": "- **Sorting and filters** order by skill range start, chance, cheapest skill-ups, craft profit or newest learned, or show buffs only. Find these options at the bottom of the Filter menu using a mouse or keyboard."
+          },
+          {
+            "line": 45,
+            "quote": "- **Unlearned recipes** can be shown, positioned relative to learned recipes and sorted separately. Their greyed rows show the trainer or recipe item. Search and *Has skill up* narrow them. Click one for a read-only preview, or right-click its route step and choose **Preview recipe**."
+          },
+          {
+            "line": 46,
+            "quote": "- **Levelling routes** list the crafts, trainer visits, skill books and rank quests to your target skill, each with its amount and cost. [Route details](docs/route.md#levelling-route)."
+          },
+          {
+            "line": 47,
+            "quote": "- **Shopping lists** count reagents against bags and bank and update Auctionator. At the auction house, *Search* finds missing reagents. [Shopping details](docs/route.md#shopping-list)."
+          },
+          {
+            "line": 96,
+            "quote": "| `/skillup shopping`, `/skillup shop` | Open the shopping list, copy it, or plan a buy trip with Shortest Path Forever |"
+          },
+          {
+            "line": 101,
+            "quote": "**Show prices on crafted item tooltips** (Settings, Tooltips and sorting) compares an item's lowest known crafting cost with its latest Auctionator price after the cut, including on chat links."
+          },
+          {
+            "line": 107,
+            "quote": "Auction prices come from Auctionator, TradeSkillMaster's AuctionDB, AHDB, Naowh Forever or Forever Ledger. *Auction prices from* picks the source and the rest fill gaps."
+          },
+          {
+            "line": 113,
+            "quote": "Each recipe has four thresholds: orange (start of its skill range), yellow, green and grey. Chance follows the Classic formula:"
+          },
+          {
+            "line": 139,
+            "quote": "| [SkillUp Forever](https://www.curseforge.com/wow/addons/skillup-forever) | Shows skill-up chances, recipe costs and levelling routes in the Professions window. | [Issues](https://github.com/cjber/skillup-forever/issues) |"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/commits/b06d5bd7d23bb308e60796f076580e7f2cb3824f/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:25.781Z"
+        },
+        "value": {
+          "totalCount": 10,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48576260809/job/149257467352"
+            },
+            {
+              "name": "generated",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513527"
+            },
+            {
+              "name": "secrets",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513299"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513218"
+            },
+            {
+              "name": "project-rules",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513116"
+            },
+            {
+              "name": "typecheck",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513052"
+            },
+            {
+              "name": "workflows",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513024"
+            },
+            {
+              "name": "deadcode",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252512987"
+            },
+            {
+              "name": "check",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252512536"
+            },
+            {
+              "name": "visual-proof",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862785/job/149252512054"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1379474234",
+        "observedAt": "2026-12-10T19:55:24.392Z"
+      }
+    },
+    {
+      "addonId": "github:1417882268",
+      "name": "Polestar",
+      "repository": "Polestar-Guides/polestar",
+      "categories": [
+        "quests"
+      ],
+      "manifestPath": "addon/Polestar/Polestar.toc",
+      "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/Polestar-Guides/polestar/commits/v0.4.5.1",
+        "observedAt": "2026-12-10T19:55:26.758Z"
+      },
+      "release": {
+        "tag": "v0.4.5.1",
+        "publishedAt": "2026-12-10T09:00:41Z",
+        "assetNames": [
+          "Polestar-0.4.5.1.zip",
+          "Polestar_Recorder-0.4.5.1.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/releases/latest",
+          "observedAt": "2026-12-10T19:55:26.467Z"
+        }
+      },
+      "manifest": {
+        "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/contents/addon/Polestar/Polestar.toc?ref=66229adacc0005bb4f6ae968519062edd5fc7cb3",
+          "observedAt": "2026-12-10T19:55:27.075Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Polestar_Language",
+            "EllesmereUI",
+            "TomTom",
+            "OpenMap",
+            "ErgoBars",
+            "ForeverLevelingBiS",
+            "Auctionator"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/readme?ref=66229adacc0005bb4f6ae968519062edd5fc7cb3",
+          "observedAt": "2026-12-10T19:55:27.372Z"
+        },
+        "value": [
+          {
+            "line": 10,
+            "quote": "A free, open-source guide addon for <b>World of Warcraft: Forever</b>: step-by-step leveling routes for every race from 1 to 60, through Forever's new Riverglades and Shen'dralas, a waypoint arrow that walks real paths, and guides for class quests, professions, reputations, mounts and pets."
+          },
+          {
+            "line": 201,
+            "quote": "Around the guides it adds a 3D waypoint arrow that walks real paths (on"
+          },
+          {
+            "line": 676,
+            "quote": "- **Elite quests with a solo way past.** The leveling routes take elite and"
+          },
+          {
+            "line": 733,
+            "quote": "window ends it early. Under it in Options, the step's map pins and the quest"
+          },
+          {
+            "line": 744,
+            "quote": "- **A 3D waypoint arrow** points at the current goal, shifting from the"
+          },
+          {
+            "line": 847,
+            "quote": "walking maps are not even loaded). The guide window and the map pins stay. A"
+          },
+          {
+            "line": 882,
+            "quote": "- **Hide the game's quest tracker** (Options, Questing; off by default)."
+          },
+          {
+            "line": 1113,
+            "quote": "Classic, each with its own arrow and map pins) and nine skins that ship in"
+          },
+          {
+            "line": 1134,
+            "quote": "Map pins, Route lines, Buttons, Alerts & toasts, Trackers), Setup"
+          },
+          {
+            "line": 1312,
+            "quote": "Guide window, Arrow, Map pins, Route lines, Buttons, Alerts & toasts,"
+          },
+          {
+            "line": 1352,
+            "quote": "| `arrow show\\|hide\\|reset` | The waypoint arrow (drag it to move it); while the guide hides it (**Hide the arrow with the guide**) or Polestar is hidden, these commands, `way` and `near` say so |"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/commits/66229adacc0005bb4f6ae968519062edd5fc7cb3/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:27.786Z"
+        },
+        "value": {
+          "totalCount": 15,
+          "runs": [
+            {
+              "name": "Release",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149034351532"
+            },
+            {
+              "name": "Build ${{ matrix.name }}",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149034351519"
+            },
+            {
+              "name": "Format, lints, tests",
+              "status": "completed",
+              "conclusion": "failure",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149034300091"
+            },
+            {
+              "name": "Addon tests 3/3",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026533542"
+            },
+            {
+              "name": "Addon tests 1/3",
+              "status": "completed",
+              "conclusion": "failure",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026533535"
+            },
+            {
+              "name": "Addon tests 2/3",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026533501"
+            },
+            {
+              "name": "Minimum Rust version",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026219123"
+            },
+            {
+              "name": "Addon tests build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026219095"
+            },
+            {
+              "name": "Rust suites",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026219094"
+            },
+            {
+              "name": "wasm32 build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026218975"
+            },
+            {
+              "name": "Write the board",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510144060/job/149026011232"
+            },
+            {
+              "name": "Tell the threads",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510144153/job/149026011033"
+            },
+            {
+              "name": "Textures build clean",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117664/job/149025926208"
+            },
+            {
+              "name": "Forge lane",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149025925523"
+            },
+            {
+              "name": "Tests",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117559/job/149025924956"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1417882268",
+        "observedAt": "2026-12-10T19:55:26.105Z"
+      }
+    }
+  ]
+}

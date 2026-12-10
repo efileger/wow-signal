@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { githubRequests } from "./collect-evidence.mjs";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
-import { assessGroundedEvidence } from "./grounded-assessment.mjs";
+import {
+  assessGroundedEvidence,
+  evidencePaths,
+} from "./grounded-assessment.mjs";
 
 // Bound the operation to the reviewed pilot cohort, existing manifest paths
 // and public stable repository identities. New projects still require review.
@@ -29,14 +32,22 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
       entries.push(entry);
       continue;
     }
-    const path = `/repos/${entry.repository}`;
-    const repo = await get(path);
+    // Resolve public identity by numeric ID so renamed/transferred repositories
+    // need no redirects, and cannot silently be replaced by an old-name owner.
+    const repo = await get(`/repositories/${entry.addonId.split(":")[1]}`);
     assert.ok(
       repo.value?.visibility === "public" &&
         repo.value.private === false &&
         `github:${repo.value.id}` === entry.addonId,
       "Grounded refresh requires the same public repository identity",
     );
+    const identity = {
+      ...entry,
+      repository: repo.value.full_name,
+      repositorySource: repo.source,
+    };
+    evidencePaths(identity);
+    const path = `/repos/${identity.repository}`;
     const release = await get(`${path}/releases/latest`);
     const { tag_name: tag, published_at: publishedAt, assets } = release.value;
     assert.ok(
@@ -58,6 +69,7 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
     const sha = revision.value?.sha;
     assert.match(sha, /^[a-f0-9]{40}$/);
     if (
+      entry.repository === identity.repository &&
       entry.revision === sha &&
       entry.release.tag === tag &&
       entry.release.publishedAt === publishedAt &&
@@ -69,8 +81,7 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
     const refreshed = await collectGroundedEvidence(
       [
         {
-          ...entry,
-          repositorySource: repo.source,
+          ...identity,
           revision: sha,
           revisionSource: revision.source,
           release: { tag, publishedAt, assetNames, source: release.source },

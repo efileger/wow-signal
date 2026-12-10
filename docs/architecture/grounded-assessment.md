@@ -113,8 +113,7 @@ separate.
 Run `npm run test:unit` to exercise the pinned samples, selective replay,
 missing/stale/conflicting evidence, collection failure behavior and release
 identity joins. The discovery artifact contract checks row identity, pinned
-revision, relation and visible evidence. Scheduled collection/publication of
-these signals and representative-player calibration remain part of
+revision, relation and visible evidence. Unattended delivery of changed signals and representative-player calibration remain part of
 [issue #42](https://github.com/efileger/wow-signal/issues/42).
 
 ## Refresh released pins
@@ -128,10 +127,11 @@ node --use-env-proxy scripts/refresh-grounded.mjs "evidence/grounded/$snapshot"
 ```
 
 Each selected entry uses three serialized GitHub requests: confirm public
-repository identity, read the latest stable release (rejecting it if there
+repository identity by stable numeric ID (resolving renamed or transferred
+repositories without following redirects), read the latest stable release (rejecting it if there
 are no ZIP assets), and resolve its tag to a commit. Asset names identify
-provider metadata, not the binary contents or same-name reuploads. A changed release identity collects the three
-additional pinned sources; unchanged entries preserve their evidence and
+provider metadata, not the binary contents or same-name reuploads. A changed release or repository path collects the three additional pinned
+sources; unchanged entries preserve their evidence and
 assessment dates. The previous snapshot is replayed locally to validate the
 input and distinguish changed assessments from reuse. The latest stable release need not target Forever; inspect
 the selected manifest and release assets before promotion. This is a
@@ -148,4 +148,18 @@ and assessment exceptions. Copy a reviewed candidate under a new
 `evidence/grounded/published.json` at it, and follow the ordinary reviewed PR
 and delivery workflow. The original pilot remains available for replay.
 Discovery still does not establish the current release or independent client
-behavior. Scheduled execution and unattended publication remain unproven.
+behavior.
+
+The ordinary [Evidence refresh workflow](refresh.md) also runs
+`node scripts/refresh-grounded-published.mjs` on the four reviewed entries.
+The active pointer's `refreshDays` (one UTC calendar day) and `checkedAt`
+control the release-check cadence. A successful unchanged check advances
+only that separate check date, not the snapshot or assessment dates. An
+unchanged repeat on the same day makes no requests. Changed releases replace
+only their pinned sources; the wrapper replays the evidence before writing a
+new immutable snapshot and pointer. Assessment exceptions appear in the
+candidate metrics; they do not establish compatibility, behavior or score.
+A provider or malformed response failure preserves the last complete grounded
+snapshot and aborts the overall workflow before publication. Replaying the
+wrapper locally edits the active pointer; use the manual scratch command
+above for a non-publishing trial.

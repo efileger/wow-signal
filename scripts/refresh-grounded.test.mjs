@@ -11,21 +11,28 @@ import {
 import { assessGroundedEvidence } from "./grounded-assessment.mjs";
 
 const target = pilot.entries.find(({ name }) => name === "SkillUp Forever");
-const base = `/repos/${target.repository}`;
+const identityPath = `/repositories/${target.addonId.split(":")[1]}`;
 const changedSha = "b".repeat(40);
 const date = "2026-11-30T15:00:00Z";
 
-function provider({ changed = false, visibility = "public", fail } = {}) {
+function provider({
+  changed = false,
+  visibility = "public",
+  repository = target.repository,
+  fail,
+} = {}) {
+  const base = `/repos/${repository}`;
   const paths = [];
   const request = async (path, optional = false) => {
     paths.push(path);
     if (fail?.(path)) throw Error("Provider unavailable");
     let value;
-    if (path === base)
+    if (path === identityPath)
       value = {
         visibility,
         private: visibility !== "public",
         id: Number(target.addonId.split(":")[1]),
+        full_name: repository,
       };
     else if (path === `${base}/releases/latest`)
       value = {
@@ -113,12 +120,39 @@ describe("release-specific grounded refresh", () => {
     );
   });
 
+  it("re-pins a renamed repository to the same stable identity without following redirects", async () => {
+    const repository = "new-owner/skillup-forever";
+    const { request, paths } = provider({ repository });
+    const refreshed = await refreshGroundedEvidence(pilot, request, [
+      target.addonId,
+    ]);
+    expect(paths[0]).toBe(identityPath);
+    expect(
+      paths.slice(1).every((path) => path.startsWith(`/repos/${repository}/`)),
+    ).toBe(true);
+    expect(paths).toHaveLength(6);
+    expect(refreshed.changed).toEqual([target.addonId]);
+    const entry = refreshed.snapshot.entries.find(
+      ({ addonId }) => addonId === target.addonId,
+    );
+    expect(entry).toMatchObject({
+      addonId: target.addonId,
+      repository,
+      revision: target.revision,
+    });
+    expect(entry.repositorySource.url).toBe(
+      `https://api.github.com${identityPath}`,
+    );
+    expect(entry.manifest.source.url).toContain(`/repos/${repository}/`);
+    expect(target.repository).not.toBe(repository);
+  });
+
   it("rejects private or unreviewed identities before reading the release", async () => {
     const { request, paths } = provider({ visibility: "private" });
     await expect(
       refreshGroundedEvidence(pilot, request, [target.addonId]),
     ).rejects.toThrow(/same public/);
-    expect(paths).toEqual([base]);
+    expect(paths).toEqual([identityPath]);
     await expect(
       refreshGroundedEvidence(pilot, request, ["github:0"]),
     ).rejects.toThrow(/pinned cohort/);
