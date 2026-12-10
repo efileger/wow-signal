@@ -4,7 +4,8 @@ import akRetest from "../evidence/behavior/akforeverbags-v0-6-0.json";
 import refreshedInventory from "../evidence/snapshots/inventory-2026-11-30T00-33-41.254Z.json";
 import observations from "../evidence/observations/inventory-launch-v0.2.json";
 import { assessEvidence } from "./assess-evidence.mjs";
-import tidyPilot from "../evidence/fixtures/wowlua/action-bars-tidy.json";
+import tidyPilot from "../evidence/behavior/action-bars-tidy.json";
+import behaviorProjects from "../evidence/behavior-projects.json";
 import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
 
 const revision = "a".repeat(40);
@@ -117,6 +118,41 @@ describe("independent simulated evidence", () => {
     expect(() => summarizeBehaviorEvidence(catalog, documents)).toThrow(
       /Unknown or invalid add-on revision/,
     );
+  });
+
+  it("associates Tidy with the independent supplemental project, without treating its older test as current", () => {
+    const documents = [
+      { source: "evidence/behavior/action-bars-tidy.json", data: tidyPilot },
+    ];
+    const [project] = behaviorProjects;
+    const tested = tidyPilot.results[0];
+    expect(project.id).toBe(tested.addonId);
+    expect(
+      summarizeBehaviorEvidence(catalog, documents, behaviorProjects)[
+        project.id
+      ],
+    ).toMatchObject({
+      status: "stale",
+      runs: [{ revision: tested.revision, stale: true, release: "v0.3.5" }],
+    });
+    expect(
+      summarizeBehaviorEvidence(catalog, documents, [
+        { ...project, revision: tested.revision },
+      ])[project.id].status,
+    ).toBe("partial");
+    expect(() =>
+      summarizeBehaviorEvidence(catalog, documents, [
+        { ...project, id: "github:1" },
+      ]),
+    ).toThrow();
+    expect(() =>
+      summarizeBehaviorEvidence(catalog, documents, [
+        { ...project, repository: "../Tidy" },
+      ]),
+    ).toThrow();
+    expect(() =>
+      summarizeBehaviorEvidence(catalog, documents, [project, project]),
+    ).toThrow();
   });
 
   it("distinguishes passing, failing, partial coverage, unsupported and missing", () => {

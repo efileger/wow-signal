@@ -12,6 +12,8 @@ import {
 } from "@lucide/astro";
 import { evidenceDate, sourceUrl } from "../lib/catalog";
 import GroundedReleaseEvidence from "./GroundedReleaseEvidence.astro";
+import BehaviorSummary from "./BehaviorSummary.astro";
+import BehaviorEvidence from "./BehaviorEvidence.astro";
 import type { DiscoveryCatalog } from "../lib/discovery-catalog";
 import {
   catalogPagePath,
@@ -63,9 +65,9 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       </div>
       <p>
         Find projects by category. The discovery pilot covers a limited sample
-        of public GitHub repositories, not the whole add-on ecosystem or a
-        ranking. Categories come from author-selected topics; a project may help
-        with several different tasks.
+        of public GitHub repositories and a few manually evaluated projects, not
+        the whole add-on ecosystem or a ranking. Discovery categories come from
+        author-selected topics; a project may help with several different tasks.
       </p>
       <p class="evidence-note">
         <Info size={18} aria-hidden="true" focusable="false" />{" "}
@@ -161,6 +163,26 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
               <a href="/">
                 See the inventory comparison and supporting evidence
               </a>
+            )}
+            {entry.behaviorProject && (
+              <p>
+                <a
+                  href={sourceUrl(
+                    `https://github.com/${entry.behaviorProject.repository}/releases/tag/${encodeURIComponent(entry.behaviorProject.release)}`,
+                  )}
+                >
+                  Release {entry.behaviorProject.release}
+                </a>{" "}
+                observed {evidenceDate(entry.behaviorProject.observedAt)}.
+                Current release and compatibility may differ.
+              </p>
+            )}
+            {entry.behavior && (
+              <details>
+                <summary>Independent simulation evidence</summary>
+                <BehaviorSummary evidence={entry.behavior} />
+                <BehaviorEvidence evidence={entry.behavior} />
+              </details>
             )}
             {entry.grounded && (
               <GroundedReleaseEvidence evidence={entry.grounded} />

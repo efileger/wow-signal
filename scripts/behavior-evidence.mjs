@@ -55,13 +55,32 @@ function summarize(runs) {
 
 // Evidence is supplemental to the existing scoring and real-client compatibility
 // contract. This file accepts only the v1 simulated-run format.
-export function summarizeBehaviorEvidence(catalog, documents) {
+export function summarizeBehaviorEvidence(catalog, documents, projects = []) {
   const revisions = new Map(
     catalog.assessments.map(({ addonId, revision }) => [
       addonId,
       revision.value.sha,
     ]),
   );
+  const projectIds = new Set();
+  for (const project of projects) {
+    assert.ok(
+      /^github:[1-9][0-9]*$/.test(project.id) &&
+        /^[\w.-]+\/[\w.-]+$/.test(project.repository) &&
+        project.repository
+          .split("/")
+          .every((part) => part !== "." && part !== "..") &&
+        project.category === "action-bars" &&
+        validTime(project.observedAt) &&
+        text(project.release) &&
+        /^[a-f0-9]{40}$/.test(project.revision) &&
+        !projectIds.has(project.id),
+      "Invalid or duplicate supplemental behavior project",
+    );
+    projectIds.add(project.id);
+    // Never replace a revision from the inventory assessment.
+    if (!revisions.has(project.id)) revisions.set(project.id, project.revision);
+  }
   const byAddon = new Map([...revisions.keys()].map((id) => [id, []]));
   const sources = new Set();
   for (const { source, data } of documents) {

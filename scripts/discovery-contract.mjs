@@ -7,6 +7,12 @@ import {
   notSeenNotice,
 } from "../apps/web/src/lib/discovery-search.ts";
 import { assessGroundedEvidence } from "./grounded-assessment.mjs";
+import { assessEvidence } from "./assess-evidence.mjs";
+import {
+  loadBehaviorContract,
+  assertBehaviorContent,
+} from "./behavior-contract.mjs";
+import behaviorProjects from "../evidence/behavior-projects.json" with { type: "json" };
 
 const [base, revision] = process.argv.slice(2);
 assert.ok(base, "Usage: node scripts/discovery-contract.mjs URL [SHA]");
@@ -34,7 +40,9 @@ const inventory = JSON.parse(
 );
 const expectedIds = [
   ...new Set(
-    [...snapshot.projects, ...inventory.addons].map((entry) => entry.id),
+    [...snapshot.projects, ...inventory.addons, ...behaviorProjects].map(
+      (entry) => entry.id,
+    ),
   ),
 ].sort();
 async function get(path) {
@@ -225,6 +233,40 @@ const inventoryRevisions = new Map(
     entry.revision.value.sha,
   ]),
 );
+const observations = JSON.parse(
+  await readFile(
+    new URL(`../evidence/${published.observations}`, import.meta.url),
+    "utf8",
+  ),
+);
+const behavior = await loadBehaviorContract(
+  assessEvidence(publishedInventory, observations),
+);
+for (const project of behaviorProjects) {
+  const index = ids.indexOf(project.id);
+  assert.notEqual(index, -1, "Supplemental project is included");
+  const content = html.slice(
+    rows[index].index,
+    rows[index + 1]?.index ?? html.length,
+  );
+  const expected = behavior[project.id];
+  assert.ok(expected.runs.length, "Supplemental project has recorded behavior");
+  assert.ok(
+    rows[index][0].includes(project.category),
+    "Supplemental project category",
+  );
+  assert.ok(
+    content.includes(
+      `https://github.com/${project.repository}/releases/tag/${encodeURIComponent(project.release)}`,
+    ),
+    "Observed release attribution",
+  );
+  if (!inventoryRevisions.has(project.id)) {
+    assertBehaviorContent(content, expected);
+    assert.match(content, /not ranked/);
+    assert.match(content, /Current release and compatibility may differ/);
+  }
+}
 const groundedAssessments = new Map(
   assessGroundedEvidence(pinned).assessments.map((entry) => [
     entry.addonId,
@@ -260,7 +302,14 @@ for (const entry of pinned.entries) {
       content,
       /current release has not been established by discovery/,
     );
-    assert.match(content, /No independent test recorded/);
+    assert.ok(
+      content.includes(
+        behavior[entry.addonId]?.runs.length
+          ? behavior[entry.addonId].label
+          : "No independent test recorded",
+      ),
+      "Grounded facts do not confer independent test evidence",
+    );
   }
 }
 assert.equal(

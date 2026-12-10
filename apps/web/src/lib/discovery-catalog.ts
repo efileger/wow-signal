@@ -2,7 +2,7 @@ import discoveryPointer from "../../../../evidence/discovery/published.json";
 import type discoveryShape from "../../../../evidence/discovery/github-topics-pilot.json";
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
 import { loadCatalog, sourceUrl } from "./catalog";
-import { loadBehavior } from "./behavior";
+import { behaviorProjects, loadBehavior } from "./behavior";
 import { loadGroundedCatalog } from "./grounded-catalog";
 
 import { playerProfile } from "./player-view";
@@ -64,6 +64,27 @@ export function loadDiscoveryCatalog() {
       inventoryComparison: true,
     });
   }
+  // Some independently evaluated projects have no discovery topics. Keep
+  // their observed identity separate from the topic sample and never rank them.
+  for (const project of behaviorProjects) {
+    if (projects.has(project.id) || !behavior[project.id]?.runs.length)
+      continue;
+    projects.set(project.id, {
+      id: project.id,
+      project: project.repository,
+      name: project.repository.split("/")[1],
+      link: sourceUrl(`https://github.com/${project.repository}`),
+      categories: [project.category],
+      topics: [],
+      aliases: [],
+      availability: "curated",
+      sources: [],
+      client: "unknown",
+      assessment: "Independent simulation · not ranked",
+      test: behavior[project.id].label,
+      inventoryComparison: false,
+    });
+  }
   const grounded = loadGroundedCatalog(
     new Map(
       catalog.assessments.map((entry) => [
@@ -85,6 +106,14 @@ export function loadDiscoveryCatalog() {
             ? entry.assessment
             : "Pinned release facts assessed · not ranked",
         grounded: evidence,
+        test: behavior[entry.id]?.runs.length
+          ? behavior[entry.id].label
+          : entry.test,
+        behavior:
+          !entry.inventoryComparison && behavior[entry.id]?.runs.length
+            ? behavior[entry.id]
+            : undefined,
+        behaviorProject: behaviorProjects.find(({ id }) => id === entry.id),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));

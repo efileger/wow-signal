@@ -36,7 +36,8 @@ const outcomeLabels = {
         {run.client.apiBuild && (
           <> · Client API source build {run.client.apiBuild}</>
         )}{" "}
-        · Revision <code>{run.revision.slice(0, 10)}</code>
+        {run.release && <> · Release {run.release}</>} · Revision{" "}
+        <code>{run.revision.slice(0, 10)}</code>
       </p>
       <p>
         <a href={sourceUrl(run.harness.sourceUrl)}>{run.harness.name}</a>{" "}
