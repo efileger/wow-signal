@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "methodVersion": "profession-leveling-task-v1",
+  "cohort": "evidence/professions/cohort-v1.json",
+  "provenance": {
+    "kind": "synthetic-control",
+    "clientInterface": 16001,
+    "recipeSourceBuild": "1.60.1.71139",
+    "recipeSourceDate": "2026-11-26",
+    "recipeSource": "https://raw.githubusercontent.com/cjber/skillup-forever/3fc5affdf7f067ae11c3cd215e8992beaa149735/Data/Recipes.lua",
+    "recipeSourceSha256": "1f28ec91291ad4f84c7e68561031f9c82e1e019dc9919d69e6923b3cee121a12",
+    "limitations": "Names, spell IDs, reagent quantities and outputs transcribed from the pinned add-on's declared beta DB2-derived data, not verified in client. Skill chances, recipe availability, quantities, starting inventory, prices (including vendor and resale), rank prerequisites and fees are constructed assumptions, not measured. No dated real realm market sample is available; no observed player outcomes.",
+    "recipeSourceRetrievedOn": "2026-12-10"
+  },
+  "scenarios": [
+    {
+      "id": "tailoring-intermediate",
+      "profession": "Tailoring",
+      "startSkill": 30,
+      "targetSkill": 32,
+      "rankCap": 75,
+      "characterLevel": 20,
+      "faction": "either",
+      "items": {
+        "2589": { "owned": 2, "available": 4, "price": 4 },
+        "2996": { "owned": 0, "available": 2, "price": 10 },
+        "2320": { "owned": 0, "available": 2, "price": 2 },
+        "2570": {
+          "owned": 0,
+          "available": 0,
+          "price": null,
+          "vendor": 11,
+          "conditionalAuction": 18,
+          "conditionalDisenchant": 14
+        }
+      },
+      "recipes": [
+        {
+          "id": 2963,
+          "name": "Bolt of Linen Cloth",
+          "known": true,
+          "minSkill": 1,
+          "chance": 0,
+          "reagents": { "2589": 2 },
+          "output": { "2996": 1 }
+        },
+        {
+          "id": 2387,
+          "name": "Linen Cloak",
+          "known": true,
+          "minSkill": 1,
+          "chance": 1,
+          "reagents": { "2996": 1, "2320": 1 },
+          "output": { "2570": 1 }
+        }
+      ],
+      "baseline": "buy-bolts",
+      "referenceScope": "Only two available recipes and two skill points. Enumerate making zero, one or two bolts before two cloaks; with no modeled sale for excess bolts, making more bolts cannot reduce cost for this fixed two-cloak task. This is a bounded model, not a global game optimum.",
+      "routes": [
+        {
+          "id": "buy-bolts",
+          "steps": [{ "craft": 2387, "count": 2 }],
+          "expected": {
+            "status": "feasible",
+            "crafts": 2,
+            "grossCopper": 24,
+            "vendorCopper": 22,
+            "netCopper": 2,
+            "ownedCopper": 0,
+            "economicCopper": 2,
+            "conditionalAuctionCopper": 36,
+            "minimumGain": 2,
+            "maximumGain": 2,
+            "expectedGain": 2,
+            "shopping": { "2996": 2, "2320": 2 },
+            "ownedUsed": {},
+            "consumed": { "2996": 2, "2320": 2 },
+            "conditionalDisenchantCopper": 28
+          }
+        },
+        {
+          "id": "one-bolt",
+          "steps": [
+            { "craft": 2963, "count": 1 },
+            { "craft": 2387, "count": 2 }
+          ],
+          "expected": {
+            "status": "feasible",
+            "crafts": 3,
+            "grossCopper": 14,
+            "vendorCopper": 22,
+            "netCopper": -8,
+            "ownedCopper": 8,
+            "economicCopper": 0,
+            "conditionalAuctionCopper": 36,
+            "minimumGain": 2,
+            "maximumGain": 2,
+            "expectedGain": 2,
+            "shopping": { "2996": 1, "2320": 2 },
+            "ownedUsed": { "2589": 2 },
+            "consumed": { "2589": 2, "2996": 2, "2320": 2 },
+            "conditionalDisenchantCopper": 28
+          }
+        },
+        {
+          "id": "craft-bolts",
+          "steps": [
+            { "craft": 2963, "count": 2 },
+            { "craft": 2387, "count": 2 }
+          ],
+          "expected": {
+            "status": "feasible",
+            "crafts": 4,
+            "grossCopper": 12,
+            "vendorCopper": 22,
+            "netCopper": -10,
+            "ownedCopper": 8,
+            "economicCopper": -2,
+            "conditionalAuctionCopper": 36,
+            "minimumGain": 2,
+            "maximumGain": 2,
+            "expectedGain": 2,
+            "shopping": { "2589": 2, "2320": 2 },
+            "ownedUsed": { "2589": 2 },
+            "consumed": { "2589": 4, "2996": 2, "2320": 2 },
+            "conditionalDisenchantCopper": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "enchanting-owned",
+      "profession": "Enchanting",
+      "startSkill": 10,
+      "targetSkill": 12,
+      "rankCap": 75,
+      "characterLevel": 20,
+      "faction": "either",
+      "items": {
+        "10940": { "owned": 1, "available": 3, "price": 6 },
+        "247786": { "owned": 0, "available": 2, "price": 12 }
+      },
+      "recipes": [
+        {
+          "id": 7420,
+          "name": "Enchant Chest - Inferior Stamina",
+          "known": true,
+          "minSkill": 1,
+          "chance": 0.5,
+          "reagents": { "10940": 1 },
+          "output": {}
+        },
+        {
+          "id": 7418,
+          "name": "Enchant Bracer - Inferior Stamina",
+          "known": true,
+          "minSkill": 1,
+          "chance": 1,
+          "reagents": { "247786": 1 },
+          "output": {}
+        }
+      ],
+      "baseline": "certain",
+      "referenceScope": "Compare the two fixed routes only. Four half-probability attempts give two expected skill points, not two guaranteed points. A guarantee in this model requires two certain crafts.",
+      "routes": [
+        {
+          "id": "certain",
+          "steps": [{ "craft": 7418, "count": 2 }],
+          "expected": {
+            "status": "feasible",
+            "crafts": 2,
+            "grossCopper": 24,
+            "vendorCopper": 0,
+            "netCopper": 24,
+            "ownedCopper": 0,
+            "economicCopper": 24,
+            "conditionalAuctionCopper": 0,
+            "minimumGain": 2,
+            "maximumGain": 2,
+            "expectedGain": 2,
+            "shopping": { "247786": 2 },
+            "ownedUsed": {},
+            "consumed": { "247786": 2 },
+            "conditionalDisenchantCopper": 0
+          }
+        },
+        {
+          "id": "uncertain",
+          "steps": [{ "craft": 7420, "count": 4 }],
+          "expected": {
+            "status": "unknown",
+            "crafts": 4,
+            "grossCopper": 18,
+            "vendorCopper": 0,
+            "netCopper": 18,
+            "ownedCopper": 6,
+            "economicCopper": 24,
+            "conditionalAuctionCopper": 0,
+            "minimumGain": 0,
+            "maximumGain": 4,
+            "expectedGain": 2,
+            "shopping": { "10940": 3 },
+            "ownedUsed": { "10940": 1 },
+            "consumed": { "10940": 4 },
+            "conditionalDisenchantCopper": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "cooking-rank",
+      "profession": "Cooking",
+      "startSkill": 74,
+      "targetSkill": 76,
+      "rankCap": 75,
+      "characterLevel": 20,
+      "faction": "either",
+      "training": {
+        "minSkill": 75,
+        "minCharacterLevel": 10,
+        "newCap": 150,
+        "fee": 20,
+        "available": true
+      },
+      "items": {
+        "2673": { "owned": 0, "available": 2, "price": 16 },
+        "2684": { "owned": 0, "available": 0, "price": null, "vendor": 20 }
+      },
+      "recipes": [
+        {
+          "id": 2541,
+          "name": "Coyote Steak",
+          "known": true,
+          "minSkill": 50,
+          "chance": 1,
+          "reagents": { "2673": 1 },
+          "output": { "2684": 1 }
+        }
+      ],
+      "baseline": "train-then-finish",
+      "referenceScope": "Only the selected recipe and rank step are allowed; two crafts and one training fee are necessary to reach the target.",
+      "routes": [
+        {
+          "id": "train-then-finish",
+          "steps": [
+            { "craft": 2541, "count": 1 },
+            { "train": true },
+            { "craft": 2541, "count": 1 }
+          ],
+          "expected": {
+            "status": "feasible",
+            "crafts": 2,
+            "grossCopper": 52,
+            "vendorCopper": 40,
+            "netCopper": 12,
+            "ownedCopper": 0,
+            "economicCopper": 12,
+            "conditionalAuctionCopper": 0,
+            "minimumGain": 2,
+            "maximumGain": 2,
+            "expectedGain": 2,
+            "shopping": { "2673": 2 },
+            "ownedUsed": {},
+            "consumed": { "2673": 2 },
+            "conditionalDisenchantCopper": 0
+          }
+        },
+        {
+          "id": "skip-rank",
+          "steps": [{ "craft": 2541, "count": 2 }],
+          "expected": {
+            "status": "infeasible",
+            "reason": "target skill not reached",
+            "minimumGain": 1,
+            "maximumGain": 1,
+            "expectedGain": 1,
+            "shopping": { "2673": 2 },
+            "ownedUsed": {},
+            "consumed": { "2673": 2 },
+            "crafts": 2,
+            "grossCopper": 32,
+            "vendorCopper": 40,
+            "netCopper": -8,
+            "ownedCopper": 0,
+            "economicCopper": -8,
+            "conditionalAuctionCopper": 0,
+            "conditionalDisenchantCopper": 0
+          }
+        }
+      ]
+    }
+  ]
+}
