@@ -14,6 +14,17 @@ describe("supplemental behavior catalog", () => {
       topics: ["wow-forever", "wow-addon", "utility"],
       client: "declared",
       availability: "seen",
+      latestRelease: {
+        status: "observed" as const,
+        id: 123,
+        tag: "v0.5.0",
+        publishedAt: "2026-12-10T00:00:00Z",
+        permalink: "https://github.com/renamed/Tidy/releases/tag/v0.5.0",
+        source: {
+          url: "https://api.github.com/repositories/1454614865/releases/latest",
+          observedAt: "2026-12-10T00:00:00Z",
+        },
+      },
     };
     const result = loadDiscoveryCatalog({
       ...pilot,
@@ -29,6 +40,7 @@ describe("supplemental behavior catalog", () => {
       client: "declared",
       availability: "seen",
       sources: project.sources,
+      latestRelease: project.latestRelease,
       assessment: "Independent simulation · not ranked",
       inventoryComparison: false,
       behavior: { status: "stale" },

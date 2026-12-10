@@ -7,9 +7,23 @@ import { loadGroundedCatalog } from "./grounded-catalog";
 
 import { playerProfile } from "./player-view";
 
+type DiscoveryRelease = {
+  source: { url: string; observedAt: string };
+} & (
+  | { status: "unavailable" }
+  | {
+      status: "observed";
+      id: number;
+      tag: string;
+      publishedAt: string;
+      permalink: string;
+    }
+);
+
 type DiscoverySnapshot = Omit<typeof discoveryShape, "projects"> & {
   projects: (Omit<(typeof discoveryShape)["projects"][number], "aliases"> & {
     aliases: string[];
+    latestRelease?: DiscoveryRelease;
   })[];
 };
 const snapshots = import.meta.glob<DiscoverySnapshot>(
@@ -31,6 +45,7 @@ export function loadDiscoveryCatalog(snapshot = discovery!) {
       project.id,
       {
         ...project,
+        latestRelease: project.latestRelease,
         aliases: project.aliases,
         name: project.project.split("/")[1],
         link: sourceUrl(`https://github.com/${project.project}`),
@@ -60,6 +75,7 @@ export function loadDiscoveryCatalog(snapshot = discovery!) {
       ],
       availability: existing?.availability ?? "curated",
       sources: existing?.sources ?? [],
+      latestRelease: existing?.latestRelease,
       client: entry.compatibility.status,
       assessment:
         entry.score === null
@@ -95,6 +111,7 @@ export function loadDiscoveryCatalog(snapshot = discovery!) {
       ],
       availability: existing?.availability ?? "curated",
       sources: existing?.sources ?? [],
+      latestRelease: existing?.latestRelease,
       client: existing?.client ?? "unknown",
       assessment: existing?.inventoryComparison
         ? existing.assessment

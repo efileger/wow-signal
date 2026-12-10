@@ -109,6 +109,92 @@ size before expanding far beyond this pilot. The comparison is synthetic,
 runs on loopback rather than production networking, and records no participant
 evidence or real provider coverage. No synthetic artifact was deployed.
 
+## Actual published catalog and unattended workload
+
+Replay the current checked-in pointers (no fixture expansion, no provider
+requests, no deploy) and measure the same scratch build and player journey:
+
+```sh
+node scripts/benchmark-catalog.mjs --published --browser
+```
+
+Omit `--browser` for data, build and raw/gzip artifact measurements alone.
+The benchmark verifies that every distinct active discovery/curated identity
+appears exactly once in static cards and in the index; it reports the actual
+input paths, evidence tiers and file sizes. Use `--published` without
+`--size` or `--discovery`, which intentionally generate synthetic records.
+
+On December 10, from exact evidence at main `3a442993`
+(December 9 inventory and discovery snapshots, November 30 grounded snapshot),
+the catalog contained **114 distinct projects**: 102 topic-discovered plus
+12 curated inventory projects, no overlapping IDs. Nine discovery records
+were not seen in the latest bounded search and retained prior observations.
+Four inventory rows were rankable, eight were incomplete/stale, three
+additional pinned release facts were assessed but not ranked, and 99 were
+discovered-only. This is evidence of real project coverage, not of 114 working
+installations or independently tested add-ons.
+
+| December 9 active inputs / December 10 replay               | Actual result                    |
+| ----------------------------------------------------------- | -------------------------------- |
+| Inventory snapshot / observations / discovery / grounded    | 23.76 / 60.38 / 71.66 / 31.09 kB |
+| All retained evidence (including history and fixtures)      | 732.93 kB                        |
+| Inventory assessment median / p95 (7 runs)                  | 0.60 / 1.72 ms                   |
+| Static artifact / single build                              | 481.43 kB / 2.39 s               |
+| Catalog pages / largest page                                | 3 / 92.68 kB                     |
+| First-page HTML raw / gzip                                  | 90.47 / 9.93 kB                  |
+| Search index raw / gzip                                     | 42.06 / 4.95 kB                  |
+| Cold search ready, loopback (one sample)                    | 286 ms                           |
+| Initial encoded resource bodies, loopback                   | 144.31 kB                        |
+| Cold search ready, 1.6 Mbit/s + 150 ms latency (one sample) | 1.55 s                           |
+| Professions category matches                                | 36                               |
+| Category filter median / slowest (7 runs)                   | 53.92 / 75.54 ms                 |
+| Name-within-category median / slowest (7 runs)              | 33.34 / 36.03 ms                 |
+| Real later-page project, sources, mobile overflow           | waylaid-value; opened; none      |
+| No-JS page navigation at 320 px                             | passed                           |
+
+Shared Linux Intel Xeon Platinum 8573C, four logical CPUs available,
+18.88 GB reported physical memory, Node 24.22.3, Chromium 156.0.8078.79,
+390×844 viewport. The cold throttled result uses Chromium network emulation
+against an uncompressed loopback HTTP server (200,000 bytes/s down/up and
+150 ms added latency); it is not a measurement of Cloudflare or a real
+mobile carrier. The resource body count includes the initial page, search
+index and other loaded local assets. The gzip figures are estimates from
+local compression. Seven filter samples include automation and two animation
+frames; this is a browser task check, not a representative-player study.
+
+Real hosted workload and delivery evidence:
+
+- [December 8 no-op](https://github.com/efileger/wow-signal/actions/runs/48163139057):
+  zero inventory and discovery requests, no updated pointers; workflow succeeded.
+- [December 9 scheduled refresh](https://github.com/efileger/wow-signal/actions/runs/48430833096):
+  27 inventory requests in 9.057 s and one changed revision; nine discovery
+  queries in 5.450 s, three new projects and nine not seen. Artifact
+  [16344804320](https://github.com/efileger/wow-signal/actions/runs/48430833096/artifacts/16344804320)
+  is 9,955 bytes compressed. Original method and manual inputs unchanged.
+  The required PR verify passed in 48 s; [#73](https://github.com/efileger/wow-signal/pull/73)
+  merged automatically. The observed scheduled start was 23:28 UTC despite
+  the configured 08:17 UTC cron; do not guarantee a precise update time.
+- [Main delivery](https://github.com/efileger/wow-signal/actions/runs/48431101320):
+  49 s verify, 23 s production, with exact public revision
+  `3a442993e5b2633a25e6f08468d13c739144e1d7` and 114-project HTTP contract
+  both passing. Hosted site artifact 56,727 bytes compressed.
+  Refresh run creation to completed production took 181 seconds, excluding
+  any schedule delay.
+
+The 27 core requests are 2.7% of the nominal 1,000/hour Actions token
+core quota, plus nine requests against the separate search rate limit
+(not proof of remaining provider quota). This is substantially below a full 60-request inventory
+scan **plus** nine discovery queries, but does not include an independently
+assessed release for each discovered item. The prior grounded refresh trial
+was 18 requests / 18.156 s for four pinned projects, two changed; an unchanged
+recheck consumed 12 requests. Do not extrapolate this baseline into full
+assessment of all 114 projects. The current static pages and scheduled
+Actions path remain appropriate; track actual changed-data and no-op runs,
+grounded calls, behavior-run costs and retained bytes. Rebenchmark before
+the metadata index reaches materially larger mobile transfer or after
+assessment depth changes. Deeper evidence and participant validation remain
+necessary before treating greater coverage as greater decision value.
+
 ## Provider and recovery budget
 
 A separate bounded sample of five existing collector endpoints for BetterBags (repository, up to five releases, pinned commit `a1116a1a583aaea382335be4a618217c2c9d0e65`, TOC, workflows) returned successfully via `gh api`. Wall times including CLI initialization were 366, 412, 404, 258 and 212 ms; the connected API reported a 15,000 request-per-hour core limit. This is not the quota of the Actions token. The existing collector makes five serial requests per entry, independently of whether the last revision changed. Using the measured sample mean (about 0.33 seconds/request), the modeled baseline is:
@@ -135,4 +221,4 @@ With a full daily checkpoint, the measured raw replay sizes imply about 50 MB, 0
 
 The existing twelve-entry production delivery [run 46294267970](https://github.com/efileger/wow-signal/actions/runs/46294267970) took 50 seconds for verify and 29 seconds for production on the hosted runner (no scale-artifact deployment attempted). Keep the existing 15-minute verification and 10-minute production timeouts and rollback gates. Reconsider CI or storage when observed refresh duration approaches those job budgets, retained snapshots exceed the repository's normal operating limits, or data cannot be safely published incrementally; reconsider a search service only when measured compact static browsing cannot serve the actual tasks. Monitor actual due counts, provider response times, individual asset sizes and real decision journeys before growing past the pilot.
 
-This is the independent baseline for [issue #43](https://github.com/efileger/wow-signal/issues/43). It does not establish a 100-real-entry operating catalog, discovery/assessment refresh performance, participant usability or a verified scale deployment. The compact category view and selected behavior-run costs are now measured; bounded result/detail navigation is now demonstrated with synthetic inputs. Rerun with the integrated #40–#42 assessment/discovery publication path and real 100-entry operating catalog before closing #43.
+These measurements support [issue #43](https://github.com/efileger/wow-signal/issues/43). The 100-project operating milestone and bounded static browsing now have actual discovery/inventory refresh, publication and real-catalog browser evidence; the 1,000 and 10,000 tests remain synthetic. Integrated unattended grounded/behavior assessment workload, recurring production budgets, public carrier transfer and actual participant decision value remain unproven.

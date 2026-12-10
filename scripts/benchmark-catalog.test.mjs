@@ -6,6 +6,7 @@ import {
   expandDiscoveryFixtures,
   discoveryScratchInputs,
   assertSyntheticDiscoveryRows,
+  publishedCoverage,
 } from "./benchmark-catalog.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
 import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
@@ -113,4 +114,62 @@ it("pins scratch discovery inputs after pointer rotation and refuses a build mis
   expect(() => assertSyntheticDiscoveryRows(html + html, fixture)).toThrow(
     /exactly once/,
   );
+});
+
+it("counts the real published union once and rejects missing or duplicated rows or index entries", () => {
+  const snapshot = { addons: [{ id: "github:1" }] };
+  const discovery = {
+    projects: [
+      { id: "github:1" },
+      { id: "github:2", availability: "not-seen" },
+    ],
+  };
+  const page = (id) =>
+    globalThis.Buffer.from(`<li data-discovery-row data-id="${id}"></li>`);
+  const pages = [page("github:1"), page("github:2")];
+  const index = [
+    { id: "github:1", assessment: "Assessed" },
+    { id: "github:2", assessment: "Discovered" },
+  ];
+  expect(publishedCoverage(snapshot, discovery, pages, index)).toEqual({
+    catalogEntries: 2,
+    discoveryProjects: 2,
+    curatedInventoryEntries: 1,
+    supplementalBehaviorProjects: 0,
+    overlap: 1,
+    notSeen: 1,
+    evidenceTiers: { Assessed: 1, Discovered: 1 },
+  });
+  const supplemental = [{ id: "github:2" }, { id: "github:3" }];
+  const withSupplemental = [...pages, page("github:3")];
+  const fullIndex = [...index, { id: "github:3", assessment: "Simulated" }];
+  expect(
+    publishedCoverage(
+      snapshot,
+      discovery,
+      withSupplemental,
+      fullIndex,
+      supplemental,
+    ),
+  ).toEqual({
+    catalogEntries: 3,
+    discoveryProjects: 2,
+    curatedInventoryEntries: 1,
+    supplementalBehaviorProjects: 2,
+    overlap: 2,
+    notSeen: 1,
+    evidenceTiers: { Assessed: 1, Discovered: 1, Simulated: 1 },
+  });
+  expect(() =>
+    publishedCoverage(snapshot, discovery, pages, index, supplemental),
+  ).toThrow(/render every actual/);
+  expect(() =>
+    publishedCoverage(snapshot, discovery, pages.slice(1), index),
+  ).toThrow(/render every actual/);
+  expect(() =>
+    publishedCoverage(snapshot, discovery, [...pages, pages[0]], index),
+  ).toThrow(/render every actual/);
+  expect(() =>
+    publishedCoverage(snapshot, discovery, pages, [index[0], index[0]]),
+  ).toThrow(/index every actual/);
 });
