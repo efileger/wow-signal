@@ -25,15 +25,19 @@ def summary(samples):
     return {"medianMs": round(statistics.median(samples), 2), "slowestMs": round(max(samples), 2), "runs": len(samples)}
 
 
-def measure_discovery(page, search):
+def measure_discovery(page, search, published=False):
     category = page.locator("#category")
     rows = page.locator("[data-discovery-row]")
-    count, target = page.evaluate("""async () => {
+    count, target = page.evaluate("""async published => {
       const entries = await (await fetch('/catalog/search.json')).json();
       const matching = entries.filter(row => row.categories.includes('professions'));
-      const target = matching.findLast(row => row.id.startsWith('synthetic:discovery:'));
+      const target = matching.findLast(row =>
+        (published ? !row.id.startsWith('synthetic:') : row.id.startsWith('synthetic:discovery:')) &&
+        matching.filter(other => other.terms.includes(row.name.toLowerCase())).length === 1 &&
+        (!published || (!row.notice && row.href.includes('/page/'))));
+      if (!target) throw new Error('No distinct profession project on a later catalog page');
       return [matching.length, target.name];
-    }""")
+    }""", published)
     assert rows.count() <= 40
     category_samples, query_samples = [], []
     stage = "reset controls"
@@ -95,6 +99,7 @@ def measure_discovery(page, search):
         failure = {"stage": stage, "message": "Playwright action timed out (30 seconds)"}
     return {
         "category": "professions",
+        "target": target,
         "categoryMatches": count,
         "categoryFilter": summary(category_samples) if category_samples else None,
         "nameWithinCategory": summary(query_samples) if query_samples else None,
@@ -104,7 +109,45 @@ def measure_discovery(page, search):
 
 
 
-def measure(directory, discovery=False):
+def search_ready(page, url):
+    started = time.perf_counter()
+    page.goto(url, wait_until="load")
+    search = page.locator("#search")
+    search.wait_for(state="visible")
+    return search, (time.perf_counter() - started) * 1000
+
+
+def initial_transfer(page):
+    # Browser Resource Timing includes the navigation and search metadata
+    # fetched before controls are shown. This is a local, uncompressed server.
+    return page.evaluate("""() => ({
+      encodedBodyBytes: [...performance.getEntriesByType('navigation'),
+        ...performance.getEntriesByType('resource')].reduce((n, entry) => n + entry.encodedBodySize, 0),
+      searchIndexBytes: performance.getEntriesByType('resource').find(entry =>
+        entry.name.endsWith('/catalog/search.json')).encodedBodySize
+    })""")
+
+
+def throttled_ready(browser, url):
+    # One cold run at 1.6 Mbps and 150 ms added latency; do not claim live
+    # CDN conditions or participant experience from this controlled sample.
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    try:
+        client = page.context.new_cdp_session(page)
+        client.send("Network.enable")
+        client.send("Network.setCacheDisabled", {"cacheDisabled": True})
+        client.send("Network.emulateNetworkConditions", {
+            "offline": False, "latency": 150,
+            "downloadThroughput": 200_000, "uploadThroughput": 200_000,
+        })
+        _, elapsed = search_ready(page, url)
+        return {"readyMs": round(elapsed, 2), "latencyMs": 150, "downloadBytesPerSecond": 200_000,
+                "samples": 1, **initial_transfer(page)}
+    finally:
+        page.close()
+
+
+def measure(directory, discovery=False, published=False):
     handler = functools.partial(QuietHandler, directory=directory)
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -113,17 +156,16 @@ def measure(directory, discovery=False):
                 browser = playwright.chromium.launch(executable_path="/usr/bin/chromium")
                 try:
                     page = browser.new_page(viewport={"width": 390, "height": 844})
-                    started = time.perf_counter()
-                    page.goto(f"http://127.0.0.1:{server.server_port}" + ("/catalog/" if discovery else "/"), wait_until="load")
-                    search = page.locator("#search")
-                    search.wait_for(state="visible")
-                    ready_ms = (time.perf_counter() - started) * 1000
+                    url = f"http://127.0.0.1:{server.server_port}" + ("/catalog/" if discovery else "/")
+                    search, ready_ms = search_ready(page, url)
                     if discovery:
                         return {
                             "browser": browser.version,
                             "viewport": "390x844",
                             "readyMs": round(ready_ms, 2),
-                            **measure_discovery(page, search),
+                            **({"initialTransfer": initial_transfer(page),
+                                "throttledCold": throttled_ready(browser, url)} if published else {}),
+                            **measure_discovery(page, search, published),
                             "horizontalOverflow": page.evaluate("document.documentElement.scrollWidth > innerWidth"),
                         }
                     rows = page.locator("[data-assessment-row]")
@@ -157,4 +199,4 @@ def measure(directory, discovery=False):
 
 
 if __name__ == "__main__":
-    print(json.dumps(measure(pathlib.Path(sys.argv[1]), "--discovery" in sys.argv)))
+    print(json.dumps(measure(pathlib.Path(sys.argv[1]), "--discovery" in sys.argv, "--published" in sys.argv)))
