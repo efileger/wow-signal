@@ -2,7 +2,19 @@ import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.
 import type pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
 import published from "../../../../evidence/grounded/published.json";
 
-const snapshots = import.meta.glob<{ default: typeof pilot }>(
+export interface AssessmentAttempt {
+  addonId: string;
+  attemptedAt: string;
+  status: "collected" | "unchanged" | "unavailable";
+  reason: string | null;
+  source: Source;
+}
+
+export type GroundedSnapshot = typeof pilot & {
+  assessmentAttempts?: AssessmentAttempt[];
+};
+
+const snapshots = import.meta.glob<{ default: GroundedSnapshot }>(
   "../../../../evidence/grounded/*.json",
   { eager: true },
 );
@@ -62,6 +74,28 @@ export interface GroundedView extends GroundedAssessment {
   relation: ReleaseRelation;
 }
 
+export const assessmentAttemptLabels = {
+  collected: "Release evidence collected",
+  unchanged: "Release evidence unchanged",
+  unavailable: "Assessment attempt unavailable",
+};
+
+function activeSnapshot() {
+  const snapshot =
+    snapshots[`../../../../evidence/grounded/${published.snapshot}`]?.default;
+  if (!snapshot) throw new Error("Missing published grounded snapshot");
+  return snapshot;
+}
+
+export function loadGroundedAttempts(snapshot = activeSnapshot()) {
+  return new Map(
+    (snapshot.assessmentAttempts ?? []).map((attempt) => [
+      attempt.addonId,
+      attempt,
+    ]),
+  );
+}
+
 export const releaseRelationLabels: Record<ReleaseRelation, string> = {
   "snapshot-match": "Matches the published inventory snapshot revision.",
   "different-revision":
@@ -74,10 +108,8 @@ export const releaseRelationLabels: Record<ReleaseRelation, string> = {
 // aliases. Only the separate inventory snapshot supplies known revisions.
 export function loadGroundedCatalog(
   knownRevisions: ReadonlyMap<string, string>,
-  snapshot = snapshots[`../../../../evidence/grounded/${published.snapshot}`]
-    ?.default,
+  snapshot = activeSnapshot(),
 ) {
-  if (!snapshot) throw new Error("Missing published grounded snapshot");
   const result = assessGroundedEvidence(snapshot) as {
     assessments: GroundedAssessment[];
   };
