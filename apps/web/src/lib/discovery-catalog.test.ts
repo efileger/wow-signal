@@ -69,7 +69,7 @@ describe("assessment attempt states", () => {
     attemptedAt: recent,
     reason,
     source: {
-      url: `https://api.github.com/repositories/${addonId.slice(7)}/releases/latest`,
+      url: `https://api.github.com/repositories/${addonId.slice(7)}${status === "unavailable" ? "/releases/latest" : "/commits/v1"}`,
       observedAt: recent,
     },
   });
