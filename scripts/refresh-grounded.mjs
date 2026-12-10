@@ -27,6 +27,7 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
   };
   const entries = [];
   const changed = [];
+  const collectionExceptions = [];
   for (const entry of previous.entries) {
     if (!ids.includes(entry.addonId)) {
       entries.push(entry);
@@ -48,7 +49,21 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
     };
     evidencePaths(identity);
     const path = `/repos/${identity.repository}`;
-    const release = await get(`${path}/releases/latest`);
+    const release = await get(`${path}/releases/latest`, true);
+    // A confirmed absence is not a malformed or failed provider request.
+    // Keep prior historical evidence and continue checking the rest of the cohort.
+    const retain = (reason) => {
+      entries.push(entry);
+      collectionExceptions.push({
+        addonId: entry.addonId,
+        reason,
+        source: release.source,
+      });
+    };
+    if (release.value === null) {
+      retain("No latest stable release available; retained historical pin.");
+      continue;
+    }
     const { tag_name: tag, published_at: publishedAt, assets } = release.value;
     assert.ok(
       typeof tag === "string" &&
@@ -64,7 +79,12 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
       .map(({ name }) => name)
       .filter((name) => name.toLowerCase().endsWith(".zip"))
       .sort();
-    assert.ok(assetNames.length > 0, "No release ZIP asset confirmed");
+    if (!assetNames.length) {
+      retain(
+        "Latest stable release has no ZIP asset; retained historical pin.",
+      );
+      continue;
+    }
     const revision = await get(`${path}/commits/${encodeURIComponent(tag)}`);
     const sha = revision.value?.sha;
     assert.match(sha, /^[a-f0-9]{40}$/);
@@ -94,7 +114,7 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
   }
   const snapshot = { ...previous, entries };
   const assessment = assessGroundedEvidence(snapshot, priorAssessment);
-  return { snapshot, assessment, changed, requests };
+  return { snapshot, assessment, changed, requests, collectionExceptions };
 }
 
 export async function prepareGroundedRefresh({
@@ -131,7 +151,7 @@ if (import.meta.main) {
       "Usage: node scripts/refresh-grounded.mjs <grounded-snapshot.json> [github:ID ...]",
     );
     const start = Date.now();
-    const { candidate, requests, changed, assessment } =
+    const { candidate, requests, changed, assessment, collectionExceptions } =
       await prepareGroundedRefresh({
         directory: ".cache/assessment",
         previous: JSON.parse(await readFile(path, "utf8")),
@@ -148,6 +168,7 @@ if (import.meta.main) {
         requests,
         durationMs: Date.now() - start,
         changed,
+        collectionExceptions,
         assessed: assessment.assessed,
         reused: assessment.reused,
         exceptions: assessment.assessments.flatMap(({ addonId, exceptions }) =>

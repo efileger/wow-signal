@@ -39,7 +39,11 @@ async function prepare() {
   return { previous, original, published, pointer, snapshot, due };
 }
 
-function provider(previous, due, { changedId, failPath } = {}) {
+function provider(
+  previous,
+  due,
+  { changedId, failPath, releaseUnavailableId, noZipId } = {},
+) {
   const paths = [];
   const changedSha = "c".repeat(40);
   const request = async (path, optional) => {
@@ -62,15 +66,22 @@ function provider(previous, due, { changedId, failPath } = {}) {
         private: false,
       };
     } else if (path === `${base}/releases/latest`) {
-      value = {
-        tag_name: changed ? "v-next" : entry.release.tag,
-        published_at: changed
-          ? new Date(due).toISOString()
-          : entry.release.publishedAt,
-        assets: entry.release.assetNames.map((name) => ({ name })),
-        draft: false,
-        prerelease: false,
-      };
+      expect(optional).toBe(true);
+      value =
+        entry.addonId === releaseUnavailableId
+          ? null
+          : {
+              tag_name: changed ? "v-next" : entry.release.tag,
+              published_at: changed
+                ? new Date(due).toISOString()
+                : entry.release.publishedAt,
+              assets:
+                entry.addonId === noZipId
+                  ? [{ name: "release.txt" }]
+                  : entry.release.assetNames.map((name) => ({ name })),
+              draft: false,
+              prerelease: false,
+            };
     } else if (
       path.startsWith(`${base}/commits/`) &&
       !path.includes("check-runs")
@@ -178,6 +189,65 @@ it("preserves the complete last-good inputs on a partial failure, then publishes
   expect(
     current.entries.filter(({ addonId }) => addonId !== changedId),
   ).toEqual(previous.entries.filter(({ addonId }) => addonId !== changedId));
+  expect(await readFile(snapshot, "utf8")).toEqual(original);
+  expect(JSON.parse(await readFile(pointer, "utf8"))).toEqual({
+    ...published,
+    snapshot: recovered.snapshot,
+    checkedAt: new Date(due).toISOString(),
+  });
+});
+
+it("retains the prior historical pins for confirmed missing releases or ZIP assets and publishes other completed changes", async () => {
+  const { previous, pointer, published, original, snapshot, due } =
+    await prepare();
+  const [missing, noZip, changed] = previous.entries;
+  const { request, paths } = provider(previous, due, {
+    releaseUnavailableId: missing.addonId,
+    noZipId: noZip.addonId,
+    changedId: changed.addonId,
+  });
+  const recovered = await refreshPublishedGrounded({
+    directory,
+    request,
+    now: () => due,
+  });
+  expect(recovered).toMatchObject({
+    updated: true,
+    requests: previous.entries.length * 3 + 1,
+    changed: [changed.addonId],
+    assessed: 1,
+    reused: previous.entries.length - 1,
+    collectionExceptions: [
+      {
+        addonId: missing.addonId,
+        reason: "No latest stable release available; retained historical pin.",
+        source: {
+          url: `https://api.github.com/repos/${missing.repository}/releases/latest`,
+        },
+      },
+      {
+        addonId: noZip.addonId,
+        reason:
+          "Latest stable release has no ZIP asset; retained historical pin.",
+        source: {
+          url: `https://api.github.com/repos/${noZip.repository}/releases/latest`,
+        },
+      },
+    ],
+  });
+  for (const entry of [missing, noZip]) {
+    expect(
+      paths.filter((path) => path.startsWith(`/repos/${entry.repository}/`)),
+    ).toEqual([`/repos/${entry.repository}/releases/latest`]);
+  }
+  const current = JSON.parse(
+    await readFile(join(directory, recovered.snapshot), "utf8"),
+  );
+  expect(
+    current.entries.filter(({ addonId }) => addonId !== changed.addonId),
+  ).toEqual(
+    previous.entries.filter(({ addonId }) => addonId !== changed.addonId),
+  );
   expect(await readFile(snapshot, "utf8")).toEqual(original);
   expect(JSON.parse(await readFile(pointer, "utf8"))).toEqual({
     ...published,

@@ -37,6 +37,7 @@ export async function refreshPublishedGrounded({
       updated: false,
       requests: 0,
       changed: [],
+      collectionExceptions: [],
       assessed: 0,
       reused: priorAssessment.assessments.length,
     };
@@ -88,6 +89,7 @@ export async function refreshPublishedGrounded({
     requests: result.requests,
     durationMs: Date.now() - start,
     changed: result.changed,
+    collectionExceptions: result.collectionExceptions,
     assessed: result.assessment.assessed,
     reused: result.assessment.reused,
     exceptions: result.assessment.assessments.flatMap(

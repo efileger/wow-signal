@@ -126,10 +126,12 @@ snapshot=$(node -p 'require("./evidence/grounded/published.json").snapshot')
 node --use-env-proxy scripts/refresh-grounded.mjs "evidence/grounded/$snapshot"
 ```
 
-Each selected entry uses three serialized GitHub requests: confirm public
+Each selected entry uses up to three serialized GitHub requests: confirm public
 repository identity by stable numeric ID (resolving renamed or transferred
-repositories without following redirects), read the latest stable release (rejecting it if there
-are no ZIP assets), and resolve its tag to a commit. Asset names identify
+repositories without following redirects), read the latest stable release,
+and resolve its tag to a commit when a ZIP asset exists. A missing release
+(404) or a stable release without a ZIP retains the prior historical pin
+and reports a dated collection exception without blocking other entries. Asset names identify
 provider metadata, not the binary contents or same-name reuploads. A changed release or repository path collects the three additional pinned
 sources; unchanged entries preserve their evidence and
 assessment dates. The previous snapshot is replayed locally to validate the
@@ -159,7 +161,10 @@ unchanged repeat on the same day makes no requests. Changed releases replace
 only their pinned sources; the wrapper replays the evidence before writing a
 new immutable snapshot and pointer. Assessment exceptions appear in the
 candidate metrics; they do not establish compatibility, behavior or score.
-A provider or malformed response failure preserves the last complete grounded
-snapshot and aborts the overall workflow before publication. Replaying the
+A confirmed missing stable release or ZIP asset is a collection exception:
+its historical pin stays unchanged and other entries may publish. A provider
+error, malformed response, or public identity mismatch instead preserves the
+last complete grounded snapshot and aborts the overall workflow before
+publication. Replaying the
 wrapper locally edits the active pointer; use the manual scratch command
 above for a non-publishing trial.
