@@ -63,7 +63,7 @@ See the [v0.2 launch observations](../../evidence/observations/inventory-launch-
 
 The [independent fixtures](../../evidence/fixtures/README.md) test the calculations and evidence contract using the checked-in snapshot and synthetic cases; run `npm run test:unit`. See [issue #10](https://github.com/efileger/wow-signal/issues/10) for the accepted calibration and its in-game validation gaps. Use the [repeatable refresh cycle](refresh.md) to prepare and review newer snapshots. See [independent behavior evidence](behavior-evidence.md) for simulated-run publication and the manual in-client verification protocol.
 
-The [grounded fact pilot](grounded-assessment.md) replays revision-pinned manifest, README and provider check-run evidence for inventory, profession and quest tasks. Its documented signals are separate from the scored comparison.
+The [dedicated grounded assessment pipeline](grounded-assessment.md#dedicated-daily-assessment) evaluates up to ten add-ons per day and replays revision-pinned manifest, README and provider check-run evidence for inventory, profession and quest tasks. Its documented signals are separate from the scored comparison.
 
 ## Compare add-ons by player need
 
