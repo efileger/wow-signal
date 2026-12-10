@@ -1,0 +1,88 @@
+name: Grounded assessment
+
+on:
+  schedule:
+    - cron: "47 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+# Both data publishers use this group to avoid racing the strict main gate.
+concurrency:
+  group: inventory-evidence-refresh
+  cancel-in-progress: false
+
+jobs:
+  assess:
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Collect and replay due assessments
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "Assessing from $(git rev-parse HEAD)"
+          node scripts/assess-discovered-published.mjs | tee "$RUNNER_TEMP/grounded-assessment.json"
+      - name: Prepare candidate artifact
+        id: candidate
+        run: |
+          if git diff --quiet -- evidence/grounded/published.json; then
+            echo 'No assessment due.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          grounded=$(node -p 'JSON.parse(require("fs").readFileSync("evidence/grounded/published.json")).snapshot')
+          [[ "$grounded" =~ ^(pilot|refresh)-[a-zA-Z0-9-]+\.json$ ]]
+          mkdir -p "$RUNNER_TEMP/candidate/grounded"
+          cp evidence/grounded/published.json "evidence/grounded/$grounded" "$RUNNER_TEMP/candidate/grounded/"
+          cp "$RUNNER_TEMP/grounded-assessment.json" "$RUNNER_TEMP/candidate/"
+          echo 'updated=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.candidate.outputs.updated == 'true'
+        with:
+          name: grounded-assessment-candidate
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+      - name: Publish through required verification
+        if: steps.candidate.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.EVIDENCE_PUBLISH_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo 'Publication identity unavailable; verified replay candidate retained as artifact.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          branch=automation/grounded-assessment
+          pending=$(gh pr list --head "$branch" --state open --json number --jq 'length')
+          if [[ "$pending" != 0 ]]; then
+            echo 'Previous assessment PR remains open; inspect its verification before retrying.' >&2
+            exit 1
+          fi
+          git switch -c "$branch"
+          grounded=$(node -p 'JSON.parse(require("fs").readFileSync("evidence/grounded/published.json")).snapshot')
+          [[ "$grounded" =~ ^(pilot|refresh)-[a-zA-Z0-9-]+\.json$ ]]
+          git add -- evidence/grounded/published.json "evidence/grounded/$grounded"
+          git -c user.name='WoW Signal evidence' -c user.email='wow-signal-evidence@users.noreply.github.com' commit -m 'chore: refresh grounded assessments'
+          gh auth setup-git
+          git push origin "$branch"
+          pr=$(gh pr create --base main --head "$branch" --title 'chore: refresh grounded assessments' --body 'Automated release-pinned grounded assessment refresh; original manual judgments and method retained. Required verify check must pass. Tracks #80 and #42.')
+          for _ in {1..12}; do
+            if gh pr checks "$pr" --required --json name --jq '.[].name' | grep -qx verify; then break; fi
+            sleep 10
+          done
+          gh pr checks "$pr" --required --watch --interval 15
+          gh pr merge "$pr" --merge --delete-branch --match-head-commit "$(git rev-parse HEAD)"
