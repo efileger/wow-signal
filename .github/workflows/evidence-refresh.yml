@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          # A queued run must collect from the trunk after the other publisher.
+          ref: main
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -34,13 +36,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          echo "Collecting from $(git rev-parse HEAD)"
           node scripts/refresh-published.mjs | tee "$RUNNER_TEMP/refresh.json"
           node scripts/refresh-discovery-published.mjs | tee "$RUNNER_TEMP/discovery-refresh.json"
-          node scripts/refresh-grounded-published.mjs | tee "$RUNNER_TEMP/grounded-refresh.json"
       - name: Prepare candidate artifact
         id: candidate
         run: |
-          if git diff --quiet -- evidence/published.json evidence/discovery/published.json evidence/grounded/published.json; then
+          if git diff --quiet -- evidence/published.json evidence/discovery/published.json; then
             echo 'No evidence due.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -48,16 +50,12 @@ jobs:
           [[ "$snapshot" == snapshots/inventory-*.json ]]
           discovery=$(node -p 'JSON.parse(require("fs").readFileSync("evidence/discovery/published.json")).snapshot')
           [[ "$discovery" == github-topics-*.json ]]
-          grounded=$(node -p 'JSON.parse(require("fs").readFileSync("evidence/grounded/published.json")).snapshot')
-          [[ "$grounded" =~ ^(pilot|refresh)-[a-zA-Z0-9-]+\.json$ ]]
-          mkdir -p "$RUNNER_TEMP/candidate/snapshots" "$RUNNER_TEMP/candidate/discovery" "$RUNNER_TEMP/candidate/grounded"
+          mkdir -p "$RUNNER_TEMP/candidate/snapshots" "$RUNNER_TEMP/candidate/discovery"
           cp evidence/published.json "$RUNNER_TEMP/candidate/"
           cp "evidence/$snapshot" "$RUNNER_TEMP/candidate/$snapshot"
           cp "$RUNNER_TEMP/refresh.json" "$RUNNER_TEMP/candidate/"
           cp evidence/discovery/published.json "evidence/discovery/$discovery" "$RUNNER_TEMP/candidate/discovery/"
           cp "$RUNNER_TEMP/discovery-refresh.json" "$RUNNER_TEMP/candidate/"
-          cp evidence/grounded/published.json "evidence/grounded/$grounded" "$RUNNER_TEMP/candidate/grounded/"
-          cp "$RUNNER_TEMP/grounded-refresh.json" "$RUNNER_TEMP/candidate/"
           echo 'updated=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.candidate.outputs.updated == 'true'
@@ -90,15 +88,10 @@ jobs:
           if ! git diff --quiet -- evidence/discovery/published.json; then
             git add -- evidence/discovery/published.json "evidence/discovery/$discovery"
           fi
-          grounded=$(node -p 'JSON.parse(require("fs").readFileSync("evidence/grounded/published.json")).snapshot')
-          [[ "$grounded" =~ ^(pilot|refresh)-[a-zA-Z0-9-]+\.json$ ]]
-          if ! git diff --quiet -- evidence/grounded/published.json; then
-            git add -- evidence/grounded/published.json "evidence/grounded/$grounded"
-          fi
           git -c user.name='WoW Signal evidence' -c user.email='wow-signal-evidence@users.noreply.github.com' commit -m 'chore: refresh catalog evidence'
           gh auth setup-git
           git push origin "$branch"
-          pr=$(gh pr create --base main --head "$branch" --title 'chore: refresh catalog evidence' --body 'Automated provider-only refresh; original judgments and method retained. Required verify check must pass. Tracks #40, #41 and #42.')
+          pr=$(gh pr create --base main --head "$branch" --title 'chore: refresh catalog evidence' --body 'Automated provider-only refresh; original judgments and method retained. Required verify check must pass. Tracks #40 and #41.')
           # A legitimate publisher identity must trigger the normal PR checks.
           for _ in {1..12}; do
             if gh pr checks "$pr" --required --json name --jq '.[].name' | grep -qx verify; then break; fi

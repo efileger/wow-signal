@@ -1,6 +1,6 @@
 # Replay grounded catalog signals
 
-The `grounded-facts-v1` assessment is an offline, deterministic pilot separate
+The `grounded-facts-v1` assessment is an offline, deterministic method separate
 from the manually calibrated v0.1/v0.2 inventory score. It identifies documented
 player-task topics and shared engineering facts, not feature implementation,
 default behavior, compatibility observed in the client, or an overall quality
@@ -113,12 +113,12 @@ separate.
 Run `npm run test:unit` to exercise the pinned samples, selective replay,
 missing/stale/conflicting evidence, collection failure behavior and release
 identity joins. The discovery artifact contract checks row identity, pinned
-revision, relation and visible evidence. Unattended delivery of changed signals and representative-player calibration remain part of
+revision, relation and visible evidence. Further task-profile coverage, scoring calibration and representative-player validation remain part of
 [issue #42](https://github.com/efileger/wow-signal/issues/42).
 
 ## Refresh released pins
 
-From the repository root, check the existing reviewed cohort with a read-only
+From the repository root, check currently pinned entries with a read-only
 `GITHUB_TOKEN`; optional stable IDs restrict the run to selected entries:
 
 ```sh
@@ -152,19 +152,55 @@ and delivery workflow. The original pilot remains available for replay.
 Discovery still does not establish the current release or independent client
 behavior.
 
-The ordinary [Evidence refresh workflow](refresh.md) also runs
-`node scripts/refresh-grounded-published.mjs` on the four reviewed entries.
-The active pointer's `refreshDays` (one UTC calendar day) and `checkedAt`
-control the release-check cadence. A successful unchanged check advances
-only that separate check date, not the snapshot or assessment dates. An
-unchanged repeat on the same day makes no requests. Changed releases replace
-only their pinned sources; the wrapper replays the evidence before writing a
-new immutable snapshot and pointer. Assessment exceptions appear in the
-candidate metrics; they do not establish compatibility, behavior or score.
-A confirmed missing stable release or ZIP asset is a collection exception:
-its historical pin stays unchanged and other entries may publish. A provider
-error, malformed response, or public identity mismatch instead preserves the
-last complete grounded snapshot and aborts the overall workflow before
-publication. Replaying the
-wrapper locally edits the active pointer; use the manual scratch command
-above for a non-publishing trial.
+## Dedicated daily assessment
+
+The **Grounded assessment** workflow runs daily at 09:47 UTC, or by manual
+dispatch from `main`. It is separate from [Evidence refresh](refresh.md):
+assessment failure cannot prevent ordinary inventory or discovery refresh.
+Both workflows serialize publication and use the existing scoped publisher
+identity, required verification, and production delivery; no new service or
+credential is required.
+
+The initial budget is up to ten distinct repository identities per UTC day.
+Previously unattempted, eligible discoveries and older pinned evidence are
+selected deterministically. New projects must be seen, declare Forever, and
+have a supported task profile (inventory, professions or quests); projects
+with a sampled release are preferred. Older attempts normally become due
+after seven UTC days; a newer observed changed release tag can make a prior
+pin due sooner. An unsupported category remains discovered. A candidate records each selected
+identity's latest dated attempt and outcome, including expected source
+absence or ambiguity. Previous snapshot bytes remain available for replay.
+The same-day repeat does not request provider data, change assessment dates
+or publish a second batch. Review the reported counts of attempts, new or
+changed pins, reuse, exceptions, requests and duration rather than treating
+each attempted identity as a new score.
+
+The batch resolves public stable repository identity, current stable
+release metadata and exact commit, and selects a pinned source manifest
+only when it can do so unambiguously: preserve a prior reviewed regular
+manifest path, otherwise select a single regular TOC or unique explicit
+Forever/Camelot variant in a complete bounded tree. At most seven serial
+provider requests per selected identity (70 per full batch). This does not
+install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
+scores remain separate; the current v0.2 manual score is unchanged. A
+missing release or unambiguous manifest is an assessment exception, while
+transport, rate-limit or malformed provider responses abort before
+publication and preserve the last complete snapshot.
+
+Check the hosted **Grounded assessment** run, candidate artifact, data-only
+PR and resulting main Delivery run. The artifact contains the pointer,
+immutable snapshot and run metrics. Recovery uses the existing protected
+publication and rollback procedure. A manual run on the same UTC day
+after successful publication is a no-op; retry a failed collection after
+the reported provider reset. To exercise the full batch in a disposable
+checkout with read-only repository access:
+
+```sh
+node --use-env-proxy scripts/assess-discovered-published.mjs
+```
+
+This command edits the active grounded pointer and writes a new snapshot on
+success. Do not use it to alter a production working tree outside the reviewed
+publication path. Increase the ten-project budget only after measuring
+successful hosted batches, provider capacity, exceptions, independent
+assessment quality and publication time. See [#80](https://github.com/efileger/wow-signal/issues/80).

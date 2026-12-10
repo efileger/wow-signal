@@ -98,6 +98,9 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
       entries.push(entry);
       continue;
     }
+    // This manual path refreshes the known manifest directly, without
+    // re-traversing a tree. Do not carry an old tree-selection proof forward.
+    delete identity.manifestTree;
     const refreshed = await collectGroundedEvidence(
       [
         {

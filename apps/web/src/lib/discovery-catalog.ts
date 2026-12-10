@@ -3,7 +3,11 @@ import type discoveryShape from "../../../../evidence/discovery/github-topics-pi
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
 import { loadCatalog, sourceUrl } from "./catalog";
 import { behaviorProjects, loadBehavior } from "./behavior";
-import { loadGroundedCatalog } from "./grounded-catalog";
+import {
+  loadGroundedCatalog,
+  loadGroundedAttempts,
+  type GroundedSnapshot,
+} from "./grounded-catalog";
 
 import { playerProfile } from "./player-view";
 
@@ -34,7 +38,10 @@ const discovery =
   snapshots[`../../../../evidence/discovery/${discoveryPointer.snapshot}`];
 if (!discovery) throw new Error("Missing published discovery snapshot");
 
-export function loadDiscoveryCatalog(snapshot = discovery!) {
+export function loadDiscoveryCatalog(
+  snapshot = discovery!,
+  groundedSnapshot?: GroundedSnapshot,
+) {
   const catalog = loadCatalog();
   const behavior = loadBehavior(catalog);
   const profiles = new Map(
@@ -127,20 +134,35 @@ export function loadDiscoveryCatalog(snapshot = discovery!) {
         entry.revision.value.sha,
       ]),
     ),
+    groundedSnapshot,
   );
+  const attempts = loadGroundedAttempts(groundedSnapshot);
   const entries = [...projects.values()]
     .map((entry) => {
       const evidence = grounded.get(entry.id);
+      const attempt = attempts.get(entry.id);
+      // Never replace the owner's manual inventory judgment or independent
+      // simulation label with a collection attempt or a documentation signal.
+      const assessment =
+        entry.inventoryComparison || behavior[entry.id]?.runs.length
+          ? entry.assessment
+          : evidence?.tier === "assessed"
+            ? attempt?.status === "unavailable"
+              ? "Pinned release facts assessed · refresh unavailable · not ranked"
+              : "Pinned release facts assessed · not ranked"
+            : evidence
+              ? "Reviewed release · assessment incomplete"
+              : attempt
+                ? "Assessment attempted · evidence unavailable"
+                : entry.assessment;
       return {
         ...entry,
         name: entry.inventoryComparison
           ? entry.name
           : (evidence?.name ?? entry.name),
-        assessment:
-          entry.inventoryComparison || evidence?.tier !== "assessed"
-            ? entry.assessment
-            : "Pinned release facts assessed · not ranked",
+        assessment,
         grounded: evidence,
+        assessmentAttempt: attempt,
         test: behavior[entry.id]?.runs.length
           ? behavior[entry.id].label
           : entry.test,

@@ -12,6 +12,7 @@ import {
 } from "@lucide/astro";
 import { evidenceDate, sourceUrl } from "../lib/catalog";
 import GroundedReleaseEvidence from "./GroundedReleaseEvidence.astro";
+import { assessmentAttemptLabels } from "../lib/grounded-catalog";
 import BehaviorSummary from "./BehaviorSummary.astro";
 import BehaviorEvidence from "./BehaviorEvidence.astro";
 import type { DiscoveryCatalog } from "../lib/discovery-catalog";
@@ -72,12 +73,14 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       <p class="evidence-note">
         <Info size={18} aria-hidden="true" focusable="false" />{" "}
         <span>
-          Projects marked discovered only have no release assessment. A Forever
-          topic is an author declaration, not proof that the add-on works.
-          Pinned release facts describe a specific revision, not a current
-          quality rating. A sampled GitHub release is not a pinned revision or
-          verified installation. Simulated test results are not in-game
-          observations.
+          Automated assessment initially covers inventory, professions and
+          quests. Projects marked discovered only have no release assessment
+          yet. Attempted or incomplete assessments distinguish missing evidence
+          from work not yet assessed. A Forever topic is an author declaration,
+          not proof that the add-on works. Pinned release facts describe a
+          specific revision, not a current quality rating. A sampled GitHub
+          release is not a pinned revision or verified installation. Simulated
+          test results are not in-game observations.
         </span>
       </p>
       <p class="freshness icon-label">
@@ -220,6 +223,36 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
                 <BehaviorSummary evidence={entry.behavior} />
                 <BehaviorEvidence evidence={entry.behavior} />
               </details>
+            )}
+            {entry.assessmentAttempt && (
+              <p
+                data-assessment-attempt-id={entry.id}
+                data-assessment-attempt-status={entry.assessmentAttempt.status}
+                data-assessment-attempt-at={entry.assessmentAttempt.attemptedAt}
+              >
+                <strong>
+                  {assessmentAttemptLabels[entry.assessmentAttempt.status]}
+                </strong>{" "}
+                ·{" "}
+                <time datetime={entry.assessmentAttempt.attemptedAt}>
+                  {evidenceDate(entry.assessmentAttempt.attemptedAt)}
+                </time>
+                .
+                {entry.assessmentAttempt.reason && (
+                  <>
+                    {" "}
+                    <span data-assessment-attempt-reason>
+                      {entry.assessmentAttempt.reason}
+                    </span>
+                    .
+                  </>
+                )}{" "}
+                <a href={sourceUrl(entry.assessmentAttempt.source.url)}>
+                  Attempt source · observed{" "}
+                  {evidenceDate(entry.assessmentAttempt.source.observedAt)}
+                </a>
+                . Not an in-game validation.
+              </p>
             )}
             {entry.grounded && (
               <GroundedReleaseEvidence evidence={entry.grounded} />

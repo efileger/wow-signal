@@ -265,9 +265,11 @@ const observations = JSON.parse(
     "utf8",
   ),
 );
-const behavior = await loadBehaviorContract(
-  assessEvidence(publishedInventory, observations),
+const manualAssessment = assessEvidence(publishedInventory, observations);
+const manualById = new Map(
+  manualAssessment.assessments.map((entry) => [entry.addonId, entry]),
 );
+const behavior = await loadBehaviorContract(manualAssessment);
 for (const project of behaviorProjects) {
   const index = ids.indexOf(project.id);
   assert.notEqual(index, -1, "Supplemental project is included");
@@ -302,6 +304,116 @@ const groundedAssessments = new Map(
     entry,
   ]),
 );
+const attempts = new Map(
+  (pinned.assessmentAttempts ?? []).map((attempt) => [
+    attempt.addonId,
+    attempt,
+  ]),
+);
+assert.equal(
+  attempts.size,
+  (pinned.assessmentAttempts ?? []).length,
+  "Unique assessment attempt IDs",
+);
+const attemptLabels = {
+  collected: "Release evidence collected",
+  unchanged: "Release evidence unchanged",
+  unavailable: "Assessment attempt unavailable",
+};
+const escaped = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
+const displayDate = (value) =>
+  new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(value));
+for (const [position, id] of ids.entries()) {
+  const content = html.slice(
+    rows[position].index,
+    rows[position + 1]?.index ?? html.length,
+  );
+  const attempt = attempts.get(id);
+  const assessment = groundedAssessments.get(id);
+  const attr = content.match(
+    /<p\b[^>]*data-assessment-attempt-id="([^"]+)"[^>]*data-assessment-attempt-status="([^"]+)"[^>]*data-assessment-attempt-at="([^"]+)"[^>]*>(.*?)<\/p>/s,
+  );
+  if (attempt) {
+    assert.deepEqual(
+      attr?.slice(1, 4),
+      [id, attempt.status, attempt.attemptedAt],
+      "Exact attempt identity, status and date",
+    );
+    const details = attr[4];
+    assert.ok(
+      details.includes(attemptLabels[attempt.status]),
+      "Attempt status visible",
+    );
+    assert.ok(details.includes(`datetime="${attempt.attemptedAt}"`));
+    assert.ok(
+      details.includes(displayDate(attempt.attemptedAt)),
+      "Attempt date visible",
+    );
+    assert.ok(
+      details.includes(`href="${escaped(new URL(attempt.source.url).href)}"`),
+      "Attempt source attribution",
+    );
+    assert.ok(
+      details.includes(displayDate(attempt.source.observedAt)),
+      "Source observation date visible",
+    );
+    const reason = details.match(
+      /<span\b[^>]*data-assessment-attempt-reason[^>]*>([^<]*)<\/span>/,
+    )?.[1];
+    assert.equal(
+      reason,
+      attempt.reason ? escaped(attempt.reason) : undefined,
+      "Visible and safely escaped attempt reason",
+    );
+    assert.ok(details.includes("Not an in-game validation."));
+  } else assert.equal(attr, null, "No fabricated assessment attempt");
+  const manual = manualById.get(id);
+  if (manual) {
+    assert.equal(
+      searchById.get(id).assessment,
+      manual.score === null
+        ? "Inventory assessment incomplete or stale"
+        : "Assessed for simple bags and search",
+      "Grounded attempts do not replace the manual inventory tier",
+    );
+  } else {
+    const expected = behavior[id]?.runs.length
+      ? "Independent simulation · not ranked"
+      : assessment?.tier === "assessed"
+        ? attempt?.status === "unavailable"
+          ? "Pinned release facts assessed · refresh unavailable · not ranked"
+          : "Pinned release facts assessed · not ranked"
+        : assessment
+          ? "Reviewed release · assessment incomplete"
+          : attempt
+            ? "Assessment attempted · evidence unavailable"
+            : "Discovered · not assessed";
+    assert.equal(
+      searchById.get(id).assessment,
+      expected,
+      "Search and card preserve the exact assessment/attempt tier",
+    );
+  }
+}
+assert.equal(
+  [...html.matchAll(/data-assessment-attempt-id=/g)].length,
+  attempts.size,
+  "Each recorded attempt joins to exactly one catalog identity",
+);
 for (const entry of pinned.entries) {
   const assessment = groundedAssessments.get(entry.addonId);
   const index = ids.indexOf(entry.addonId);
@@ -324,17 +436,6 @@ for (const entry of pinned.entries) {
   if (assessment.tier === "assessed") assert.match(content, /README line \d+/);
   else assert.doesNotMatch(content, /README line \d+/);
   if (known === undefined) {
-    if (assessment.tier === "assessed")
-      assert.match(content, /Pinned release facts assessed · not ranked/);
-    else
-      assert.ok(
-        content.includes(
-          behavior[entry.addonId]?.runs.length
-            ? "Independent simulation · not ranked"
-            : "Discovered · not assessed",
-        ),
-        "Discoveries without assessed pinned facts preserve independent evidence tier",
-      );
     assert.match(
       content,
       /current release has not been established by discovery/,
@@ -354,7 +455,6 @@ assert.equal(
   pinned.entries.length,
   "No grounded facts attached to unassessed projects",
 );
-assert.match(html, /Discovered · not assessed/);
 assert.match(
   html,
   /Assessed for simple bags and search|Inventory assessment incomplete or stale/,

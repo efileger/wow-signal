@@ -1,0 +1,458 @@
+import { Buffer } from "node:buffer";
+import {
+  mkdtemp,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, expect, it } from "vitest";
+import { refreshGroundedEvidence } from "./refresh-grounded.mjs";
+import pilot from "../evidence/grounded/pilot-2026-11-29.json" with { type: "json" };
+import {
+  assessDiscoveredPublished,
+  selectAssessmentCandidates,
+  selectManifest,
+} from "./assess-discovered-published.mjs";
+import {
+  assessGroundedEvidence,
+  validateAssessmentAttempts,
+} from "./grounded-assessment.mjs";
+
+const checkedAt = new Date(
+  Math.max(
+    ...pilot.entries.map((e) => Date.parse(e.revisionSource.observedAt)),
+  ),
+).toISOString();
+const due = Date.parse(checkedAt) + 86_400_000;
+const project = (id, options = {}) => ({
+  id: `github:${id}`,
+  project: `owner/addon-${id}`,
+  client: "declared",
+  categories: ["professions"],
+  availability: "seen",
+  ...options,
+});
+const blob = (path, mode = "100644") => ({ path, type: "blob", mode });
+const shaFor = (id) => Number(id).toString(16).padStart(40, "0");
+const discoveryOf = (projects) => ({
+  schemaVersion: 1,
+  provider: "github-topics",
+  projects,
+});
+const json = async (path) => JSON.parse(await readFile(path, "utf8"));
+let root;
+afterEach(async () => {
+  if (root) await rm(root, { recursive: true, force: true });
+});
+async function prepare(projects, previous = pilot) {
+  root = await mkdtemp(join(tmpdir(), "daily-assessment-"));
+  const directory = join(root, "grounded");
+  const discoveryDirectory = join(root, "discovery");
+  await mkdir(directory);
+  await mkdir(discoveryDirectory);
+  const snapshot = join(directory, "pilot-test.json");
+  const pointer = join(directory, "published.json");
+  const original = JSON.stringify(previous);
+  const published = { snapshot: "pilot-test.json", checkedAt, refreshDays: 1 };
+  await writeFile(snapshot, original);
+  await writeFile(pointer, JSON.stringify(published));
+  await writeFile(
+    join(discoveryDirectory, "published.json"),
+    JSON.stringify({ snapshot: "github-topics-test.json" }),
+  );
+  await writeFile(
+    join(discoveryDirectory, "github-topics-test.json"),
+    JSON.stringify(discoveryOf(projects)),
+  );
+  return {
+    directory,
+    discoveryDirectory,
+    snapshot,
+    pointer,
+    original,
+    published,
+  };
+}
+
+function provider(now, cases = {}, previous = pilot) {
+  const paths = [];
+  const request = async (path, optional) => {
+    paths.push(path);
+    const [, id, suffix = ""] = path.match(/^\/repositories\/(\d+)(.*)$/) ?? [];
+    expect(id).toBeDefined();
+    const mode = cases[id];
+    const prior = previous.entries.find((e) => e.addonId === `github:${id}`);
+    const sha = prior && mode !== "changed" ? prior.revision : shaFor(id);
+    const treeSha = "a".repeat(40);
+    let value;
+    if (!suffix) {
+      expect(optional).toBe(true);
+      value =
+        mode === "missing-repo"
+          ? null
+          : {
+              id: Number(id),
+              full_name:
+                mode === "current-project"
+                  ? "efileger/wow-signal"
+                  : (prior?.repository ?? `owner/addon-${id}`),
+              private: mode === "private",
+              visibility: mode === "private" ? "private" : "public",
+            };
+    } else if (suffix === "/releases/latest") {
+      expect(optional).toBe(true);
+      value =
+        mode === "missing-release"
+          ? null
+          : {
+              tag_name:
+                mode === "changed" ? "v-next" : (prior?.release.tag ?? "v1"),
+              published_at: prior?.release.publishedAt ?? checkedAt,
+              assets:
+                mode === "no-zip"
+                  ? []
+                  : (prior?.release.assetNames.map((name) => ({ name })) ?? [
+                      { name: "AddOn.zip" },
+                    ]),
+              draft: false,
+              prerelease: false,
+            };
+    } else if (
+      suffix.startsWith("/commits/") &&
+      !suffix.includes("/check-runs")
+    ) {
+      value =
+        mode === "malformed-commit"
+          ? { sha }
+          : { sha, commit: { tree: { sha: treeSha } } };
+    } else if (suffix.startsWith("/git/trees/")) {
+      expect(suffix).toBe(`/git/trees/${treeSha}?recursive=1`);
+      value = {
+        sha: treeSha,
+        truncated: false,
+        tree:
+          mode === "ambiguous"
+            ? [blob("A.toc"), blob("B.toc")]
+            : [blob("AddOn.toc")],
+      };
+    } else if (suffix.startsWith("/contents/")) {
+      value =
+        mode === "missing-manifest"
+          ? null
+          : {
+              encoding: "base64",
+              content: Buffer.from(
+                "## Interface: 16001\n## Title: Test Addon",
+              ).toString("base64"),
+            };
+    } else if (suffix.startsWith("/readme?")) {
+      if (mode === "fail") throw Error("GitHub returned 429");
+      value =
+        mode === "malformed"
+          ? { encoding: "unsupported" }
+          : mode === "no-readme"
+            ? null
+            : {
+                encoding: "base64",
+                content: Buffer.from("Shopping list.").toString("base64"),
+              };
+    } else if (suffix.includes("/check-runs")) {
+      value = { total_count: 0, check_runs: [] };
+    } else throw Error("Unexpected request");
+    return {
+      value,
+      source: {
+        url: `https://api.github.com${path}`,
+        observedAt: new Date(now).toISOString(),
+      },
+    };
+  };
+  return { request, paths };
+}
+
+it("selects distinct unattempted seen supported clients deterministically, then revisits old pins and attempts after seven days", () => {
+  const now = Date.parse(checkedAt) + 8 * 86_400_000;
+  const record = (id, date) => ({
+    addonId: `github:${id}`,
+    attemptedAt: new Date(date).toISOString(),
+    status: "unavailable",
+    reason: "No release",
+    source: {
+      url: `https://api.github.com/repositories/${id}/releases/latest`,
+      observedAt: new Date(date).toISOString(),
+    },
+  });
+  const prior = {
+    ...pilot,
+    assessmentAttempts: [
+      record(104, now - 8 * 86_400_000),
+      record(105, now - 86_400_000),
+    ],
+  };
+  const projects = [
+    project(102),
+    project(101, { latestRelease: { status: "observed" } }),
+    project(103, { availability: "not-seen" }),
+    project(104),
+    project(105),
+    project(106, { categories: ["utility"] }),
+    project(107, { client: "unknown" }),
+  ];
+  const select = (rows) =>
+    selectAssessmentCandidates(prior, discoveryOf(rows), now, 10).map(
+      (c) => c.addonId,
+    );
+  const ids = select(projects);
+  expect(ids.slice(0, 2)).toEqual(["github:101", "github:102"]);
+  expect(ids).toContain("github:104");
+  expect(ids).toEqual(
+    expect.arrayContaining(pilot.entries.map((e) => e.addonId)),
+  );
+  for (const id of [103, 105, 106, 107])
+    expect(ids).not.toContain(`github:${id}`);
+  expect(select([...projects].reverse())).toEqual(ids);
+});
+
+it("collects at most ten and 70 requests, preserves the four prior pins, records attempt sources and skips same-day repeat", async () => {
+  const state = await prepare(
+    Array.from({ length: 14 }, (_, i) => project(201 + i)),
+  );
+  const { request, paths } = provider(due);
+  const run = () =>
+    assessDiscoveredPublished({ ...state, now: () => due, request });
+  const result = await run();
+  expect(result).toMatchObject({
+    updated: true,
+    attempted: 10,
+    collected: 10,
+    requests: 70,
+    unchanged: 0,
+    unavailable: 0,
+    assessed: 10,
+    reused: 4,
+  });
+  expect(result.batch).toHaveLength(10);
+  const next = await json(join(state.directory, result.snapshot));
+  expect(next.entries.slice(0, 4)).toEqual(pilot.entries);
+  expect(next.entries.slice(4)).toHaveLength(10);
+  for (const entry of next.entries.slice(4)) {
+    expect(entry.manifestTree).toMatchObject({
+      revision: entry.revision,
+      sha: "a".repeat(40),
+      source: {
+        url: `https://api.github.com/repositories/${entry.addonId.slice(7)}/git/trees/${"a".repeat(40)}?recursive=1`,
+      },
+    });
+    expect(entry.manifest.source.url).toBe(
+      `https://api.github.com/repositories/${entry.addonId.slice(7)}/contents/AddOn.toc?ref=${entry.revision}`,
+    );
+  }
+  expect(validateAssessmentAttempts(next)).toHaveLength(10);
+  expect(
+    assessGroundedEvidence(next).assessments.every((e) => e.score === null),
+  ).toBe(true);
+  expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+  expect(await json(state.pointer)).toEqual({
+    ...state.published,
+    snapshot: result.snapshot,
+    lastBatchAt: new Date(due).toISOString(),
+  });
+  expect(await run()).toMatchObject({
+    updated: false,
+    requests: 0,
+    attempted: 0,
+  });
+  expect(paths).toHaveLength(70);
+  expect(await readdir(state.directory)).toHaveLength(3);
+});
+
+it("retains attributed availability exceptions, stops before content for private/current/absent targets, and does not invent assessments", async () => {
+  const cases = {
+    301: "missing-repo",
+    302: "private",
+    303: "current-project",
+    304: "missing-release",
+    305: "no-zip",
+    306: "ambiguous",
+    307: "missing-manifest",
+    308: "no-readme",
+  };
+  const state = await prepare(Object.keys(cases).map((id) => project(id)));
+  const { request, paths } = provider(due, cases);
+  const result = await assessDiscoveredPublished({
+    ...state,
+    now: () => due,
+    request,
+  });
+  expect(result).toMatchObject({ attempted: 8, collected: 1, unavailable: 7 });
+  for (const id of [301, 302, 303])
+    expect(paths.filter((p) => p.startsWith(`/repositories/${id}`))).toEqual([
+      `/repositories/${id}`,
+    ]);
+  expect(paths.some((p) => p.startsWith("/repositories/307/readme"))).toBe(
+    false,
+  );
+  const next = await json(join(state.directory, result.snapshot));
+  expect(next.entries.slice(0, 4)).toEqual(pilot.entries);
+  expect(next.entries).toHaveLength(5);
+  expect(
+    next.assessmentAttempts
+      .filter((a) => a.status === "unavailable")
+      .every(
+        (a) =>
+          a.reason &&
+          a.source.url.startsWith(
+            `https://api.github.com/repositories/${a.addonId.slice(7)}`,
+          ),
+      ),
+  ).toBe(true);
+  expect(assessGroundedEvidence(next).assessments.at(-1)).toMatchObject({
+    tier: "discovered",
+    score: null,
+    engineering: { documentation: { status: "unknown" } },
+  });
+  const forged = {
+    ...next,
+    assessmentAttempts: next.assessmentAttempts.map((a, i) =>
+      i
+        ? a
+        : {
+            ...a,
+            source: {
+              ...a.source,
+              url: "https://api.github.com/repositories/999",
+            },
+          },
+    ),
+  };
+  expect(() => assessGroundedEvidence(forged)).toThrow(/attempt source/);
+});
+
+it("reuses unchanged evidence without new dates and replaces only changed revision while retaining old checkpoint", async () => {
+  const state = await prepare([]);
+  const now = Date.parse(checkedAt) + 8 * 86_400_000;
+  const changed = pilot.entries[0].addonId.slice(7);
+  const { request, paths } = provider(now, { [changed]: "changed" });
+  const result = await assessDiscoveredPublished({
+    ...state,
+    now: () => now,
+    request,
+  });
+  expect(result).toMatchObject({
+    attempted: 4,
+    collected: 1,
+    unchanged: 3,
+    reused: 3,
+    assessed: 1,
+    requests: 16,
+  });
+  const next = await json(join(state.directory, result.snapshot));
+  expect(next.entries[0].revision).toBe(shaFor(changed));
+  expect(next.entries.slice(1)).toEqual(pilot.entries.slice(1));
+  expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+  expect(paths.filter((p) => p.includes("/git/trees/"))).toHaveLength(1);
+});
+
+it.each(["fail", "malformed", "malformed-commit"])(
+  "preserves the prior pointer and bytes on %s after first successful collection",
+  async (mode) => {
+    const state = await prepare([project(401), project(402)]);
+    const { request } = provider(due, { 402: mode });
+    await expect(
+      assessDiscoveredPublished({ ...state, now: () => due, request }),
+    ).rejects.toThrow();
+    expect(await json(state.pointer)).toEqual(state.published);
+    expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+    expect(await readdir(state.directory)).toHaveLength(2);
+  },
+);
+
+it("preserves historical replay and lets a manual refresh update a new stable-path pin without carrying old tree metadata", async () => {
+  const state = await prepare([project(501)]);
+  const { request } = provider(due);
+  const result = await assessDiscoveredPublished({
+    ...state,
+    now: () => due,
+    request,
+  });
+  const next = await json(join(state.directory, result.snapshot));
+  const prior = next.entries.at(-1);
+  const updatedSha = "b".repeat(40);
+  const { request: mock } = provider(
+    due + 7 * 86_400_000,
+    { 501: "changed" },
+    next,
+  );
+  const named = `/repos/${prior.repository}`;
+  const legacyRequest = async (path) => {
+    const numeric = path.startsWith(named)
+      ? path.replace(named, "/repositories/501")
+      : path;
+    const response = await mock(numeric, true);
+    return {
+      ...response,
+      value: path.startsWith(`${named}/commits/`)
+        ? { ...response.value, sha: updatedSha }
+        : response.value,
+      source: { ...response.source, url: `https://api.github.com${path}` },
+    };
+  };
+  const refreshed = await refreshGroundedEvidence(next, legacyRequest, [
+    "github:501",
+  ]);
+  const entry = refreshed.snapshot.entries.at(-1);
+  expect(entry).toMatchObject({
+    revision: updatedSha,
+    stableRepositoryPaths: true,
+    manifest: {
+      source: {
+        url: `https://api.github.com/repositories/501/contents/AddOn.toc?ref=${updatedSha}`,
+      },
+    },
+  });
+  expect(entry.manifestTree).toBeUndefined();
+  expect(refreshed.snapshot.assessmentAttempts).toEqual(
+    next.assessmentAttempts,
+  );
+  expect(assessGroundedEvidence(next).assessments.at(-1).revision).toBe(
+    prior.revision,
+  );
+});
+
+it("selects only regular, bounded, uniquely identifiable pinned TOCs", () => {
+  const sha = "a".repeat(40),
+    select = (tree) => selectManifest({ sha, truncated: false, tree }, sha);
+  expect(select([blob("A.toc", "120000"), blob("B.TOC")])).toEqual({
+    path: "B.TOC",
+  });
+  expect(select([blob("A.toc"), blob("A_Camelot.toc")])).toEqual({
+    path: "A_Camelot.toc",
+  });
+  const ambiguous = [blob("A.toc"), blob("B.toc")];
+  expect(
+    selectManifest({ sha, truncated: false, tree: ambiguous }, sha, "B.toc"),
+  ).toEqual({ path: "B.toc" });
+  expect(
+    selectManifest({ sha, truncated: false, tree: ambiguous }, sha, "Gone.toc")
+      .reason,
+  ).toMatch(/ambiguous/);
+  expect(
+    selectManifest(
+      { sha, truncated: false, tree: [blob("A.toc"), blob("B.toc", "120000")] },
+      sha,
+      "B.toc",
+    ),
+  ).toEqual({ path: "A.toc" });
+  expect(select([blob("A_Forever.toc"), blob("B_Camelot.toc")]).reason).toMatch(
+    /ambiguous/,
+  );
+  expect(select([blob("A.toc", "120000")]).reason).toMatch(/No regular/);
+  expect(
+    selectManifest({ sha, truncated: true, tree: [blob("A.toc")] }, sha).reason,
+  ).toMatch(/incomplete/);
+  expect(() => select([blob("../A.toc")])).toThrow(/Invalid manifest path/);
+});
