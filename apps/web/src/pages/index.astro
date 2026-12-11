@@ -70,8 +70,9 @@ const anyGameTest = catalog.assessments.some((addon) =>
         <p class="eyebrow">{catalog.client.name}</p>
         <h2 id="comparison-title">Find your inventory add-on.</h2>
         <p class="lede">
-          Compare {catalog.assessments.length} add-ons for simple bags and
-          search. <a href="/catalog/">Explore all catalog categories.</a>
+          {ranked.length} of {catalog.assessments.length} add-ons ranked for
+          simple bags and search.{" "}
+          <a href="/catalog/">Explore all catalog categories.</a>
         </p>
         <p class="client">
           Scores use source evidence, not popularity.{" "}
@@ -81,7 +82,8 @@ const anyGameTest = catalog.assessments.some((addon) =>
         </p>
         <p class="client icon-label">
           <Clock size={16} aria-hidden="true" focusable="false" />
-          Latest provider check: {evidenceDate(catalog.evidenceCollectedAt)}.
+          Manual reviews as of {evidenceDate(catalog.observationsAsOf)}. Latest
+          provider check as of {evidenceDate(catalog.evidenceCollectedAt)}.
         </p>
         <p
           class="client"
@@ -99,7 +101,10 @@ const anyGameTest = catalog.assessments.some((addon) =>
           </span>
           <div>
             <h2 id="rankings-title">Choose your bags</h2>
-            <p>Scores compare simple bags and search, even by style.</p>
+            <p>
+              Overlapping score ranges mean the order could change as evidence
+              improves.
+            </p>
           </div>
         </div>
         <div class="controls" data-controls hidden>
@@ -216,7 +221,15 @@ const anyGameTest = catalog.assessments.some((addon) =>
                           </div>
                         </div>
                         {addon.coverage.overall < 100 && (
-                          <p class="metric-label">Some evidence missing</p>
+                          <p class="metric-label">
+                            {addon.score !== null
+                              ? `Possible range ${formatNumber(addon.range[0])}–${formatNumber(addon.range[1])}`
+                              : addon.dimensions.every(
+                                    ({ status }) => status === "stale",
+                                  )
+                                ? "Review out of date"
+                                : "Not enough current evidence"}
+                          </p>
                         )}
                       </div>
                       <AddonArtwork
