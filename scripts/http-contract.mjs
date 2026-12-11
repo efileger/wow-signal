@@ -69,6 +69,23 @@ if (mode !== "--health") {
     })),
     "Rendered inventory rows match replayed engine results and order",
   );
+  const intro = body.slice(0, rows[0].index).replace(/\s+/g, " ");
+  assert.ok(
+    intro.includes(
+      `${rankable.length} of ${expected.assessments.length} add-ons ranked`,
+    ),
+    "Visible rank coverage matches the full cohort",
+  );
+  for (const [label, date] of [
+    ["Manual reviews", expected.observationsAsOf],
+    ["Latest provider check", expected.evidenceCollectedAt],
+  ]) {
+    const formatted = new Date(date).toLocaleDateString("en-US", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    });
+    assert.ok(intro.includes(`${label} as of ${formatted}`), label);
+  }
   for (const [index, row] of rows.entries()) {
     const content = body.slice(
       row.index,
@@ -101,6 +118,19 @@ if (mode !== "--health") {
     const style = row[0].match(/data-style="([^"]+)"/)[1];
     const variant = style === "unknown" ? "inventory" : style;
     const summary = content.slice(0, detailsStart);
+    const addon = expected.assessments[index];
+    if (addon.score !== null && addon.coverage.overall < 100) {
+      const range = addon.range.map((n) => Number(n.toFixed(1))).join("–");
+      assert.ok(
+        summary.replace(/\s+/g, " ").includes(`Possible range ${range}`),
+        `Visible uncertainty for ${addon.name}`,
+      );
+    }
+    assert.equal(
+      summary.includes("Review out of date"),
+      addon.dimensions.every(({ status }) => status === "stale"),
+      `Only label fully stale reviews for ${addon.name}`,
+    );
     assert.ok(
       summary.includes(`data-art-variant="${variant}"`),
       "Art reflects the current bag profile or generic inventory",
