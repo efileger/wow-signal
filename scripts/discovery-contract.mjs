@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import {
+  assertAttemptSource,
+  assertPinnedRelease,
+  escapedText,
+} from "./release-contract.mjs";
 import { categoryLabels } from "./discover-addons.mjs";
 import {
   catalogPagePath,
@@ -320,18 +325,6 @@ const attemptLabels = {
   unchanged: "Release evidence unchanged",
   unavailable: "Assessment attempt unavailable",
 };
-const escaped = (value) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[char],
-  );
 const displayDate = (value) =>
   new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
@@ -363,10 +356,7 @@ for (const [position, id] of ids.entries()) {
       details.includes(displayDate(attempt.attemptedAt)),
       "Attempt date visible",
     );
-    assert.ok(
-      details.includes(`href="${escaped(new URL(attempt.source.url).href)}"`),
-      "Attempt source attribution",
-    );
+    assertAttemptSource(details, attempt.source.url);
     assert.ok(
       details.includes(displayDate(attempt.source.observedAt)),
       "Source observation date visible",
@@ -376,7 +366,7 @@ for (const [position, id] of ids.entries()) {
     )?.[1];
     assert.equal(
       reason,
-      attempt.reason ? escaped(attempt.reason) : undefined,
+      attempt.reason ? escapedText(attempt.reason) : undefined,
       "Visible and safely escaped attempt reason",
     );
     assert.ok(details.includes("Not an in-game validation."));
@@ -431,7 +421,7 @@ for (const entry of pinned.entries) {
         : "different-revision";
   assert.ok(content.includes(`data-grounded-revision="${entry.revision}"`));
   assert.ok(content.includes(`data-grounded-relation="${relation}"`));
-  assert.ok(content.includes(entry.release.tag), "Pinned release tag visible");
+  assertPinnedRelease(content, entry.release.tag);
   assert.match(content, /Release evidence and limits \(not a quality score\)/);
   if (assessment.tier === "assessed") assert.match(content, /README line \d+/);
   else assert.doesNotMatch(content, /README line \d+/);
