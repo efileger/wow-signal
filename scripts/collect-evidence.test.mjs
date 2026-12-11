@@ -33,7 +33,7 @@ const clock = () => new Date(observedAt);
 
 function fixtureFetch({
   failure,
-  malformed = false,
+  repository = {},
   rateLimit = false,
   changed = false,
 } = {}) {
@@ -57,7 +57,10 @@ function fixtureFetch({
       return response({}, failure);
     if (!path)
       return response({
-        id: malformed ? undefined : id,
+        id,
+        private: false,
+        visibility: "public",
+        ...repository,
         default_branch: "main",
         stargazers_count: 0,
         ...(id === 905553 ? {} : { pushed_at: observedAt }),
@@ -213,7 +216,10 @@ describe("GitHub evidence contract", () => {
   it("rejects a malformed required provider identifier", async () => {
     const dir = await outputDirectory();
     await expect(
-      collectAndSave(dir, { ...fixtureFetch({ malformed: true }), clock }),
+      collectAndSave(dir, {
+        ...fixtureFetch({ repository: { id: undefined } }),
+        clock,
+      }),
     ).rejects.toThrow(/repository ID/i);
     expect(await readdir(dir)).toEqual([]);
   });
@@ -232,6 +238,51 @@ describe("incremental cadence", () => {
     expect(requests).toHaveLength(0);
   });
 
+  it.each([
+    { id: 123 },
+    { private: true, visibility: "private" },
+    { visibility: "internal" },
+    { visibility: undefined },
+    { private: undefined },
+  ])(
+    "stops before incremental reads for invalid identity %o",
+    async (repository) => {
+      const dir = await outputDirectory();
+      const first = await collectAndSave(dir, { ...fixtureFetch(), clock });
+      const original = await readFile(first, "utf8");
+      const { fetcher, requests } = fixtureFetch({ repository });
+      await expect(
+        collectAndSave(dir, {
+          previous: JSON.parse(original),
+          fetcher,
+          clock: afterDays(1),
+        }),
+      ).rejects.toThrow(/repository/i);
+      expect(requests).toEqual([
+        "https://api.github.com/repos/Jaliborc/Bagnon",
+      ]);
+      expect(await readdir(dir)).toHaveLength(1);
+      expect(await readFile(first, "utf8")).toBe(original);
+    },
+  );
+
+  it("requires a fresh public identity for missing-content-only retries", async () => {
+    const previous = await collectEvidence({ ...fixtureFetch(), clock });
+    previous.addons[0].workflows.source.observedAt =
+      afterDays(-7)().toISOString();
+    const { fetcher, requests } = fixtureFetch({
+      repository: { visibility: "private" },
+    });
+    await expect(collectEvidence({ previous, fetcher, clock })).rejects.toThrow(
+      /repository/i,
+    );
+    expect(requests).toEqual(["https://api.github.com/repos/Jaliborc/Bagnon"]);
+    const retry = fixtureFetch();
+    const next = await collectEvidence({ previous, ...retry, clock });
+    expect(retry.requests).toHaveLength(2);
+    expect(next.addons[0].workflows.source.observedAt).toBe(observedAt);
+  });
+
   it("rechecks release and revision daily, retaining pinned content evidence", async () => {
     const previous = await collectEvidence({ ...fixtureFetch(), clock });
     const { fetcher, requests } = fixtureFetch();
@@ -240,7 +291,8 @@ describe("incremental cadence", () => {
       fetcher,
       clock: afterDays(1),
     });
-    expect(requests).toHaveLength(25);
+    expect(requests).toHaveLength(36);
+    expect(next.addons[0].repository).toEqual(previous.addons[0].repository);
     expect(next.addons[1].clientDeclaration).toEqual(
       previous.addons[1].clientDeclaration,
     );
@@ -258,7 +310,7 @@ describe("incremental cadence", () => {
       fetcher,
       clock: afterDays(1),
     });
-    expect(requests).toHaveLength(27);
+    expect(requests).toHaveLength(38);
     expect(next.addons[0].revision.value.sha).toBe("b".repeat(40));
     expect(next.addons[0].clientDeclaration.source.url).toContain(
       "b".repeat(40),
@@ -300,6 +352,6 @@ describe("incremental cadence", () => {
     expect(requests).toHaveLength(3);
     expect(next.addons[1].release).toEqual(previous.addons[1].release);
     await collectEvidence({ previous: next, fetcher, clock: afterDays(3) });
-    expect(requests).toHaveLength(28);
+    expect(requests).toHaveLength(39);
   });
 });

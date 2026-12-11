@@ -194,6 +194,8 @@ export async function collectEvidence({
     Math.floor(now / 86_400_000) -
       Math.floor(Date.parse(field.source.observedAt) / 86_400_000) >=
       days;
+  const contentDue = (field) =>
+    !field || (field.value === null && due(field, policy.missingContentDays));
   const old = new Map(previous?.addons.map((addon) => [addon.id, addon]));
   const addons = [];
   for (const [name, slug, id, toc] of cohort) {
@@ -205,17 +207,35 @@ export async function collectEvidence({
       [prior.release.value.publishedAt, prior.repository.value.pushedAt].every(
         (date) => now - Date.parse(date) >= policy.stableAfterDays * 86_400_000,
       );
-    const releaseDue = due(
-      prior?.release,
-      stable ? policy.stableReleaseDays : policy.releaseDays,
+    const releaseDue =
+      !prior?.revision ||
+      due(
+        prior?.release,
+        stable ? policy.stableReleaseDays : policy.releaseDays,
+      );
+    const repositoryDue = due(prior?.repository, policy.repositoryDays);
+    const declarationDue = contentDue(prior?.clientDeclaration);
+    const workflowsDue = contentDue(prior?.workflows);
+    if (!repositoryDue && !releaseDue && !declarationDue && !workflowsDue) {
+      addons.push(prior);
+      continue;
+    }
+
+    // A slug can change owners or visibility between weekly metadata checks.
+    const result = await get(path);
+    const repo = checked(result.value, isRecord, "repository");
+    assert.equal(repo.id, id, "Unexpected repository ID from GitHub");
+    assert.ok(
+      repo.private === false && repo.visibility === "public",
+      "Expected a public GitHub repository",
+    );
+    const defaultBranch = checked(
+      repo.default_branch,
+      isText,
+      "default branch",
     );
     let repository = prior?.repository;
-    let defaultBranch;
-    async function fetchRepository() {
-      const result = await get(path);
-      const repo = checked(result.value, isRecord, "repository");
-      assert.equal(repo.id, id, "Unexpected repository ID from GitHub");
-      defaultBranch = checked(repo.default_branch, isText, "default branch");
+    if (repositoryDue) {
       result.value = {
         id,
         url: `https://github.com/${slug}`,
@@ -240,15 +260,12 @@ export async function collectEvidence({
       };
       repository = result;
     }
-    if (due(repository, policy.repositoryDays)) await fetchRepository();
     let release = prior?.release;
     let revision = prior?.revision;
-    if (releaseDue || !revision) {
+    if (releaseDue) {
       release = await get(`${path}/releases?per_page=5`);
       release.value = releaseMetadata(release.value);
-      // Resolve every due release again; tags can move. If no release exists,
-      // recheck the repository's default branch before resolving it.
-      if (!release.value && !defaultBranch) await fetchRepository();
+      // Resolve every due release again because tags can move.
       const ref = release.value?.tag ?? defaultBranch;
       revision = await get(`${path}/commits/${encodeURIComponent(ref)}`);
       const sha = checked(
@@ -266,20 +283,11 @@ export async function collectEvidence({
     const changed = prior?.revision.value.sha !== sha;
     let clientDeclaration = prior?.clientDeclaration;
     let workflows = prior?.workflows;
-    if (
-      changed ||
-      !clientDeclaration ||
-      (clientDeclaration.value === null &&
-        due(clientDeclaration, policy.missingContentDays))
-    ) {
+    if (changed || declarationDue) {
       clientDeclaration = await get(`${path}/contents/${toc}?ref=${sha}`, true);
       clientDeclaration.value = declaredInterfaces(clientDeclaration.value);
     }
-    if (
-      changed ||
-      !workflows ||
-      (workflows.value === null && due(workflows, policy.missingContentDays))
-    ) {
+    if (changed || workflowsDue) {
       workflows = await get(
         `${path}/contents/.github/workflows?ref=${sha}`,
         true,
