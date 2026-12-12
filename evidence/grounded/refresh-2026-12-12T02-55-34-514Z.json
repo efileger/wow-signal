@@ -1,0 +1,2483 @@
+{
+  "schemaVersion": 1,
+  "clientInterface": 16001,
+  "entries": [
+    {
+      "addonId": "github:716469792",
+      "name": "BetterBags",
+      "repository": "Cidan/BetterBags",
+      "categories": [
+        "inventory"
+      ],
+      "manifestPath": "BetterBags_Camelot.toc",
+      "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/Cidan/BetterBags/commits/v0.9.7",
+        "observedAt": "2026-12-10T19:55:21.338Z"
+      },
+      "release": {
+        "tag": "v0.9.7",
+        "publishedAt": "2026-12-02T15:48:01Z",
+        "assetNames": [
+          "BetterBags-v0.9.7.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/releases/latest",
+          "observedAt": "2026-12-10T19:55:21.021Z"
+        }
+      },
+      "manifest": {
+        "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/contents/BetterBags_Camelot.toc?ref=1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+          "observedAt": "2026-12-10T19:55:21.614Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "LibStub",
+            "Masque",
+            "CallbackHandler-1.0",
+            "Ace3",
+            "LibSharedMedia-3.0",
+            "_DebugLog",
+            "ConsolePort",
+            "Pawn",
+            "WagoAnalytics",
+            "GW2_UI",
+            "ElvUI",
+            "DevTool"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/readme?ref=1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+          "observedAt": "2026-12-10T19:55:21.914Z"
+        },
+        "value": [
+          {
+            "line": 13,
+            "quote": "BetterBags is a bag replacement addon for World of Warcraft, inspired by AdiBags."
+          },
+          {
+            "line": 37,
+            "quote": "The Retail main player bag view with multiple custom categories."
+          },
+          {
+            "line": 62,
+            "quote": "- Items are organized into categories and displayed in a Section Grid."
+          },
+          {
+            "line": 66,
+            "quote": "- Customizable categories that contain items with multiple sorting options that can be pinned and toggled."
+          },
+          {
+            "line": 67,
+            "quote": "- Search based categories where the items within the category are defined by a search function."
+          },
+          {
+            "line": 71,
+            "quote": "- Comprehensive Search that allows you to find an item most properties of an item (`Type`, `Subtype`, `iLvl`, and many more)."
+          },
+          {
+            "line": 76,
+            "quote": "- Robust plugin system allows for custom categories, configurations for user fine-tuning and even localization."
+          },
+          {
+            "line": 83,
+            "quote": "## Bag & Bank View"
+          },
+          {
+            "line": 84,
+            "quote": "BetterBags offers its users a powerful category-based view, which also carry over to the bank."
+          },
+          {
+            "line": 221,
+            "quote": "Categories have a few ways in which they can be configured. All categories can be pinned. Custom categories can be deleted."
+          },
+          {
+            "line": 252,
+            "quote": "Configure Custom Categories in Retail."
+          },
+          {
+            "line": 380,
+            "quote": "BetterBags offers a comprehensive Search option that can be toggled with a keybinding (`BetterBags > Search Bags`)."
+          },
+          {
+            "line": 489,
+            "quote": "BetterBags also allows you to turn on a search bar near the top of the bag instead of the floating search box."
+          },
+          {
+            "line": 494,
+            "quote": "*In-Bag Search Bar in Retail.*"
+          },
+          {
+            "line": 497,
+            "quote": "## Custom Categories"
+          },
+          {
+            "line": 498,
+            "quote": "BetterBags allows items to be grouped into custom categories. These categories can be manually populated by the user, created by plugins, or created from a search."
+          },
+          {
+            "line": 501,
+            "quote": "### Manual Custom Categories"
+          },
+          {
+            "line": 541,
+            "quote": "### Search-based Custom Categories"
+          },
+          {
+            "line": 587,
+            "quote": "Themes are data: a theme describes how each kind of window and element looks, and BetterBags applies it to every bag, bank, dialog, panel, item button, tab, section title, search box and button. Addon authors can write their own; see [`sonata/README.md`](sonata/README.md)."
+          },
+          {
+            "line": 677,
+            "quote": "BetterBags has a robust plugin system that allows developers to write custom categories."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/commits/1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:22.469Z"
+        },
+        "value": {
+          "totalCount": 18,
+          "runs": [
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/48564271012/job/149214632610"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/48564271117/job/149214630162"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47990642813/job/147221802957"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47990641875/job/147221801484"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47990642746/job/147221801108"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47902877678/job/146920166433"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47902877427/job/146920148195"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47648516613/job/146078972951"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47648516515/job/146078971782"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47648516646/job/146078971256"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47130736115/job/144339401631"
+            },
+            {
+              "name": "Add issue to project",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/47130736282/job/144339396030"
+            },
+            {
+              "name": "changelog-preview",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448101/job/143592880315"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448375/job/143592879138"
+            },
+            {
+              "name": "changelog-generator",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448101/job/143592878456"
+            },
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918448101/job/143592877501"
+            },
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918446512/job/143592875436"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/46918405616/job/143592726632"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/716469792",
+        "observedAt": "2026-12-10T19:55:20.635Z"
+      }
+    },
+    {
+      "addonId": "github:1416961253",
+      "name": "Craft Ladder",
+      "repository": "saintmodx/craft-ladder",
+      "categories": [
+        "professions"
+      ],
+      "manifestPath": "CraftLadder/CraftLadder.toc",
+      "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/saintmodx/craft-ladder/commits/v1.12.3",
+        "observedAt": "2026-12-10T19:55:23.399Z"
+      },
+      "release": {
+        "tag": "v1.12.3",
+        "publishedAt": "2026-12-01T09:28:01Z",
+        "assetNames": [
+          "CraftLadder-v1.12.3-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/releases/latest",
+          "observedAt": "2026-12-10T19:55:23.132Z"
+        }
+      },
+      "manifest": {
+        "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/contents/CraftLadder/CraftLadder.toc?ref=c0e76835be9c018a168b51417bc03a8274db39c8",
+          "observedAt": "2026-12-10T19:55:23.555Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "AuctionDB",
+            "Auctionator"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/readme?ref=c0e76835be9c018a168b51417bc03a8274db39c8",
+          "observedAt": "2026-12-10T19:55:23.815Z"
+        },
+        "value": [
+          {
+            "line": 3,
+            "quote": "Craft Ladder is a smart **profession leveling and crafting optimization addon** for **World of Warcraft: Forever**. It helps you find cost-efficient routes from skill 1 to 300 using auction house prices, vendor costs, and materials already in your bags."
+          },
+          {
+            "line": 18,
+            "quote": "- **Vendor sales** (gathering: **Skill**): level up for the least gold you're sure to spend. What you make is counted"
+          },
+          {
+            "line": 29,
+            "quote": "- The recipe, the skill range and about how many crafts it takes, coloured as the game colours it."
+          },
+          {
+            "line": 30,
+            "quote": "- Where to learn it: trainer, vendor, quest, auction house or a recipe already in your bags, with the NPC and its"
+          },
+          {
+            "line": 43,
+            "quote": "- **Auction house tab**: the ladder as a shopping list, a row per step with its reagents. With Auctionator, its"
+          },
+          {
+            "line": 44,
+            "quote": "Search button opens Auctionator's Shopping tab with exactly what to buy."
+          },
+          {
+            "line": 51,
+            "quote": "givers on the map, the quests done or in your log, what they ask for against your bags and bank, the recipes you"
+          },
+          {
+            "line": 67,
+            "quote": "The auction house tab, and what its Search button opens in Auctionator."
+          },
+          {
+            "line": 71,
+            "quote": "![Auctionator's Shopping tab with Craft Ladder's list](screenshots/auctionator.png)"
+          },
+          {
+            "line": 86,
+            "quote": "For auction house prices, install **AuctionDB** (the main source) or **Auctionator** (used when AuctionDB has no"
+          },
+          {
+            "line": 88,
+            "quote": "from the auction house say \"no price\" and Gold is empty."
+          },
+          {
+            "line": 132,
+            "quote": "GatherMate2_Data; prices in game come from AuctionDB and Auctionator. Full credits: `CraftLadder/CREDITS.txt`."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "c0e76835be9c018a168b51417bc03a8274db39c8",
+        "source": {
+          "url": "https://api.github.com/repos/saintmodx/craft-ladder/commits/c0e76835be9c018a168b51417bc03a8274db39c8/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:24.132Z"
+        },
+        "value": {
+          "totalCount": 2,
+          "runs": [
+            {
+              "name": "Dependabot",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "c0e76835be9c018a168b51417bc03a8274db39c8",
+              "url": "https://github.com/saintmodx/craft-ladder/actions/runs/46752802344/job/143020208686"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "c0e76835be9c018a168b51417bc03a8274db39c8",
+              "url": "https://github.com/saintmodx/craft-ladder/actions/runs/46616684945/job/142535503468"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1416961253",
+        "observedAt": "2026-12-10T19:55:22.783Z"
+      }
+    },
+    {
+      "addonId": "github:1379474234",
+      "name": "SkillUp Forever",
+      "repository": "cjber/skillup-forever",
+      "categories": [
+        "professions"
+      ],
+      "manifestPath": "SkillUpForever.toc",
+      "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/cjber/skillup-forever/commits/v1.22.0",
+        "observedAt": "2026-12-10T19:55:25.016Z"
+      },
+      "release": {
+        "tag": "v1.22.0",
+        "publishedAt": "2026-12-10T15:07:59Z",
+        "assetNames": [
+          "SkillUpForever-v1.22.0-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/releases/latest",
+          "observedAt": "2026-12-10T19:55:24.683Z"
+        }
+      },
+      "manifest": {
+        "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/contents/SkillUpForever.toc?ref=b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+          "observedAt": "2026-12-10T19:55:25.178Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Auctionator",
+            "TradeSkillMaster",
+            "AuctionDB",
+            "NaowhForever",
+            "NaowhForever_QoL",
+            "ForeverLedger",
+            "TomTom",
+            "Syndicator",
+            "ShortestPathForever",
+            "QuestieDB",
+            "Questie",
+            "AtlasLootClassic",
+            "ForeverCore"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/readme?ref=b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+          "observedAt": "2026-12-10T19:55:25.435Z"
+        },
+        "value": [
+          {
+            "line": 13,
+            "quote": "SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in the Professions window, with levelling routes, shopping lists, crafted gear and buffs in its side panel."
+          },
+          {
+            "line": 25,
+            "quote": "- Prices need an auction scan or a price addon; until then, steps show a price unknown."
+          },
+          {
+            "line": 39,
+            "quote": "The thresholds on the game's own bar, then each reagent's price and cost per skill-up."
+          },
+          {
+            "line": 43,
+            "quote": "- **Recipe rows and tooltips** show skill-up chance, cost, colour thresholds and what your bags can make."
+          },
+          {
+            "line": 44,
+            "quote": "- **Sorting and filters** order by skill range start, chance, cheapest skill-ups, craft profit or newest learned, or show buffs only. Find these options at the bottom of the Filter menu using a mouse or keyboard."
+          },
+          {
+            "line": 45,
+            "quote": "- **Unlearned recipes** can be shown, positioned relative to learned recipes and sorted separately. Their greyed rows show the trainer or recipe item. Search and *Has skill up* narrow them. Click one for a read-only preview, or right-click its route step and choose **Preview recipe**."
+          },
+          {
+            "line": 46,
+            "quote": "- **Levelling routes** list the crafts, trainer visits, skill books and rank quests to your target skill, each with its amount and cost. [Route details](docs/route.md#levelling-route)."
+          },
+          {
+            "line": 47,
+            "quote": "- **Shopping lists** count reagents against bags and bank and update Auctionator. At the auction house, *Search* finds missing reagents. [Shopping details](docs/route.md#shopping-list)."
+          },
+          {
+            "line": 96,
+            "quote": "| `/skillup shopping`, `/skillup shop` | Open the shopping list, copy it, or plan a buy trip with Shortest Path Forever |"
+          },
+          {
+            "line": 101,
+            "quote": "**Show prices on crafted item tooltips** (Settings, Tooltips and sorting) compares an item's lowest known crafting cost with its latest Auctionator price after the cut, including on chat links."
+          },
+          {
+            "line": 107,
+            "quote": "Auction prices come from Auctionator, TradeSkillMaster's AuctionDB, AHDB, Naowh Forever or Forever Ledger. *Auction prices from* picks the source and the rest fill gaps."
+          },
+          {
+            "line": 113,
+            "quote": "Each recipe has four thresholds: orange (start of its skill range), yellow, green and grey. Chance follows the Classic formula:"
+          },
+          {
+            "line": 139,
+            "quote": "| [SkillUp Forever](https://www.curseforge.com/wow/addons/skillup-forever) | Shows skill-up chances, recipe costs and levelling routes in the Professions window. | [Issues](https://github.com/cjber/skillup-forever/issues) |"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+        "source": {
+          "url": "https://api.github.com/repos/cjber/skillup-forever/commits/b06d5bd7d23bb308e60796f076580e7f2cb3824f/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:25.781Z"
+        },
+        "value": {
+          "totalCount": 10,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48576260809/job/149257467352"
+            },
+            {
+              "name": "generated",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513527"
+            },
+            {
+              "name": "secrets",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513299"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513218"
+            },
+            {
+              "name": "project-rules",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513116"
+            },
+            {
+              "name": "typecheck",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513052"
+            },
+            {
+              "name": "workflows",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252513024"
+            },
+            {
+              "name": "deadcode",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252512987"
+            },
+            {
+              "name": "check",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862786/job/149252512536"
+            },
+            {
+              "name": "visual-proof",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b06d5bd7d23bb308e60796f076580e7f2cb3824f",
+              "url": "https://github.com/cjber/skillup-forever/actions/runs/48574862785/job/149252512054"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1379474234",
+        "observedAt": "2026-12-10T19:55:24.392Z"
+      }
+    },
+    {
+      "addonId": "github:1417882268",
+      "name": "Polestar",
+      "repository": "Polestar-Guides/polestar",
+      "categories": [
+        "quests"
+      ],
+      "manifestPath": "addon/Polestar/Polestar.toc",
+      "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/Polestar-Guides/polestar/commits/v0.4.5.1",
+        "observedAt": "2026-12-10T19:55:26.758Z"
+      },
+      "release": {
+        "tag": "v0.4.5.1",
+        "publishedAt": "2026-12-10T09:00:41Z",
+        "assetNames": [
+          "Polestar-0.4.5.1.zip",
+          "Polestar_Recorder-0.4.5.1.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/releases/latest",
+          "observedAt": "2026-12-10T19:55:26.467Z"
+        }
+      },
+      "manifest": {
+        "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/contents/addon/Polestar/Polestar.toc?ref=66229adacc0005bb4f6ae968519062edd5fc7cb3",
+          "observedAt": "2026-12-10T19:55:27.075Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Polestar_Language",
+            "EllesmereUI",
+            "TomTom",
+            "OpenMap",
+            "ErgoBars",
+            "ForeverLevelingBiS",
+            "Auctionator"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/readme?ref=66229adacc0005bb4f6ae968519062edd5fc7cb3",
+          "observedAt": "2026-12-10T19:55:27.372Z"
+        },
+        "value": [
+          {
+            "line": 10,
+            "quote": "A free, open-source guide addon for <b>World of Warcraft: Forever</b>: step-by-step leveling routes for every race from 1 to 60, through Forever's new Riverglades and Shen'dralas, a waypoint arrow that walks real paths, and guides for class quests, professions, reputations, mounts and pets."
+          },
+          {
+            "line": 201,
+            "quote": "Around the guides it adds a 3D waypoint arrow that walks real paths (on"
+          },
+          {
+            "line": 676,
+            "quote": "- **Elite quests with a solo way past.** The leveling routes take elite and"
+          },
+          {
+            "line": 733,
+            "quote": "window ends it early. Under it in Options, the step's map pins and the quest"
+          },
+          {
+            "line": 744,
+            "quote": "- **A 3D waypoint arrow** points at the current goal, shifting from the"
+          },
+          {
+            "line": 847,
+            "quote": "walking maps are not even loaded). The guide window and the map pins stay. A"
+          },
+          {
+            "line": 882,
+            "quote": "- **Hide the game's quest tracker** (Options, Questing; off by default)."
+          },
+          {
+            "line": 1113,
+            "quote": "Classic, each with its own arrow and map pins) and nine skins that ship in"
+          },
+          {
+            "line": 1134,
+            "quote": "Map pins, Route lines, Buttons, Alerts & toasts, Trackers), Setup"
+          },
+          {
+            "line": 1312,
+            "quote": "Guide window, Arrow, Map pins, Route lines, Buttons, Alerts & toasts,"
+          },
+          {
+            "line": 1352,
+            "quote": "| `arrow show\\|hide\\|reset` | The waypoint arrow (drag it to move it); while the guide hides it (**Hide the arrow with the guide**) or Polestar is hidden, these commands, `way` and `near` say so |"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+        "source": {
+          "url": "https://api.github.com/repos/Polestar-Guides/polestar/commits/66229adacc0005bb4f6ae968519062edd5fc7cb3/check-runs?per_page=100",
+          "observedAt": "2026-12-10T19:55:27.786Z"
+        },
+        "value": {
+          "totalCount": 15,
+          "runs": [
+            {
+              "name": "Release",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149034351532"
+            },
+            {
+              "name": "Build ${{ matrix.name }}",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149034351519"
+            },
+            {
+              "name": "Format, lints, tests",
+              "status": "completed",
+              "conclusion": "failure",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149034300091"
+            },
+            {
+              "name": "Addon tests 3/3",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026533542"
+            },
+            {
+              "name": "Addon tests 1/3",
+              "status": "completed",
+              "conclusion": "failure",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026533535"
+            },
+            {
+              "name": "Addon tests 2/3",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026533501"
+            },
+            {
+              "name": "Minimum Rust version",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026219123"
+            },
+            {
+              "name": "Addon tests build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026219095"
+            },
+            {
+              "name": "Rust suites",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026219094"
+            },
+            {
+              "name": "wasm32 build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149026218975"
+            },
+            {
+              "name": "Write the board",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510144060/job/149026011232"
+            },
+            {
+              "name": "Tell the threads",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510144153/job/149026011033"
+            },
+            {
+              "name": "Textures build clean",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117664/job/149025926208"
+            },
+            {
+              "name": "Forge lane",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117674/job/149025925523"
+            },
+            {
+              "name": "Tests",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "66229adacc0005bb4f6ae968519062edd5fc7cb3",
+              "url": "https://github.com/Polestar-Guides/polestar/actions/runs/48510117559/job/149025924956"
+            }
+          ]
+        }
+      },
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1417882268",
+        "observedAt": "2026-12-10T19:55:26.105Z"
+      }
+    },
+    {
+      "addonId": "github:1453852458",
+      "name": "QuestTextCopy",
+      "repository": "Ahri-ninetailed/QuestTextCopy",
+      "categories": [
+        "quests"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1453852458",
+        "observedAt": "2026-12-10T21:14:34.581Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1453852458/commits/v1.2.1",
+        "observedAt": "2026-12-10T21:14:35.102Z"
+      },
+      "release": {
+        "tag": "v1.2.1",
+        "publishedAt": "2026-11-22T10:22:23Z",
+        "assetNames": [
+          "QuestTextCopy-v1.2.1-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1453852458/releases/latest",
+          "observedAt": "2026-12-10T21:14:34.830Z"
+        }
+      },
+      "manifestPath": "QuestTextCopy.toc",
+      "manifestTree": {
+        "revision": "d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+        "sha": "ad42c6c188fd9daddb24152a73315eac0906321e",
+        "source": {
+          "url": "https://api.github.com/repositories/1453852458/git/trees/ad42c6c188fd9daddb24152a73315eac0906321e?recursive=1",
+          "observedAt": "2026-12-10T21:14:35.353Z"
+        }
+      },
+      "manifest": {
+        "revision": "d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+        "source": {
+          "url": "https://api.github.com/repositories/1453852458/contents/QuestTextCopy.toc?ref=d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+          "observedAt": "2026-12-10T21:14:35.495Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+        "source": {
+          "url": "https://api.github.com/repositories/1453852458/readme?ref=d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+          "observedAt": "2026-12-10T21:14:35.821Z"
+        },
+        "value": [
+          {
+            "line": 18,
+            "quote": "- **NPC conversations.** Who you are talking to (the same NPC lines), what they say, their current and available quests and the dialogue options."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+        "source": {
+          "url": "https://api.github.com/repositories/1453852458/commits/d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7/check-runs?per_page=100",
+          "observedAt": "2026-12-10T21:14:36.072Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "d15c0ae0615807c6c0b5cf9e97bcc5e27361e5d7",
+              "url": "https://github.com/Ahri-ninetailed/QuestTextCopy/actions/runs/45012109922/job/137176468546"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1467393165",
+      "name": "ForeverMarket",
+      "repository": "drixthegamer/ForeverMarket",
+      "categories": [
+        "inventory",
+        "professions",
+        "economy"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1467393165",
+        "observedAt": "2026-12-10T21:14:37.417Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1467393165/commits/v1.0.11",
+        "observedAt": "2026-12-10T21:14:37.948Z"
+      },
+      "release": {
+        "tag": "v1.0.11",
+        "publishedAt": "2026-12-05T06:54:07Z",
+        "assetNames": [
+          "ForeverMarket-1.0.11-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1467393165/releases/latest",
+          "observedAt": "2026-12-10T21:14:37.655Z"
+        }
+      },
+      "manifestPath": "ForeverMarket.toc",
+      "manifestTree": {
+        "revision": "8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+        "sha": "a6306de296feb9bc838f7e8e489284631e46181d",
+        "source": {
+          "url": "https://api.github.com/repositories/1467393165/git/trees/a6306de296feb9bc838f7e8e489284631e46181d?recursive=1",
+          "observedAt": "2026-12-10T21:14:38.221Z"
+        }
+      },
+      "manifest": {
+        "revision": "8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+        "source": {
+          "url": "https://api.github.com/repositories/1467393165/contents/ForeverMarket.toc?ref=8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+          "observedAt": "2026-12-10T21:14:38.359Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "TradeSkillMaster"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+        "source": {
+          "url": "https://api.github.com/repositories/1467393165/readme?ref=8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+          "observedAt": "2026-12-10T21:14:38.597Z"
+        },
+        "value": [
+          {
+            "line": 52,
+            "quote": "- **Supply plan** compares buying, vendor bundles and crafting with recipes recorded across your characters. Open professions on each crafter and visit banks and merchants to record stock and offers. Save a plan for the craft order and add its auction ingredients to your shopping list."
+          },
+          {
+            "line": 55,
+            "quote": "- **Import** previews supported Auctionator shopping lists and TSM item-ID lists before saving. Review skipped entries and unresolved names before applying. Pricing formulas and advanced search filters require separate setup."
+          },
+          {
+            "line": 59,
+            "quote": "## Mixed shopping lists, posting rules and deal alerts"
+          },
+          {
+            "line": 111,
+            "quote": "To connect your character, run an auction scan in WoW, then use `/fum export` and `/reload`. In the dashboard’s **Connections** tab, choose your TSM region, realm type, and faction and click **Link to selected market**. Live TSM pricing requires internet access."
+          },
+          {
+            "line": 165,
+            "quote": "At an auctioneer, use **/fum sell** and switch **All items** to **Ready only** to work through postable stacks. Use **/fum shop** to pick a saved shopping list and check the quantities you still need. Review the live offer before clicking Buy."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+        "source": {
+          "url": "https://api.github.com/repositories/1467393165/commits/8dd5fb86109574bad8db6f91e5eecaeb0133dea3/check-runs?per_page=100",
+          "observedAt": "2026-12-10T21:14:38.874Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "publish",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "8dd5fb86109574bad8db6f91e5eecaeb0133dea3",
+              "url": "https://github.com/drixthegamer/ForeverMarket/actions/runs/47491284575/job/145584370511"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1020927810",
+      "name": "RemoveQuestie",
+      "repository": "Pirson-s-Addons/RemoveQuestie",
+      "categories": [
+        "quests"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1020927810",
+        "observedAt": "2026-12-10T21:14:40.167Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1020927810/commits/v1.19",
+        "observedAt": "2026-12-10T21:14:40.638Z"
+      },
+      "release": {
+        "tag": "v1.19",
+        "publishedAt": "2026-12-03T11:23:48Z",
+        "assetNames": [
+          "RemoveQuestie-v1.19.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1020927810/releases/latest",
+          "observedAt": "2026-12-10T21:14:40.385Z"
+        }
+      },
+      "manifestPath": "RemoveQuestie_Camelot.toc",
+      "manifestTree": {
+        "revision": "d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+        "sha": "80c8652008f0a1cb6ebd6bdc5e5f24e544df78f2",
+        "source": {
+          "url": "https://api.github.com/repositories/1020927810/git/trees/80c8652008f0a1cb6ebd6bdc5e5f24e544df78f2?recursive=1",
+          "observedAt": "2026-12-10T21:14:40.894Z"
+        }
+      },
+      "manifest": {
+        "revision": "d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+        "source": {
+          "url": "https://api.github.com/repositories/1020927810/contents/RemoveQuestie_Camelot.toc?ref=d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+          "observedAt": "2026-12-10T21:14:41.201Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+        "source": {
+          "url": "https://api.github.com/repositories/1020927810/readme?ref=d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+          "observedAt": "2026-12-10T21:14:41.434Z"
+        },
+        "value": []
+      },
+      "checks": {
+        "revision": "d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+        "source": {
+          "url": "https://api.github.com/repositories/1020927810/commits/d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83/check-runs?per_page=100",
+          "observedAt": "2026-12-10T21:14:41.704Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "package / package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "d0300cf1a6e6ff9454ccba5e25f4e33cd51d6f83",
+              "url": "https://github.com/Pirson-s-Addons/RemoveQuestie/actions/runs/47095520439/job/144215322712"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1377343377",
+      "name": "murgle",
+      "repository": "Jordinarily/murgle",
+      "categories": [
+        "quests",
+        "unit-frames",
+        "navigation",
+        "utility"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1377343377",
+        "observedAt": "2026-12-10T21:14:41.952Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "91d4c3ae48a25aab9778458431d11cb256429394",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1377343377/commits/v1.4.5",
+        "observedAt": "2026-12-10T21:14:42.486Z"
+      },
+      "release": {
+        "tag": "v1.4.5",
+        "publishedAt": "2026-12-06T23:52:46Z",
+        "assetNames": [
+          "Murgle-v1.4.5-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1377343377/releases/latest",
+          "observedAt": "2026-12-10T21:14:42.178Z"
+        }
+      },
+      "manifestPath": "Murgle.toc",
+      "manifestTree": {
+        "revision": "91d4c3ae48a25aab9778458431d11cb256429394",
+        "sha": "90c1d20977cd554f5f3faf6bab54b456d1dd8773",
+        "source": {
+          "url": "https://api.github.com/repositories/1377343377/git/trees/90c1d20977cd554f5f3faf6bab54b456d1dd8773?recursive=1",
+          "observedAt": "2026-12-10T21:14:42.823Z"
+        }
+      },
+      "manifest": {
+        "revision": "91d4c3ae48a25aab9778458431d11cb256429394",
+        "source": {
+          "url": "https://api.github.com/repositories/1377343377/contents/Murgle.toc?ref=91d4c3ae48a25aab9778458431d11cb256429394",
+          "observedAt": "2026-12-10T21:14:43.039Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "91d4c3ae48a25aab9778458431d11cb256429394",
+        "source": {
+          "url": "https://api.github.com/repositories/1377343377/readme?ref=91d4c3ae48a25aab9778458431d11cb256429394",
+          "observedAt": "2026-12-10T21:14:43.252Z"
+        },
+        "value": []
+      },
+      "checks": {
+        "revision": "91d4c3ae48a25aab9778458431d11cb256429394",
+        "source": {
+          "url": "https://api.github.com/repositories/1377343377/commits/91d4c3ae48a25aab9778458431d11cb256429394/check-runs?per_page=100",
+          "observedAt": "2026-12-10T21:14:43.579Z"
+        },
+        "value": {
+          "totalCount": 3,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "91d4c3ae48a25aab9778458431d11cb256429394",
+              "url": "https://github.com/Jordinarily/murgle/actions/runs/47718786123/job/146301253392"
+            },
+            {
+              "name": "validate",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "91d4c3ae48a25aab9778458431d11cb256429394",
+              "url": "https://github.com/Jordinarily/murgle/actions/runs/47718786113/job/146301253124"
+            },
+            {
+              "name": "validate",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "91d4c3ae48a25aab9778458431d11cb256429394",
+              "url": "https://github.com/Jordinarily/murgle/actions/runs/47718783567/job/146301245267"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1388403163",
+      "name": "ForeverPlusPlus",
+      "repository": "xIGBClutchIx/ForeverPlusPlus",
+      "categories": [
+        "inventory",
+        "professions",
+        "quests",
+        "navigation",
+        "economy"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1388403163",
+        "observedAt": "2026-12-10T21:14:44.948Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "ef746118635465f76ee7a15697b004755a4be938",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1388403163/commits/v1.10.0",
+        "observedAt": "2026-12-10T21:14:45.461Z"
+      },
+      "release": {
+        "tag": "v1.10.0",
+        "publishedAt": "2026-11-30T03:18:44Z",
+        "assetNames": [
+          "ForeverPlusPlus-v1.10.0.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1388403163/releases/latest",
+          "observedAt": "2026-12-10T21:14:45.183Z"
+        }
+      },
+      "manifestPath": "ForeverPlusPlus/ForeverPlusPlus.toc",
+      "manifestTree": {
+        "revision": "ef746118635465f76ee7a15697b004755a4be938",
+        "sha": "f8b490f231597727fbcf06380ba8c74c30fa2a61",
+        "source": {
+          "url": "https://api.github.com/repositories/1388403163/git/trees/f8b490f231597727fbcf06380ba8c74c30fa2a61?recursive=1",
+          "observedAt": "2026-12-10T21:14:46.061Z"
+        }
+      },
+      "manifest": {
+        "revision": "ef746118635465f76ee7a15697b004755a4be938",
+        "source": {
+          "url": "https://api.github.com/repositories/1388403163/contents/ForeverPlusPlus/ForeverPlusPlus.toc?ref=ef746118635465f76ee7a15697b004755a4be938",
+          "observedAt": "2026-12-10T21:14:46.264Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Auctionator",
+            "QuestieDB"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "ef746118635465f76ee7a15697b004755a4be938",
+        "source": {
+          "url": "https://api.github.com/repositories/1388403163/readme?ref=ef746118635465f76ee7a15697b004755a4be938",
+          "observedAt": "2026-12-10T21:14:46.503Z"
+        },
+        "value": [
+          {
+            "line": 48,
+            "quote": "| Macro Icon Search | Adds a search box to the macro icon picker, over the icons of the spells you know and the items you carry. |"
+          },
+          {
+            "line": 138,
+            "quote": "| Taint Watcher | Watches the quest tracker, quest log, world map, and the game's list of windows for values an addon wrote into them, which is what later makes the game block an action. `/fpp taint` lists what it found, and Error Catcher keeps each one. Off by default. |"
+          },
+          {
+            "line": 162,
+            "quote": "- **Modules**: every module with a checkbox, grouped by category. The search box narrows the list, and New shows only what's marked NEW. Click a module for what it does and its options."
+          },
+          {
+            "line": 187,
+            "quote": "| `/fpp resetprices` | Forgets the saved auction prices. |"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "ef746118635465f76ee7a15697b004755a4be938",
+        "source": {
+          "url": "https://api.github.com/repositories/1388403163/commits/ef746118635465f76ee7a15697b004755a4be938/check-runs?per_page=100",
+          "observedAt": "2026-12-10T21:14:46.842Z"
+        },
+        "value": {
+          "totalCount": 11,
+          "runs": [
+            {
+              "name": "update",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46391502284/job/141754800765"
+            },
+            {
+              "name": "curseforge",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346195896/job/141609106193"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346195896/job/141609106102"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346195896/job/141609050669"
+            },
+            {
+              "name": "lua",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346195896/job/141608925974"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346102430/job/141608835516"
+            },
+            {
+              "name": "curseforge",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346102430/job/141608834990"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346102430/job/141608741901"
+            },
+            {
+              "name": "Analyze (actions)",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346102656/job/141608638486"
+            },
+            {
+              "name": "Analyze (javascript-typescript)",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346102656/job/141608638272"
+            },
+            {
+              "name": "lua",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ef746118635465f76ee7a15697b004755a4be938",
+              "url": "https://github.com/xIGBClutchIx/ForeverPlusPlus/actions/runs/46346102430/job/141608632530"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1389884268",
+      "name": "DungeonQuestAtlas",
+      "repository": "Pirson-s-Addons/DungeonQuestAtlas",
+      "categories": [
+        "quests"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1389884268",
+        "observedAt": "2026-12-10T21:14:47.155Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "04798247d8b91c673420a251656bfabcac6c1b69",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1389884268/commits/v4.05",
+        "observedAt": "2026-12-10T21:14:47.631Z"
+      },
+      "release": {
+        "tag": "v4.05",
+        "publishedAt": "2026-12-10T18:31:36Z",
+        "assetNames": [
+          "DungeonQuestAtlas-v4.05.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1389884268/releases/latest",
+          "observedAt": "2026-12-10T21:14:47.379Z"
+        }
+      },
+      "manifestPath": "DungeonQuestAtlas_Camelot.toc",
+      "manifestTree": {
+        "revision": "04798247d8b91c673420a251656bfabcac6c1b69",
+        "sha": "ae2dc837b329dad94874c67efbf480f8b0d668ca",
+        "source": {
+          "url": "https://api.github.com/repositories/1389884268/git/trees/ae2dc837b329dad94874c67efbf480f8b0d668ca?recursive=1",
+          "observedAt": "2026-12-10T21:14:48.421Z"
+        }
+      },
+      "manifest": {
+        "revision": "04798247d8b91c673420a251656bfabcac6c1b69",
+        "source": {
+          "url": "https://api.github.com/repositories/1389884268/contents/DungeonQuestAtlas_Camelot.toc?ref=04798247d8b91c673420a251656bfabcac6c1b69",
+          "observedAt": "2026-12-10T21:14:48.619Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "TomTom",
+            "AtlasLoot",
+            "Questie",
+            "QuestieDB"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "04798247d8b91c673420a251656bfabcac6c1b69",
+        "source": {
+          "url": "https://api.github.com/repositories/1389884268/readme?ref=04798247d8b91c673420a251656bfabcac6c1b69",
+          "observedAt": "2026-12-10T21:14:48.859Z"
+        },
+        "value": []
+      },
+      "checks": {
+        "revision": "04798247d8b91c673420a251656bfabcac6c1b69",
+        "source": {
+          "url": "https://api.github.com/repositories/1389884268/commits/04798247d8b91c673420a251656bfabcac6c1b69/check-runs?per_page=100",
+          "observedAt": "2026-12-10T21:14:49.262Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "package / package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "04798247d8b91c673420a251656bfabcac6c1b69",
+              "url": "https://github.com/Pirson-s-Addons/DungeonQuestAtlas/actions/runs/48617239462/job/149405407134"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1421808730",
+      "name": "goldbook-addon",
+      "repository": "jkc-be/goldbook-addon",
+      "categories": [
+        "inventory",
+        "professions",
+        "economy"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1421808730",
+        "observedAt": "2026-12-12T02:55:17.113Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "a415ee1101166f76b589e221b42c553eabdc611d",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1421808730/commits/v0.6.0",
+        "observedAt": "2026-12-12T02:55:17.829Z"
+      },
+      "release": {
+        "tag": "v0.6.0",
+        "publishedAt": "2026-11-23T17:06:42Z",
+        "assetNames": [
+          "Goldbook-0.6.0.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1421808730/releases/latest",
+          "observedAt": "2026-12-12T02:55:17.324Z"
+        }
+      },
+      "manifestPath": "Goldbook/Goldbook.toc",
+      "manifestTree": {
+        "revision": "a415ee1101166f76b589e221b42c553eabdc611d",
+        "sha": "1202d16cc36dbd57035046fb356868a3aa9d3e66",
+        "source": {
+          "url": "https://api.github.com/repositories/1421808730/git/trees/1202d16cc36dbd57035046fb356868a3aa9d3e66?recursive=1",
+          "observedAt": "2026-12-12T02:55:18.144Z"
+        }
+      },
+      "manifest": {
+        "revision": "a415ee1101166f76b589e221b42c553eabdc611d",
+        "source": {
+          "url": "https://api.github.com/repositories/1421808730/contents/Goldbook/Goldbook.toc?ref=a415ee1101166f76b589e221b42c553eabdc611d",
+          "observedAt": "2026-12-12T02:55:18.309Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "a415ee1101166f76b589e221b42c553eabdc611d",
+        "source": {
+          "url": "https://api.github.com/repositories/1421808730/readme?ref=a415ee1101166f76b589e221b42c553eabdc611d",
+          "observedAt": "2026-12-12T02:55:18.699Z"
+        },
+        "value": [
+          {
+            "line": 50,
+            "quote": "queues each scan, and each character's gold, bags and bank, in its"
+          },
+          {
+            "line": 64,
+            "quote": "the gold, bags and bank of your characters, so keep the key to yourself. The"
+          },
+          {
+            "line": 72,
+            "quote": "the books. A complete item search also records its book. `/gb status` shows"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "a415ee1101166f76b589e221b42c553eabdc611d",
+        "source": {
+          "url": "https://api.github.com/repositories/1421808730/commits/a415ee1101166f76b589e221b42c553eabdc611d/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:18.981Z"
+        },
+        "value": {
+          "totalCount": 5,
+          "runs": [
+            {
+              "name": "publish",
+              "status": "waiting",
+              "conclusion": null,
+              "headSha": "a415ee1101166f76b589e221b42c553eabdc611d",
+              "url": "https://github.com/jkc-be/goldbook-addon/actions/runs/45224434610/job/146070115642"
+            },
+            {
+              "name": "version",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "a415ee1101166f76b589e221b42c553eabdc611d",
+              "url": "https://github.com/jkc-be/goldbook-addon/actions/runs/45224434610/job/146070085353"
+            },
+            {
+              "name": "wago",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "a415ee1101166f76b589e221b42c553eabdc611d",
+              "url": "https://github.com/jkc-be/goldbook-addon/actions/runs/45223929376/job/137865560539"
+            },
+            {
+              "name": "curseforge",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "a415ee1101166f76b589e221b42c553eabdc611d",
+              "url": "https://github.com/jkc-be/goldbook-addon/actions/runs/45223929376/job/137865557765"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "a415ee1101166f76b589e221b42c553eabdc611d",
+              "url": "https://github.com/jkc-be/goldbook-addon/actions/runs/45223929376/job/137865237258"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1480581451",
+      "name": "Questweaver",
+      "repository": "badcat19/Questweaver",
+      "categories": [
+        "quests"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1480581451",
+        "observedAt": "2026-12-12T02:55:19.342Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "75711e05c9bce3a1fec33a51e9fe30eaf9f6e905",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1480581451/commits/v5.14.1",
+        "observedAt": "2026-12-12T02:55:19.803Z"
+      },
+      "release": {
+        "tag": "v5.14.1",
+        "publishedAt": "2026-12-06T09:11:26Z",
+        "assetNames": [
+          "Questweaver-5.14.1-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1480581451/releases/latest",
+          "observedAt": "2026-12-12T02:55:19.497Z"
+        }
+      },
+      "manifestPath": "Questweaver.toc",
+      "manifestTree": {
+        "revision": "75711e05c9bce3a1fec33a51e9fe30eaf9f6e905",
+        "sha": "e8858e96d794f8898970d0fd9a93c4fac8e5a98a",
+        "source": {
+          "url": "https://api.github.com/repositories/1480581451/git/trees/e8858e96d794f8898970d0fd9a93c4fac8e5a98a?recursive=1",
+          "observedAt": "2026-12-12T02:55:20.057Z"
+        }
+      },
+      "manifest": {
+        "revision": "75711e05c9bce3a1fec33a51e9fe30eaf9f6e905",
+        "source": {
+          "url": "https://api.github.com/repositories/1480581451/contents/Questweaver.toc?ref=75711e05c9bce3a1fec33a51e9fe30eaf9f6e905",
+          "observedAt": "2026-12-12T02:55:20.201Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [
+            "QuestieDB"
+          ],
+          "optionalDependencies": [
+            "TomTom",
+            "RXPGuides",
+            "Questie",
+            "EllesmereUI"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "75711e05c9bce3a1fec33a51e9fe30eaf9f6e905",
+        "source": {
+          "url": "https://api.github.com/repositories/1480581451/readme?ref=75711e05c9bce3a1fec33a51e9fe30eaf9f6e905",
+          "observedAt": "2026-12-12T02:55:20.441Z"
+        },
+        "value": []
+      },
+      "checks": {
+        "revision": "75711e05c9bce3a1fec33a51e9fe30eaf9f6e905",
+        "source": {
+          "url": "https://api.github.com/repositories/1480581451/commits/75711e05c9bce3a1fec33a51e9fe30eaf9f6e905/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:20.648Z"
+        },
+        "value": {
+          "totalCount": 0,
+          "runs": []
+        }
+      }
+    },
+    {
+      "addonId": "github:1487311690",
+      "name": "GatheringNameplates",
+      "repository": "blazze11/GatheringNameplates",
+      "categories": [
+        "professions"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1487311690",
+        "observedAt": "2026-12-12T02:55:21.006Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "b27c3dbb83ce0790abb1a83d0403efec623d5d7f",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1487311690/commits/v1.0.1",
+        "observedAt": "2026-12-12T02:55:21.505Z"
+      },
+      "release": {
+        "tag": "v1.0.1",
+        "publishedAt": "2026-12-08T11:25:16Z",
+        "assetNames": [
+          "GatheringNameplates-1.0.1-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1487311690/releases/latest",
+          "observedAt": "2026-12-12T02:55:21.226Z"
+        }
+      },
+      "manifestPath": "GatheringNameplates.toc",
+      "manifestTree": {
+        "revision": "b27c3dbb83ce0790abb1a83d0403efec623d5d7f",
+        "sha": "1b9c0b559bbaac3c70233bb5ddd4d1cc5687c610",
+        "source": {
+          "url": "https://api.github.com/repositories/1487311690/git/trees/1b9c0b559bbaac3c70233bb5ddd4d1cc5687c610?recursive=1",
+          "observedAt": "2026-12-12T02:55:21.777Z"
+        }
+      },
+      "manifest": {
+        "revision": "b27c3dbb83ce0790abb1a83d0403efec623d5d7f",
+        "source": {
+          "url": "https://api.github.com/repositories/1487311690/contents/GatheringNameplates.toc?ref=b27c3dbb83ce0790abb1a83d0403efec623d5d7f",
+          "observedAt": "2026-12-12T02:55:21.924Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "b27c3dbb83ce0790abb1a83d0403efec623d5d7f",
+        "source": {
+          "url": "https://api.github.com/repositories/1487311690/readme?ref=b27c3dbb83ce0790abb1a83d0403efec623d5d7f",
+          "observedAt": "2026-12-12T02:55:22.164Z"
+        },
+        "value": [
+          {
+            "line": 25,
+            "quote": "- **Lower text** offers **Price** and **Skill**. Price is the default and shows Auctionator's last recorded price for one herb or one ore, when available. Skill displays the base rank and current training cap, such as `125/225`, or **Not learned**. Herbs use Herbalism and ore uses Mining."
+          },
+          {
+            "line": 26,
+            "quote": "- **Color by difficulty** is on by default. Names are red when you lack the profession or required skill. Gatherable nodes are white at your current training cap. Below the cap, orange, yellow, and green indicate decreasing skill-up chances, and gray means the node is trivial."
+          },
+          {
+            "line": 34,
+            "quote": "Extract the `GatheringNameplates/` folder into `World of Warcraft/_forever_/Interface/AddOns/`, then restart the client. Auctionator supplies prices when it is loaded and has a cached entry."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "b27c3dbb83ce0790abb1a83d0403efec623d5d7f",
+        "source": {
+          "url": "https://api.github.com/repositories/1487311690/commits/b27c3dbb83ce0790abb1a83d0403efec623d5d7f/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:22.354Z"
+        },
+        "value": {
+          "totalCount": 0,
+          "runs": []
+        }
+      }
+    },
+    {
+      "addonId": "github:1490586650",
+      "name": "SyndicatorGearViewer",
+      "repository": "HappyWinMore/SyndicatorGearViewer",
+      "categories": [
+        "inventory",
+        "professions"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1490586650",
+        "observedAt": "2026-12-12T02:55:22.709Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "b86aed41a3bd337e8808db19674ffb5c5c169533",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1490586650/commits/v0.3.8",
+        "observedAt": "2026-12-12T02:55:23.175Z"
+      },
+      "release": {
+        "tag": "v0.3.8",
+        "publishedAt": "2026-12-10T00:29:05Z",
+        "assetNames": [
+          "SyndicatorGearViewer-0.3.8-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1490586650/releases/latest",
+          "observedAt": "2026-12-12T02:55:22.907Z"
+        }
+      },
+      "manifestPath": "SyndicatorGearViewer.toc",
+      "manifestTree": {
+        "revision": "b86aed41a3bd337e8808db19674ffb5c5c169533",
+        "sha": "faeeafccc5ddc4fca47ac16ea79e6f3cafb93718",
+        "source": {
+          "url": "https://api.github.com/repositories/1490586650/git/trees/faeeafccc5ddc4fca47ac16ea79e6f3cafb93718?recursive=1",
+          "observedAt": "2026-12-12T02:55:23.392Z"
+        }
+      },
+      "manifest": {
+        "revision": "b86aed41a3bd337e8808db19674ffb5c5c169533",
+        "source": {
+          "url": "https://api.github.com/repositories/1490586650/contents/SyndicatorGearViewer.toc?ref=b86aed41a3bd337e8808db19674ffb5c5c169533",
+          "observedAt": "2026-12-12T02:55:23.526Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [
+            "Syndicator"
+          ],
+          "optionalDependencies": [
+            "EllesmereUI",
+            "EllesmereUIBlizzardSkin",
+            "EllesmereUIDataBars"
+          ]
+        }
+      },
+      "documentation": {
+        "revision": "b86aed41a3bd337e8808db19674ffb5c5c169533",
+        "source": {
+          "url": "https://api.github.com/repositories/1490586650/readme?ref=b86aed41a3bd337e8808db19674ffb5c5c169533",
+          "observedAt": "2026-12-12T02:55:23.778Z"
+        },
+        "value": []
+      },
+      "checks": {
+        "revision": "b86aed41a3bd337e8808db19674ffb5c5c169533",
+        "source": {
+          "url": "https://api.github.com/repositories/1490586650/commits/b86aed41a3bd337e8808db19674ffb5c5c169533/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:24.006Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "Build and publish addon",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "b86aed41a3bd337e8808db19674ffb5c5c169533",
+              "url": "https://github.com/HappyWinMore/SyndicatorGearViewer/actions/runs/48440053244/job/148789041144"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1393302299",
+      "name": "pog-guild-tools",
+      "repository": "keebleton/pog-guild-tools",
+      "categories": [
+        "professions"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1393302299",
+        "observedAt": "2026-12-12T02:55:25.436Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1393302299/commits/v0.21.1",
+        "observedAt": "2026-12-12T02:55:25.944Z"
+      },
+      "release": {
+        "tag": "v0.21.1",
+        "publishedAt": "2026-12-11T22:38:51Z",
+        "assetNames": [
+          "PogGuildTools-v0.21.1.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1393302299/releases/latest",
+          "observedAt": "2026-12-12T02:55:25.646Z"
+        }
+      },
+      "manifestPath": "PogRaid/PogRaid.toc",
+      "manifestTree": {
+        "revision": "841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+        "sha": "eeffca9eedad4c5bb363aac9748963c694a3fd36",
+        "source": {
+          "url": "https://api.github.com/repositories/1393302299/git/trees/eeffca9eedad4c5bb363aac9748963c694a3fd36?recursive=1",
+          "observedAt": "2026-12-12T02:55:26.267Z"
+        }
+      },
+      "manifest": {
+        "revision": "841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+        "source": {
+          "url": "https://api.github.com/repositories/1393302299/contents/PogRaid/PogRaid.toc?ref=841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+          "observedAt": "2026-12-12T02:55:26.447Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+        "source": {
+          "url": "https://api.github.com/repositories/1393302299/readme?ref=841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+          "observedAt": "2026-12-12T02:55:26.752Z"
+        },
+        "value": []
+      },
+      "checks": {
+        "revision": "841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+        "source": {
+          "url": "https://api.github.com/repositories/1393302299/commits/841217d94d79ec6faaccc87a4da37498f6ef3f7f/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:27.064Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "841217d94d79ec6faaccc87a4da37498f6ef3f7f",
+              "url": "https://github.com/keebleton/pog-guild-tools/actions/runs/48890859137/job/150356713001"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1400515534",
+      "name": "ForeverNet",
+      "repository": "thewoolfi/ForeverNet",
+      "categories": [
+        "professions"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1400515534",
+        "observedAt": "2026-12-12T02:55:27.437Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "cbc9838c6d2d5b0b037aed3783d9342009b41e73",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1400515534/commits/v1.3.1",
+        "observedAt": "2026-12-12T02:55:28.268Z"
+      },
+      "release": {
+        "tag": "v1.3.1",
+        "publishedAt": "2026-12-11T13:39:11Z",
+        "assetNames": [
+          "ForeverNet-1.3.1.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1400515534/releases/latest",
+          "observedAt": "2026-12-12T02:55:27.674Z"
+        }
+      },
+      "manifestPath": "ForeverNet.toc",
+      "manifestTree": {
+        "revision": "cbc9838c6d2d5b0b037aed3783d9342009b41e73",
+        "sha": "b8b1dfea4d0a2a6070e66c2b09ef1175fa56e19b",
+        "source": {
+          "url": "https://api.github.com/repositories/1400515534/git/trees/b8b1dfea4d0a2a6070e66c2b09ef1175fa56e19b?recursive=1",
+          "observedAt": "2026-12-12T02:55:28.579Z"
+        }
+      },
+      "manifest": {
+        "revision": "cbc9838c6d2d5b0b037aed3783d9342009b41e73",
+        "source": {
+          "url": "https://api.github.com/repositories/1400515534/contents/ForeverNet.toc?ref=cbc9838c6d2d5b0b037aed3783d9342009b41e73",
+          "observedAt": "2026-12-12T02:55:28.735Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "cbc9838c6d2d5b0b037aed3783d9342009b41e73",
+        "source": {
+          "url": "https://api.github.com/repositories/1400515534/readme?ref=cbc9838c6d2d5b0b037aed3783d9342009b41e73",
+          "observedAt": "2026-12-12T02:55:29.037Z"
+        },
+        "value": [
+          {
+            "line": 21,
+            "quote": "[Changes in 1.2.0](docs/RELEASE-1.2.0.md): crafting-material badges across bags and bank, trade goods and shadowgem detection for all professions, bank materials overview card, and badge settings toggle."
+          },
+          {
+            "line": 31,
+            "quote": "- Native profession panel with finished-item quantity, Add to queue, Materials and Find a crafter. Crafter search also supports unlearned recipes with a supported item output; it does not send messages or add them to your own profile."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "cbc9838c6d2d5b0b037aed3783d9342009b41e73",
+        "source": {
+          "url": "https://api.github.com/repositories/1400515534/commits/cbc9838c6d2d5b0b037aed3783d9342009b41e73/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:29.207Z"
+        },
+        "value": {
+          "totalCount": 0,
+          "runs": []
+        }
+      }
+    },
+    {
+      "addonId": "github:1436408509",
+      "name": "QuestieGuide",
+      "repository": "miyankooo/QuestieGuide",
+      "categories": [
+        "quests"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1436408509",
+        "observedAt": "2026-12-12T02:55:30.729Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1436408509/commits/v1.1.0",
+        "observedAt": "2026-12-12T02:55:31.295Z"
+      },
+      "release": {
+        "tag": "v1.1.0",
+        "publishedAt": "2026-11-19T09:20:10Z",
+        "assetNames": [
+          "QuestieGuide-v1.1.0.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1436408509/releases/latest",
+          "observedAt": "2026-12-12T02:55:30.927Z"
+        }
+      },
+      "manifestPath": "QuestieGuide.toc",
+      "manifestTree": {
+        "revision": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+        "sha": "c0186a0605e0f518a9148f12ddf376b693b02178",
+        "source": {
+          "url": "https://api.github.com/repositories/1436408509/git/trees/c0186a0605e0f518a9148f12ddf376b693b02178?recursive=1",
+          "observedAt": "2026-12-12T02:55:31.560Z"
+        }
+      },
+      "manifest": {
+        "revision": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+        "source": {
+          "url": "https://api.github.com/repositories/1436408509/contents/QuestieGuide.toc?ref=7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+          "observedAt": "2026-12-12T02:55:31.692Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [
+            "QuestieDB"
+          ],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+        "source": {
+          "url": "https://api.github.com/repositories/1436408509/readme?ref=7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+          "observedAt": "2026-12-12T02:55:31.966Z"
+        },
+        "value": []
+      },
+      "checks": {
+        "revision": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+        "source": {
+          "url": "https://api.github.com/repositories/1436408509/commits/7dfa030afdb1fe319bb56df952e28b4668d83c5e/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:32.357Z"
+        },
+        "value": {
+          "totalCount": 4,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+              "url": "https://github.com/miyankooo/QuestieGuide/actions/runs/44495479619/job/135461453376"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+              "url": "https://github.com/miyankooo/QuestieGuide/actions/runs/44495479619/job/135461451176"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+              "url": "https://github.com/miyankooo/QuestieGuide/actions/runs/44495443882/job/135461334021"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "7dfa030afdb1fe319bb56df952e28b4668d83c5e",
+              "url": "https://github.com/miyankooo/QuestieGuide/actions/runs/44495443882/job/135461331235"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1441619021",
+      "name": "forever-shortroyalty",
+      "repository": "EllisKOsborn/forever-shortroyalty",
+      "categories": [
+        "professions"
+      ],
+      "repositoryVisibility": "public",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1441619021",
+        "observedAt": "2026-12-12T02:55:32.666Z"
+      },
+      "stableRepositoryPaths": true,
+      "revision": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+      "revisionSource": {
+        "url": "https://api.github.com/repositories/1441619021/commits/v0.18.25",
+        "observedAt": "2026-12-12T02:55:33.200Z"
+      },
+      "release": {
+        "tag": "v0.18.25",
+        "publishedAt": "2026-12-11T10:22:00Z",
+        "assetNames": [
+          "ShortRoyalty-v0.18.25-forever.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repositories/1441619021/releases/latest",
+          "observedAt": "2026-12-12T02:55:32.875Z"
+        }
+      },
+      "manifestPath": "ShortRoyalty.toc",
+      "manifestTree": {
+        "revision": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+        "sha": "47ba8043cb0b147929b7e486acf213e165ccc0ed",
+        "source": {
+          "url": "https://api.github.com/repositories/1441619021/git/trees/47ba8043cb0b147929b7e486acf213e165ccc0ed?recursive=1",
+          "observedAt": "2026-12-12T02:55:33.668Z"
+        }
+      },
+      "manifest": {
+        "revision": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+        "source": {
+          "url": "https://api.github.com/repositories/1441619021/contents/ShortRoyalty.toc?ref=fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+          "observedAt": "2026-12-12T02:55:33.871Z"
+        },
+        "value": {
+          "interfaces": [
+            16001
+          ],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        }
+      },
+      "documentation": {
+        "revision": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+        "source": {
+          "url": "https://api.github.com/repositories/1441619021/readme?ref=fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+          "observedAt": "2026-12-12T02:55:34.177Z"
+        },
+        "value": [
+          {
+            "line": 305,
+            "quote": "- **Short recipe tooltips (v0.6.0):** the name, who can make it (named when there's only one), what it needs, and \"Shift: …\". Hold **Shift** for the full item, the skill-up colours, where to learn it and the click hints."
+          },
+          {
+            "line": 309,
+            "quote": "- **Where to learn a recipe** (hold Shift): for recipes you don't know, the recipe item that teaches it (pattern, plan, formula…, from Forever's own data) and the skill it needs, and what a trainer charges (remembered when you open a trainer)."
+          },
+          {
+            "line": 642,
+            "quote": "- [x] **v0.4.5**: **Shopping list** (step 2 of the levelling tools)"
+          },
+          {
+            "line": 643,
+            "quote": "- [x] **v0.4.6**: shopping list prices (TSM and vendors); drop-down menus readable on hover"
+          },
+          {
+            "line": 645,
+            "quote": "- [x] **v0.4.8**: **cheapest levelling route** (step 4 of the levelling tools)"
+          },
+          {
+            "line": 646,
+            "quote": "- [x] **v0.5.5**: professions upgrade: where to learn each recipe (recipe items, trainers), shopping list upgrades (tooltips, make or buy, raw materials, Copy for TSM), route with recipes to learn, panel beside the profession window, recipe filters, who wears it"
+          },
+          {
+            "line": 647,
+            "quote": "- [x] **v0.5.6**: Levelling, Route, Shopping list, Profit and the panel beside the profession window removed for now (to be reworked)"
+          },
+          {
+            "line": 753,
+            "quote": "Auction prices are read through the public addon APIs of"
+          },
+          {
+            "line": 754,
+            "quote": "[Auctionator](https://www.curseforge.com/wow/addons/auctionator) and"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+        "source": {
+          "url": "https://api.github.com/repositories/1441619021/commits/fb6051047e4ff21076c29402def6ca0a6c23d4cd/check-runs?per_page=100",
+          "observedAt": "2026-12-12T02:55:34.512Z"
+        },
+        "value": {
+          "totalCount": 9,
+          "runs": [
+            {
+              "name": "loot",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48763063498/job/149907678381"
+            },
+            {
+              "name": "test-build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762832547/job/149907600042"
+            },
+            {
+              "name": "test-build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762836601/job/149907509065"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762871451/job/149907023680"
+            },
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762836601/job/149906894723"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762836401/job/149906894533"
+            },
+            {
+              "name": "bot",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762836601/job/149906894350"
+            },
+            {
+              "name": "bot",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762832547/job/149906882053"
+            },
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fb6051047e4ff21076c29402def6ca0a6c23d4cd",
+              "url": "https://github.com/EllisKOsborn/forever-shortroyalty/actions/runs/48762832547/job/149906881055"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "assessmentAttempts": [
+    {
+      "addonId": "github:1020927810",
+      "attemptedAt": "2026-12-10T21:14:41.705Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1020927810/commits/v1.19",
+        "observedAt": "2026-12-10T21:14:40.638Z"
+      }
+    },
+    {
+      "addonId": "github:1377343377",
+      "attemptedAt": "2026-12-10T21:14:43.580Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1377343377/commits/v1.4.5",
+        "observedAt": "2026-12-10T21:14:42.486Z"
+      }
+    },
+    {
+      "addonId": "github:1383966873",
+      "attemptedAt": "2026-12-10T21:14:44.667Z",
+      "status": "unavailable",
+      "reason": "Multiple pinned TOC manifests; Forever/Camelot selection is ambiguous.",
+      "source": {
+        "url": "https://api.github.com/repositories/1383966873/git/trees/d8e48f2ce5e352e20f3a178a07812f976f9e86c5?recursive=1",
+        "observedAt": "2026-12-10T21:14:44.664Z"
+      }
+    },
+    {
+      "addonId": "github:1388403163",
+      "attemptedAt": "2026-12-10T21:14:46.843Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1388403163/commits/v1.10.0",
+        "observedAt": "2026-12-10T21:14:45.461Z"
+      }
+    },
+    {
+      "addonId": "github:1389884268",
+      "attemptedAt": "2026-12-10T21:14:49.263Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1389884268/commits/v4.05",
+        "observedAt": "2026-12-10T21:14:47.631Z"
+      }
+    },
+    {
+      "addonId": "github:1391427834",
+      "attemptedAt": "2026-12-12T02:55:25.134Z",
+      "status": "unavailable",
+      "reason": "Multiple pinned TOC manifests; Forever/Camelot selection is ambiguous.",
+      "source": {
+        "url": "https://api.github.com/repositories/1391427834/git/trees/8ef0dfdeaf5567d7e51cc91c22f92d3084b9de32?recursive=1",
+        "observedAt": "2026-12-12T02:55:25.132Z"
+      }
+    },
+    {
+      "addonId": "github:1393302299",
+      "attemptedAt": "2026-12-12T02:55:27.065Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1393302299/commits/v0.21.1",
+        "observedAt": "2026-12-12T02:55:25.944Z"
+      }
+    },
+    {
+      "addonId": "github:1400515534",
+      "attemptedAt": "2026-12-12T02:55:29.208Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1400515534/commits/v1.3.1",
+        "observedAt": "2026-12-12T02:55:28.268Z"
+      }
+    },
+    {
+      "addonId": "github:1415409642",
+      "attemptedAt": "2026-12-10T21:14:34.313Z",
+      "status": "unavailable",
+      "reason": "Multiple pinned TOC manifests; Forever/Camelot selection is ambiguous.",
+      "source": {
+        "url": "https://api.github.com/repositories/1415409642/git/trees/143be406f66178eae049c99e6b8527cd6ed56cf1?recursive=1",
+        "observedAt": "2026-12-10T21:14:34.274Z"
+      }
+    },
+    {
+      "addonId": "github:1421808730",
+      "attemptedAt": "2026-12-12T02:55:18.982Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1421808730/commits/v0.6.0",
+        "observedAt": "2026-12-12T02:55:17.829Z"
+      }
+    },
+    {
+      "addonId": "github:1435701340",
+      "attemptedAt": "2026-12-12T02:55:30.422Z",
+      "status": "unavailable",
+      "reason": "Multiple pinned TOC manifests; Forever/Camelot selection is ambiguous.",
+      "source": {
+        "url": "https://api.github.com/repositories/1435701340/git/trees/f1bc271d72b52ed272d3034e24534acf5b9fb28d?recursive=1",
+        "observedAt": "2026-12-12T02:55:30.420Z"
+      }
+    },
+    {
+      "addonId": "github:1436408509",
+      "attemptedAt": "2026-12-12T02:55:32.358Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1436408509/commits/v1.1.0",
+        "observedAt": "2026-12-12T02:55:31.295Z"
+      }
+    },
+    {
+      "addonId": "github:1441619021",
+      "attemptedAt": "2026-12-12T02:55:34.513Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1441619021/commits/v0.18.25",
+        "observedAt": "2026-12-12T02:55:33.200Z"
+      }
+    },
+    {
+      "addonId": "github:1453852458",
+      "attemptedAt": "2026-12-10T21:14:36.073Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1453852458/commits/v1.2.1",
+        "observedAt": "2026-12-10T21:14:35.102Z"
+      }
+    },
+    {
+      "addonId": "github:1465544928",
+      "attemptedAt": "2026-12-10T21:14:37.114Z",
+      "status": "unavailable",
+      "reason": "Multiple pinned TOC manifests; Forever/Camelot selection is ambiguous.",
+      "source": {
+        "url": "https://api.github.com/repositories/1465544928/git/trees/6dd5a1ce9135bf309fadbb7823efd5f04a2a6412?recursive=1",
+        "observedAt": "2026-12-10T21:14:37.112Z"
+      }
+    },
+    {
+      "addonId": "github:1467393165",
+      "attemptedAt": "2026-12-10T21:14:38.875Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1467393165/commits/v1.0.11",
+        "observedAt": "2026-12-10T21:14:37.948Z"
+      }
+    },
+    {
+      "addonId": "github:1469456955",
+      "attemptedAt": "2026-12-10T21:14:39.820Z",
+      "status": "unavailable",
+      "reason": "No regular pinned TOC manifest found.",
+      "source": {
+        "url": "https://api.github.com/repositories/1469456955/git/trees/112a212b6a00fef165abfafbb20c3b811719105f?recursive=1",
+        "observedAt": "2026-12-10T21:14:39.819Z"
+      }
+    },
+    {
+      "addonId": "github:1480581451",
+      "attemptedAt": "2026-12-12T02:55:20.649Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1480581451/commits/v5.14.1",
+        "observedAt": "2026-12-12T02:55:19.803Z"
+      }
+    },
+    {
+      "addonId": "github:1487311690",
+      "attemptedAt": "2026-12-12T02:55:22.354Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1487311690/commits/v1.0.1",
+        "observedAt": "2026-12-12T02:55:21.505Z"
+      }
+    },
+    {
+      "addonId": "github:1490586650",
+      "attemptedAt": "2026-12-12T02:55:24.006Z",
+      "status": "collected",
+      "reason": null,
+      "source": {
+        "url": "https://api.github.com/repositories/1490586650/commits/v0.3.8",
+        "observedAt": "2026-12-12T02:55:23.175Z"
+      }
+    }
+  ]
+}
