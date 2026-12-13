@@ -425,6 +425,17 @@ it("requires a current Forever manifest and task evidence for a supplemental rel
   ).toISOString();
   expect(visible(pin)).toBe(true);
   expect(visible({ ...pin, assessmentAttempts: [] })).toBe(false);
+  // Manual updates can retain a successful check of a different release.
+  const [attempt] = manual.assessmentAttempts;
+  advanced.release.tag = "v1/rc+2";
+  advanced.revisionSource.url = `https://api.github.com/repos/${repository}/commits/v1%2Frc%2B2`;
+  expect(visible(manual)).toBe(true);
+  advanced.release.source.observedAt = pin.entries[0].release.source.observedAt;
+  expect(visible(manual)).toBe(false);
+  attempt.source.url = `https://api.github.com/repositories/${id.slice(7)}/commits/v1%2Frc%2B2`;
+  expect(visible(manual)).toBe(true);
+  attempt.source.observedAt = advanced.release.source.observedAt;
+  expect(visible(manual)).toBe(false);
   pin.assessmentAttempts = [record(id.slice(7), observed + 86_400_000)];
   expect(visible(pin)).toBe(false);
 });

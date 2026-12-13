@@ -3,25 +3,30 @@ import supplemental from "../evidence/behavior-projects.json" with { type: "json
 // The reviewed category identifies the task. Only release evidence can establish
 // a match, and without discovery topics the pinned TOC must declare Forever.
 function matchesSupplemental(project, pin, attempt) {
+  if (!pin?.stableRepositoryPaths || !pin.release?.tag) return false;
   // Manual refresh checks the ID, then resolves the tag by repository name.
-  const base = pin?.manifestTree
-    ? `https://api.github.com/repositories/${project.id.slice(7)}`
+  const stable = `https://api.github.com/repositories/${project.id.slice(7)}`;
+  const base = pin.manifestTree
+    ? stable
     : `https://api.github.com/repos/${project.repository}`;
+  const commit = `/commits/${encodeURIComponent(pin.release.tag)}`;
+  // A retained attempt may refer to a different tag. Use the time of the
+  // actual matching check, not when the collector finished the attempt.
+  const rechecked =
+    ["collected", "unchanged"].includes(attempt?.status) &&
+    attempt.source.url === stable + commit;
   return (
-    pin?.stableRepositoryPaths &&
     pin.repository === project.repository &&
     pin.categories.length === 1 &&
     pin.categories[0] === project.category &&
-    pin.release?.tag &&
     pin.release.source?.url === `${base}/releases/latest` &&
-    pin.revisionSource?.url ===
-      `${base}/commits/${encodeURIComponent(pin.release.tag)}` &&
+    pin.revisionSource?.url === base + commit &&
     pin.release.assetNames?.some((name) => /\.zip$/i.test(name)) &&
     ((pin.revision === project.revision &&
       pin.release.tag === project.release) ||
       Math.max(
         releaseTime(pin.release),
-        attempt ? Date.parse(attempt.attemptedAt) : 0,
+        rechecked ? Date.parse(attempt.source.observedAt) : 0,
       ) >= Date.parse(project.observedAt))
   );
 }

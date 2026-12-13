@@ -230,7 +230,8 @@ both cohorts, the reviewed ID and category also seed the queue. Each check
 confirms the public repository name by ID. A listing requires a stable ZIP
 release, a pinned TOC declaring Forever and a documented task match. A newer
 observation of a different release or a failed availability check withholds
-the listing until a successful recheck. Compare simulations with the assessed
+the listing until a successful check of the exact repository and tag.
+Compare simulations with the assessed
 revision, even when the separate manual release observation is older.
 
 A candidate records each selected
