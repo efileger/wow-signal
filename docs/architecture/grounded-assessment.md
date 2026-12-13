@@ -212,8 +212,10 @@ Selection takes turns among new projects, changed releases observed
 since the last check, and regular rechecks due after seven UTC
 days (including unavailable attempts). The first turn rotates by UTC day.
 Empty groups are skipped. Both recheck groups start with the oldest check.
-New discoveries must be seen, declare Forever, and have a supported task
-profile (inventory, professions or quests). Projects with a known release go first.
+New discoveries must declare Forever and match at least one of the eight
+task profiles above. For retained projects missing from the latest bounded
+search, the current public identity, project name, categories and Forever
+topics must still agree. Projects with a known release go first.
 
 The same queue includes unscored curated inventory projects with a Forever
 declaration and a stable ZIP release, even without a discovery topic. Join
@@ -238,11 +240,15 @@ The batch resolves public stable repository identity, current stable
 release metadata and exact commit, and selects a pinned source manifest
 only when it can do so unambiguously: preserve a prior reviewed regular
 manifest path, otherwise select a single regular TOC or unique explicit
-Forever/Camelot variant in a complete bounded tree. At most seven serial
+Forever/Camelot variant in a complete bounded tree. When there are multiple
+TOCs and no such variant, every ZIP name must independently match exactly
+one and the same top-level manifest (`Name.toc` or `Name/Name.toc`, allowing a
+version suffix on the ZIP). Above 10,000 tree entries only a previously
+selected exact regular path can qualify. Truncated trees never qualify. At most seven serial
 provider requests per selected identity (350 per full batch). This does not
 install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
 scores remain separate; the current v0.2 manual score is unchanged. A
-missing release or unambiguous manifest is an assessment exception, while
+missing release or ambiguous manifest is an assessment exception, while
 transport, rate-limit or malformed provider responses abort before
 publication and preserve the last complete snapshot.
 

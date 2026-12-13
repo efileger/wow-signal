@@ -157,7 +157,7 @@ export const taskProfiles = {
       ],
       feedback: [
         "Timing and range cues",
-        /\b(?:cooldown (?:pulse|text|timers?)|buff timers?|proc overlays?|out of range|range indicator)\b/i,
+        /\b(?:cooldown (?:pulse|text|timers?)|buff timers?|proc overlays?|(?:abilities|spells?|buttons?) (?:are |is |when )?out of range|range indicator)\b/i,
       ],
     },
   },
@@ -242,21 +242,20 @@ export const taskProfiles = {
 // Match prose without treating links, badges or placeholder headings as evidence.
 // The original complete line is retained for attribution.
 function topicText(line) {
+  const plain = line.replace(/[*_]/g, "").trim();
   if (
-    /^[-*_\s]*(?:topics?|tags?|categor(?:y|ies)|keywords?|title|downloads?|version|release|author)\s*:/i.test(
-      line,
+    /^[-+|\s]*(?:topics?|tags?|categor(?:y|ies)|keywords?|title|downloads?|version|release|author)\s*[:|]/i.test(
+      plain,
+    ) ||
+    /^(?:[<#]|[-+]?\s*\[\s*\])|\b(?:TODO|TBD|placeholder|coming soon|planned features?)\b/i.test(
+      plain,
     )
   )
     return "";
-  if (
-    /^[<#]|\b(?:TODO|TBD|placeholder|coming soon|planned features?)\b/i.test(
-      line,
-    )
-  )
-    return "";
-  return line
-    .replace(/!?\[[^\]]*\]\([^)]*\)|https?:\/\/\S+|<[^>]+>/gi, " ")
-    .replace(/[*_]/g, "");
+  return plain.replace(
+    /!?\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|https?:\/\/\S+|<[^>]+>/gi,
+    " ",
+  );
 }
 
 // Keep only exact, bounded, attributed lines from the README. The match proves

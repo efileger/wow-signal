@@ -218,17 +218,23 @@ export function selectManifest(data, sha, preferredPath, assetNames = []) {
   // A package can ship next to test stubs, libraries or option modules.
   // Require every ZIP to name the same top-level add-on, with no ties.
   if (!variants.length && assetNames.length) {
-    const matches = [...files].filter((path) => {
-      const filename = path.split("/").at(-1);
-      const stem = filename.slice(0, -4);
-      if (!stem || (path !== filename && path !== `${stem}/${filename}`))
-        return false;
-      return assetNames.every((name) => {
+    let selected;
+    for (const name of assetNames) {
+      const matches = [...files].filter((path) => {
+        const filename = path.split("/").at(-1);
+        const stem = filename.slice(0, -4);
+        if (!stem || (path !== filename && path !== `${stem}/${filename}`))
+          return false;
         if (!name.toLowerCase().startsWith(stem.toLowerCase())) return false;
         return /^(?:[-_.]v?\d[\w.-]*)?\.zip$/i.test(name.slice(stem.length));
       });
-    });
-    if (matches.length === 1) return { path: matches[0] };
+      if (matches.length !== 1 || (selected && matches[0] !== selected)) {
+        selected = undefined;
+        break;
+      }
+      selected = matches[0];
+    }
+    if (selected) return { path: selected };
   }
   return {
     reason: files.size

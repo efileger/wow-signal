@@ -767,6 +767,10 @@ it("uses a unique package-matched main manifest, never a stub or a different mod
       ["One-1.zip", "Two-2.zip"],
     ],
     [["Addon.toc", "Addon/Addon.toc"], ["Addon-1.zip"]],
+    [
+      ["Addon.toc", "Addon-2.toc"],
+      ["Addon-1.zip", "Addon-2.zip"],
+    ],
     [["Addon.toc", fixture], ["Questie-1.zip"]],
     [["Addon.toc", "Other.toc"], ["AddonPlus-1.zip"]],
   ])
