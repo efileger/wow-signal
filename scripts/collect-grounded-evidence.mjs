@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import {
   evidencePaths,
   extractDocumentation,
+  methodVersion,
   validateGroundedEntry,
 } from "./grounded-assessment.mjs";
 
@@ -69,6 +70,7 @@ export async function collectGroundedEvidence(entries, get) {
           : text;
       return extractDocumentation(sample, categories);
     });
+    documentation.methodVersion = methodVersion;
     const checks = await read(paths.checks, (response) => {
       assert.ok(
         Number.isSafeInteger(response.total_count) &&

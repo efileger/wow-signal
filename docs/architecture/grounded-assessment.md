@@ -1,6 +1,6 @@
 # Replay grounded catalog signals
 
-The `grounded-facts-v1` assessment is an offline, deterministic method separate
+The `grounded-facts-v2` assessment is an offline, deterministic method separate
 from the manually calibrated v0.1/v0.2 inventory score. It identifies documented
 player-task topics and shared engineering facts, not feature implementation,
 default behavior, compatibility observed in the client, or an overall quality
@@ -24,13 +24,25 @@ Changes to any of these inputs re-evaluate only affected entries. Corrupt
 cached records are recomputed. A change to the method or criterion patterns
 requires a new method version and collection of appropriate README excerpts.
 
-## Interpret the pilot
+## Interpret a release assessment
 
-| Category    | Player task                    | Evidence topics                                                                                       |
-| ----------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Inventory   | Find needed items in bags      | Bag organization, item search, categories                                                             |
-| Professions | Level a profession efficiently | Skill-up route, estimated cost, auction prices, recipe/rank acquisition, shopping and owned materials |
-| Quests      | Find and progress quests       | Quest discovery, objective progress, navigation                                                       |
+The daily collector records `documentation.methodVersion` with each README
+sample, even for empty results. Missing versions use the original three
+v1 profiles for historical replay. At the next due check, a v1 pin goes
+through collection again even at the same commit. A mixed snapshot reports
+v2 and replays each entry using its own version. A current unchanged v2 pin
+keeps its evidence and assessment dates.
+
+| Category    | Player task                                | Evidence topics                                                                               |
+| ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Inventory   | Find stored items and equipment            | Bag organization, search, categories, equipment                                               |
+| Professions | Plan crafting and gathering                | Skill-up routes and costs, auction inputs, recipes, shopping, crafters, gathering and fishing |
+| Quests      | Find and progress quests                   | Discovery, objectives, navigation, management and rewards                                     |
+| Action bars | Arrange abilities and see when to use them | Layout, key bindings, spell sequences, timing and range cues                                  |
+| Unit frames | Monitor players and targets                | Health, resources, casts, layout, healing, names and portraits                                |
+| Navigation  | Locate destinations on the map             | Map pins, waypoints and layout                                                                |
+| Economy     | Compare prices and plan sales              | Price evidence, auction searches, margins and selling                                         |
+| Utility     | Simplify everyday controls and alerts      | Merchants, chat, shortcuts, loot and combat alerts                                            |
 
 - `discovered`: no current task-specific document signal.
 - `assessed`: at least one current revision-pinned task-topic signal, with
@@ -53,7 +65,8 @@ checks generate an exception.
 
 A document signal is an attributed, bounded README line that mentions a
 category-specific topic (even a stated limitation can mention a topic).
-No matching line means unknown, not that a feature is missing. The generated
+The v2 extractor skips Markdown headings, common placeholders and link
+destinations. A missing match leaves the criterion unknown. The generated
 summary and watch-for text are derived from these signals. Inspect the quote
 and linked revision before drawing conclusions. The profession task does not
 assume that a cost-minimizing calculation is optimal with real prices, rank

@@ -11,6 +11,7 @@ import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
 import {
   assessGroundedEvidence,
   evidencePaths,
+  methodVersion,
   taskProfiles,
   validateAssessmentAttempts,
 } from "./grounded-assessment.mjs";
@@ -331,6 +332,7 @@ async function collectCandidate(candidate, get, currentProject) {
     prior.release.publishedAt === publishedAt &&
     isDeepStrictEqual([...prior.release.assetNames].sort(), assetNames) &&
     isDeepStrictEqual(prior.categories, categories) &&
+    prior.documentation?.methodVersion === methodVersion &&
     prior.manifest?.value != null &&
     ["manifest", "documentation", "checks"].every(
       (field) =>

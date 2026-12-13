@@ -21,6 +21,7 @@ import {
 } from "./assess-discovered-published.mjs";
 import {
   assessGroundedEvidence,
+  methodVersion,
   validateAssessmentAttempts,
 } from "./grounded-assessment.mjs";
 
@@ -180,7 +181,11 @@ function provider(now, cases = {}, previous = pilot) {
             : {
                 encoding: "base64",
                 content: Buffer.from(
-                  mode === "bags" ? "Unified bags." : "Shopping list.",
+                  mode === "bags"
+                    ? "Unified bags."
+                    : mode === "utility"
+                      ? "Auto repair at merchants."
+                      : "Shopping list.",
                 ).toString("base64"),
               };
     } else if (suffix.includes("/check-runs")) {
@@ -223,7 +228,7 @@ it("selects distinct supported clients deterministically and revisits old pins a
     project(103, { availability: "not-seen" }),
     project(104),
     project(105),
-    project(106, { categories: ["utility"] }),
+    project(106, { categories: ["unmapped"] }),
     project(107, { client: "unknown" }),
   ];
   const select = (rows) =>
@@ -553,8 +558,43 @@ it("retains attributed availability exceptions, stops before content for private
   expect(() => assessGroundedEvidence(forged)).toThrow(/attempt source/);
 });
 
+it("re-extracts empty legacy excerpts at the same SHA exactly once when due", async () => {
+  const original = globalThis.structuredClone(pilot.entries[1]);
+  original.categories = ["professions", "utility"];
+  original.documentation.value = [];
+  const previous = { ...pilot, entries: [original] };
+  const state = await prepare([], previous);
+  const now = due + 7 * 86_400_000;
+  const run = (day, cases) =>
+    assessDiscoveredPublished({
+      ...state,
+      now: () => day,
+      request: provider(day, cases, previous).request,
+    });
+  await expect(
+    run(now, { [original.addonId.slice(7)]: "fail" }),
+  ).rejects.toThrow(/429/);
+  expect(await json(state.pointer)).toEqual(state.published);
+  const first = await run(now, { [original.addonId.slice(7)]: "utility" });
+  expect(first).toMatchObject({ collected: 1, requests: 7 });
+  const next = await json(join(state.directory, first.snapshot));
+  expect(next.entries[0]).toMatchObject({
+    revision: original.revision,
+    documentation: { methodVersion: "grounded-facts-v2" },
+  });
+  expect(assessGroundedEvidence(next).assessments[0].tier).toBe("assessed");
+  expect(await run(now + 7 * 86_400_000)).toMatchObject({
+    unchanged: 1,
+    requests: 3,
+  });
+  expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+});
+
 it("reuses unchanged evidence without new dates and replaces only changed revision while retaining old checkpoint", async () => {
-  const state = await prepare([]);
+  const current = globalThis.structuredClone(pilot);
+  for (const entry of current.entries)
+    entry.documentation.methodVersion = methodVersion;
+  const state = await prepare([], current);
   const now = Date.parse(checkedAt) + 8 * 86_400_000;
   const changed = pilot.entries[0].addonId.slice(7);
   const { request, paths } = provider(now, { [changed]: "changed" });
@@ -573,7 +613,7 @@ it("reuses unchanged evidence without new dates and replaces only changed revisi
   });
   const next = await json(join(state.directory, result.snapshot));
   expect(next.entries[0].revision).toBe(shaFor(changed));
-  expect(next.entries.slice(1)).toEqual(pilot.entries.slice(1));
+  expect(next.entries.slice(1)).toEqual(current.entries.slice(1));
   expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
   expect(paths.filter((p) => p.includes("/git/trees/"))).toHaveLength(1);
 });
