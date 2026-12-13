@@ -9,4 +9,4 @@ Read current product direction, existing issues, architecture and deployed behav
 
 Apply the reuse-first working agreement in [AGENTS.md](../../../AGENTS.md) when the issue introduces new tooling or automation. For nontrivial choices, capture the existing capabilities or maintained open-source options considered and the reason for the selected approach in the issue.
 
-For player-facing changes, identify the audience, the decision they need to make, and what would demonstrate success. For assessment changes, specify how evidence and uncertainty will be validated, what constitutes a usable result, and how gaps can be resolved. Do not merely restate technical limitations if a small credible verification step can address them.
+For player-facing changes, identify the audience, the decision they need to make, and what would demonstrate success. For assessment changes, define a usable result and turn the relevant [assessment checks](../kaizen/SKILL.md#assessment-checks) into observable acceptance criteria. Do not merely restate technical limitations if a small credible verification step can address them.
