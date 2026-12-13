@@ -3,6 +3,7 @@ import {
   catalogPagePath,
   catalogPageSize,
   filterDiscovery,
+  movedProject,
   resultRange,
   type SearchEntry,
 } from "./discovery-search";
@@ -49,5 +50,52 @@ describe("bounded discovery search", () => {
     expect(resultRange(101, 1)).toEqual({ start: 0, end: 40, totalPages: 3 });
     expect(resultRange(101, 3)).toEqual({ start: 80, end: 101, totalPages: 3 });
     expect(resultRange(0, 1)).toEqual({ start: 0, end: 0, totalPages: 1 });
+  });
+});
+
+describe("catalog bookmarks", () => {
+  const index = Array.from({ length: catalogPageSize + 1 }, (_, position) => ({
+    id: `github:${position + 1}`,
+    href: `${catalogPagePath(position < catalogPageSize ? 1 : 2)}#github%3A${position + 1}`,
+  }));
+  const last = index.at(-1)!;
+
+  it("finds the current page for plain and encoded project IDs", () => {
+    expect(movedProject(index, `#${last.id}`, "/catalog/")).toEqual(last);
+    expect(movedProject(index, "#github%3A1", "/catalog/page/2/")).toEqual(
+      index[0],
+    );
+    expect(movedProject(index, "#github%3a1", "/catalog/page/2/")).toEqual(
+      index[0],
+    );
+    expect(movedProject(index, "#github:1", "/catalog/")).toBeUndefined();
+  });
+
+  it("leaves ambiguous project IDs alone", () => {
+    const duplicate = [...index, index[0]];
+    expect(
+      movedProject(duplicate, "#github:1", "/catalog/page/2/"),
+    ).toBeUndefined();
+  });
+
+  it.each(["", "#results", "#github%ZZ1", "#github:1/2", "#github:999"])(
+    "ignores a missing or unrelated project (%s)",
+    (hash) => {
+      expect(movedProject(index, hash, "/catalog/page/2/")).toBeUndefined();
+    },
+  );
+
+  it.each([
+    "//example.org/catalog/#github%3A1",
+    "https://example.org/catalog/#github%3A1",
+    "/catalog/page/3/#github%3A1",
+    "/catalog/#github%3A2",
+    "/catalog/?q=other#github%3A1",
+    "/#github%3A1",
+  ])("ignores a mismatched index link (%s)", (href) => {
+    const stale = [{ ...index[0], href }, ...index.slice(1)];
+    expect(
+      movedProject(stale, "#github:1", "/catalog/page/2/"),
+    ).toBeUndefined();
   });
 });

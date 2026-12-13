@@ -20,6 +20,11 @@ full name, normalized categories and a current Forever add-on topic. Changed
 or unavailable identities wait for fresh discovery. The catalog retains the
 search absence notice for any qualifying assessment.
 
+Catalog bookmarks use the stable project ID as a fragment. If a refresh
+moves a card to another page, the unfiltered catalog uses `/catalog/search.json`
+to find its current page and replaces the old address once. Active filters
+take precedence. Without JavaScript or the index, use the static page links.
+
 For multiple regular manifests the collector can also accept one root
 `Name.toc` or `Name/Name.toc` when every published ZIP matches that name
 and optional numeric version suffix. Nested test stubs and ties cannot
