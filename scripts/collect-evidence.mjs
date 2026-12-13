@@ -41,6 +41,10 @@ const cohort = [
   ],
 ];
 
+export const inventoryManifestPaths = new Map(
+  cohort.map(([, , id, path]) => ["github:" + id, path]),
+);
+
 const isRecord = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = (value) => typeof value === "string" && value.trim().length > 0;

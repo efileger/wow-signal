@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { link, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { githubRequests } from "./collect-evidence.mjs";
+import { assessEvidence } from "./assess-evidence.mjs";
+import { githubRequests, inventoryManifestPaths } from "./collect-evidence.mjs";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
 import {
   assessGroundedEvidence,
@@ -20,10 +21,15 @@ const supported = (categories) =>
 const stableId = /^github:[1-9]\d*$/;
 const commitSha = /^[a-f0-9]{40}$/;
 
-// Retry after seven calendar days, or when newer discovery
-// metadata establishes a different release tag. Previously pinned projects
+// Retry after seven calendar days or an observed release change. Pinned projects
 // remain candidates even after disappearing from bounded topic searches.
-export function selectAssessmentCandidates(previous, discovery, now, limit) {
+export function selectAssessmentCandidates(
+  previous,
+  discovery,
+  now,
+  limit,
+  inventory = [],
+) {
   assert.ok(
     discovery?.schemaVersion === 1 &&
       discovery.provider === "github-topics" &&
@@ -50,44 +56,60 @@ export function selectAssessmentCandidates(previous, discovery, now, limit) {
     );
     projects.set(project.id, project);
   }
-  const ids = new Set([
-    ...[...projects.values()]
-      .filter(
-        (p) =>
-          p.availability === "seen" &&
-          p.client === "declared" &&
-          supported(p.categories),
-      )
-      .map((p) => p.id),
-    ...pinned.keys(),
-  ]);
+  const bags = new Map(inventory.map((item) => [item.addonId, item]));
+  const ids = new Set([...projects.keys(), ...pinned.keys(), ...bags.keys()]);
   const due = [...ids]
     .flatMap((addonId) => {
       const prior = pinned.get(addonId);
       const project = projects.get(addonId);
-      const categories =
-        project?.availability === "seen" && supported(project.categories)
-          ? project.categories
-          : prior?.categories;
+      const bag = bags.get(addonId);
+      // The inventory refresh already polls unreleased projects. Only a
+      // stable packaged release can supply a grounded replacement assessment.
+      const release = bag?.compatibility.release?.value;
+      if (
+        bag &&
+        (!release?.assets?.length ||
+          bag.revision.value.kind !== "release-tag" ||
+          bag.revision.value.ref !== release.tag)
+      )
+        return [];
+      const unscored =
+        bag?.score === null &&
+        bag.compatibility.declaration.status === "declared" &&
+        bag.compatibility.recommendation !== "ineligible" &&
+        inventoryManifestPaths.has(addonId);
+      const seen =
+        project?.availability === "seen" && supported(project.categories);
+      if (!prior && !unscored && !(seen && project.client === "declared"))
+        return [];
+      const categories = new Set(seen ? project.categories : prior?.categories);
+      if (unscored) categories.add("inventory");
       const attempt = attempts.get(addonId);
       const last =
         attempt?.attemptedAt ??
         prior?.revisionSource?.observedAt ??
         prior?.manifest?.source.observedAt;
       const latest = project?.latestRelease;
+      // A known declaration is fetched on SHA change. Release checks alone
+      // advance the revision observation date even when the SHA is identical.
       const changed =
-        prior &&
-        latest?.status === "observed" &&
-        latest.tag !== prior.release.tag &&
-        Date.parse(latest.source.observedAt) > Date.parse(last);
+        (unscored &&
+          last &&
+          bag.revision.value.sha !== prior?.revision &&
+          Date.parse(bag.compatibility.declaration.source.observedAt) >
+            Date.parse(last)) ||
+        (prior &&
+          latest?.status === "observed" &&
+          latest.tag !== prior.release.tag &&
+          Date.parse(latest.source.observedAt) > Date.parse(last));
       if (last && !changed && day(now) - day(Date.parse(last)) < 7) return [];
       return [
         {
           addonId,
-          categories,
+          categories: [...categories],
           prior,
           last: last ?? "",
-          observed: latest?.status === "observed",
+          observed: unscored || latest?.status === "observed",
           changed: !!changed,
         },
       ];
@@ -267,7 +289,11 @@ async function collectCandidate(candidate, get, currentProject) {
   const tree = await get(`${base}/git/trees/${treeSha}?recursive=1`, true);
   if (tree.value === null)
     return unavailable("Pinned recursive tree unavailable.", tree.source);
-  const selection = selectManifest(tree.value, treeSha, prior?.manifestPath);
+  const selection = selectManifest(
+    tree.value,
+    treeSha,
+    inventoryManifestPaths.get(addonId) ?? prior?.manifestPath,
+  );
   if (!selection.path) return unavailable(selection.reason, tree.source);
   const entry = {
     addonId,
@@ -305,6 +331,7 @@ async function collectCandidate(candidate, get, currentProject) {
 export async function assessDiscoveredPublished({
   directory = "evidence/grounded",
   discoveryDirectory = "evidence/discovery",
+  inventoryDirectory = "evidence",
   token,
   now = () => Date.now(),
   limit = assessmentBudget,
@@ -347,12 +374,18 @@ export async function assessDiscoveredPublished({
   const discovery = await read(
     join(discoveryDirectory, discoveryPointer.snapshot),
   );
+  const active = await read(join(inventoryDirectory, "published.json"));
+  const inventory = assessEvidence(
+    await read(join(inventoryDirectory, active.snapshot)),
+    await read(join(inventoryDirectory, active.observations)),
+  );
   const start = now();
   const candidates = selectAssessmentCandidates(
     previous,
     discovery,
     start,
     limit,
+    inventory.assessments,
   );
   const metrics = {
     updated: false,
