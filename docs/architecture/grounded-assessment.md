@@ -162,12 +162,13 @@ identity, required verification, and production delivery; no new service or
 credential is required.
 
 The initial budget is up to ten distinct repository identities per UTC day.
-Previously unattempted, eligible discoveries and older pinned evidence are
-selected deterministically. New projects must be seen, declare Forever, and
-have a supported task profile (inventory, professions or quests); projects
-with a sampled release are preferred. Older attempts normally become due
-after seven UTC days; a newer observed changed release tag can make a prior
-pin due sooner. An unsupported category remains discovered. A candidate records each selected
+Selection takes turns among new projects, pins with a changed release tag
+observed since the last check, and regular rechecks due after seven UTC
+days (including unavailable attempts). The first turn rotates by UTC day.
+Empty groups are skipped. Both recheck groups start with the oldest check.
+New projects must be seen, declare Forever, and have a supported task profile
+(inventory, professions or quests). Those with a sampled release go first.
+An unsupported category remains discovered. A candidate records each selected
 identity's latest dated attempt and outcome, including expected source
 absence or ambiguity. Previous snapshot bytes remain available for replay.
 The same-day repeat does not request provider data, change assessment dates

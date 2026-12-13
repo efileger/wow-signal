@@ -20,8 +20,7 @@ const supported = (categories) =>
 const stableId = /^github:[1-9]\d*$/;
 const commitSha = /^[a-f0-9]{40}$/;
 
-// Prioritize seen and unattempted projects with supported tasks. Once checked,
-// retry oldest attempts after seven calendar days, or when newer discovery
+// Retry after seven calendar days, or when newer discovery
 // metadata establishes a different release tag. Previously pinned projects
 // remain candidates even after disappearing from bounded topic searches.
 export function selectAssessmentCandidates(previous, discovery, now, limit) {
@@ -62,7 +61,7 @@ export function selectAssessmentCandidates(previous, discovery, now, limit) {
       .map((p) => p.id),
     ...pinned.keys(),
   ]);
-  return [...ids]
+  const due = [...ids]
     .flatMap((addonId) => {
       const prior = pinned.get(addonId);
       const project = projects.get(addonId);
@@ -97,12 +96,27 @@ export function selectAssessmentCandidates(previous, discovery, now, limit) {
       (a, b) =>
         Number(!!a.last) - Number(!!b.last) ||
         (a.last
-          ? Number(b.changed) - Number(a.changed) ||
-            Date.parse(a.last) - Date.parse(b.last)
+          ? Date.parse(a.last) - Date.parse(b.last)
           : Number(b.observed) - Number(a.observed)) ||
         a.addonId.localeCompare(b.addonId),
-    )
-    .slice(0, limit);
+    );
+
+  // Take turns even under sustained discovery or frequent release changes.
+  // Rotate the first turn by UTC day and let busy queues use all spare slots.
+  const queues = [
+    due.filter((c) => !c.last),
+    due.filter((c) => c.changed),
+    due.filter((c) => c.last && !c.changed),
+  ];
+  const start = day(now) % queues.length;
+  const order = [...queues.slice(start), ...queues.slice(0, start)];
+  const batch = [];
+  for (let row = 0; row < due.length && batch.length < limit; row++) {
+    for (const queue of order) {
+      if (queue[row]) batch.push(queue[row]);
+    }
+  }
+  return batch.slice(0, limit);
 }
 
 // Only complete bounded recursive trees can establish a unique selection.

@@ -174,22 +174,23 @@ function provider(now, cases = {}, previous = pilot) {
   return { request, paths };
 }
 
-it("selects distinct unattempted seen supported clients deterministically, then revisits old pins and attempts after seven days", () => {
+const record = (id, date) => ({
+  addonId: `github:${id}`,
+  attemptedAt: new Date(date).toISOString(),
+  status: "unavailable",
+  reason: "No release",
+  source: {
+    url: `https://api.github.com/repositories/${id}/releases/latest`,
+    observedAt: new Date(date).toISOString(),
+  },
+});
+
+it("selects distinct seen supported clients deterministically and revisits old pins and attempts after seven days", () => {
   const now = Date.parse(checkedAt) + 8 * 86_400_000;
-  const record = (id, date) => ({
-    addonId: `github:${id}`,
-    attemptedAt: new Date(date).toISOString(),
-    status: "unavailable",
-    reason: "No release",
-    source: {
-      url: `https://api.github.com/repositories/${id}/releases/latest`,
-      observedAt: new Date(date).toISOString(),
-    },
-  });
   const prior = {
     ...pilot,
     assessmentAttempts: [
-      record(104, now - 8 * 86_400_000),
+      record(104, now - 7 * 86_400_000),
       record(105, now - 86_400_000),
     ],
   };
@@ -207,7 +208,8 @@ it("selects distinct unattempted seen supported clients deterministically, then 
       (c) => c.addonId,
     );
   const ids = select(projects);
-  expect(ids.slice(0, 2)).toEqual(["github:101", "github:102"]);
+  expect(ids.indexOf("github:101")).toBeGreaterThanOrEqual(0);
+  expect(ids.indexOf("github:102")).toBeGreaterThan(ids.indexOf("github:101"));
   expect(ids).toContain("github:104");
   expect(ids).toEqual(
     expect.arrayContaining(pilot.entries.map((e) => e.addonId)),
@@ -215,6 +217,59 @@ it("selects distinct unattempted seen supported clients deterministically, then 
   for (const id of [103, 105, 106, 107])
     expect(ids).not.toContain(`github:${id}`);
   expect(select([...projects].reverse())).toEqual(ids);
+});
+
+it("keeps changed pins and oldest retries moving under sustained discovery", () => {
+  const day = 86_400_000;
+  const prior = {
+    ...pilot,
+    assessmentAttempts: Array.from({ length: 10 }, (_, i) =>
+      record(300 + i, due - (16 - i) * day),
+    ),
+  };
+  const projects = [
+    ...prior.assessmentAttempts.map((a) => project(a.addonId.slice(7))),
+    ...pilot.entries.map((entry) =>
+      project(entry.addonId.slice(7), {
+        latestRelease: {
+          status: "observed",
+          tag: "v-next",
+          source: { observedAt: new Date(due).toISOString() },
+        },
+      }),
+    ),
+  ];
+  let oldest = 300;
+  const firstTurns = new Set();
+  for (let i = 0; i < 3; i++) {
+    const now = due + i * day;
+    for (let j = 0; j < 10; j++) projects.push(project(500 + 10 * i + j));
+    const batch = selectAssessmentCandidates(
+      prior,
+      discoveryOf(projects),
+      now,
+      10,
+    );
+    const [first] = batch;
+    firstTurns.add(!first.last ? "new" : first.changed ? "changed" : "retry");
+    expect(new Set(batch.map((c) => c.addonId)).size).toBe(10);
+    expect(batch.some((c) => !c.last)).toBe(true);
+    expect(batch.some((c) => c.changed)).toBe(true);
+    const retries = batch.filter((c) => c.last && !c.changed);
+    expect(retries.length).toBeGreaterThan(0);
+    for (const retry of retries)
+      expect(retry.addonId).toBe(`github:${oldest++}`);
+    const attempts = new Map(
+      prior.assessmentAttempts.map((a) => [a.addonId, a]),
+    );
+    for (const c of batch)
+      attempts.set(c.addonId, record(c.addonId.slice(7), now));
+    prior.assessmentAttempts = [...attempts.values()];
+    for (const p of projects)
+      if (p.latestRelease)
+        p.latestRelease.source.observedAt = new Date(now + day).toISOString();
+  }
+  expect(firstTurns.size).toBe(3);
 });
 
 it("collects at most ten and 70 requests, preserves the four prior pins, records attempt sources and skips same-day repeat", async () => {
