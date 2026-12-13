@@ -1,4 +1,12 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  cpSync,
+  mkdtempDisposableSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 import {
   expandFixtures,
@@ -20,6 +28,23 @@ const read = (path) =>
 const snapshot = read("snapshots/inventory-launch.json");
 const observations = read("observations/inventory-launch-v0.2.json");
 const behavior = read("behavior/inventory-wowlua.json");
+
+it("returns a failed JSON sample when the CLI cannot create a scratch directory", () => {
+  using directory = mkdtempDisposableSync(join(tmpdir(), "catalog-benchmark-"));
+  const cwd = directory.path;
+  for (const path of ["scripts", "evidence"])
+    cpSync(new URL(`../${path}`, import.meta.url), join(cwd, path), {
+      recursive: true,
+    });
+  writeFileSync(join(cwd, ".cache"), "not a directory");
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ["scripts/benchmark-catalog.mjs", "--published", "--browser"],
+    { cwd, encoding: "utf8" },
+  );
+  expect(status).toBe(1);
+  expect(JSON.parse(stdout).build.error).toContain(".cache");
+});
 
 it("requires successful requested measurements and the full browser journey", () => {
   const build = { seconds: 1, artifactBytes: 1000 };

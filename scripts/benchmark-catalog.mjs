@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
-  mkdtempSync,
+  mkdtempDisposableSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -226,9 +226,10 @@ function bytes(value) {
 // Scratch-only actual Astro build. Never overwrite evidence files or build
 // output in the working checkout. Mark every benchmark build non-deployable.
 function build(fixture, withBrowser, discoveryMode = false, published = false) {
-  mkdirSync(join(root, ".cache"), { recursive: true });
-  const scratch = mkdtempSync(join(root, ".cache/scale-"));
   try {
+    mkdirSync(join(root, ".cache"), { recursive: true });
+    using directoryHandle = mkdtempDisposableSync(join(root, ".cache/scale-"));
+    const scratch = directoryHandle.path;
     for (const path of [
       "apps/web/src",
       "apps/web/public",
@@ -361,10 +362,8 @@ function build(fixture, withBrowser, discoveryMode = false, published = false) {
         : {}),
     };
   } catch (error) {
-    // A missing or invalid artifact should not discard later size samples.
+    // Report failures from setup, build and cleanup without losing later samples.
     return { error: error.message };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
   }
 }
 
