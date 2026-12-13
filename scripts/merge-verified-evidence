@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pr=${1:?Expected the evidence pull request URL}
+head=$(git rev-parse HEAD)
+checks="repos/{owner}/{repo}/commits/$head/check-runs?check_name=verify"
+
+# Pull requests can appear before their checks. Never fall through on timeout.
+for attempt in {1..12}; do
+  runs=$(gh api "$checks")
+  if jq -e '.total_count > 0' <<<"$runs" >/dev/null; then
+    break
+  fi
+  if [[ "$attempt" == 12 ]]; then
+    echo "Missing verify check for $head on $pr" >&2
+    exit 1
+  fi
+  sleep 10
+done
+
+# A required check can be skipped or removed from the ruleset. Independently
+# require an explicit success from GitHub Actions for the exact candidate.
+gh pr checks "$pr" --required --watch --interval 15
+gh api "$checks" | jq -e --arg head "$head" '
+  .total_count == 1 and (.check_runs | length == 1) and
+  (.check_runs[0] | .name == "verify" and .head_sha == $head and
+    .app.id == 15368 and .status == "completed" and .conclusion == "success")
+' >/dev/null || {
+  echo "Expected one successful Actions verify check for $head on $pr" >&2
+  exit 1
+}
+
+gh pr merge "$pr" --merge --delete-branch --match-head-commit "$head"

@@ -1,6 +1,6 @@
 # Replay grounded catalog signals
 
-The `grounded-facts-v2` assessment is an offline, deterministic method separate
+The `grounded-facts-v3` assessment is an offline, deterministic method separate
 from the manually calibrated v0.1/v0.2 inventory score. It identifies documented
 player-task topics and shared engineering facts, not feature implementation,
 default behavior, compatibility observed in the client, or an overall quality
@@ -27,11 +27,23 @@ requires a new method version and collection of appropriate README excerpts.
 ## Interpret a release assessment
 
 The daily collector records `documentation.methodVersion` with each README
-sample, even for empty results. Missing versions use the original three
-v1 profiles for historical replay. At the next due check, a v1 pin goes
-through collection again even at the same commit. A mixed snapshot reports
-v2 and replays each entry using its own version. A current unchanged v2 pin
-keeps its evidence and assessment dates.
+sample, even for empty results. A mixed snapshot reports the newest version
+present and replays each entry using its own version. Missing versions use
+the original three v1 profiles.
+
+V3 recognizes “search and sort your bags” as both item search and bag
+organization. V2 already retained that line for organization. V3 also
+excludes checklist entries starting with a version such as `[x] **v0.4.5**`.
+These can describe removed features, even in quoted lists. The rule looks
+for a number prefixed by `v` or `Version`, or a three-part number like
+`1.2.3`. A bare decimal like `1.5` may be a price. Ordinary completed
+checklist items and independent instructions remain eligible. The rule
+cannot resolve contradictions in general prose.
+
+At the next due check for an unchanged release, the daily collector
+recollects v1 pins and v2 pins whose saved quotes match either change.
+Other current pins keep their evidence and dates. The quote and sample
+limits are unchanged.
 
 | Category    | Player task                                | Evidence topics                                                                               |
 | ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -65,7 +77,7 @@ checks generate an exception.
 
 A document signal is an attributed, bounded README line that mentions a
 category-specific topic (even a stated limitation can mention a topic).
-The v2 extractor skips Markdown headings, common placeholders and link
+The v2 and v3 extractors skip Markdown headings, common placeholders and link
 destinations. A missing match leaves the criterion unknown. The generated
 summary and watch-for text are derived from these signals. Inspect the quote
 and linked revision before drawing conclusions. The profession task does not
@@ -121,6 +133,11 @@ also include release assessments with at least one documented task criterion.
 `scripts/public-assessments.mjs` joins releases by stable ID. A mismatched
 inventory revision, newer observation of a different stable release tag or
 subsequent unavailable attempt withholds that pin until a successful recheck.
+Even at the same commit, a newer inventory check withholds a release pin if
+it finds only a source branch, a different tag or a missing pinned ZIP.
+A successful recheck of the same repository ID and tag takes precedence over
+older package metadata. Use the time the source was observed. A later batch
+completion or an attempt retained for a different tag cannot reconfirm the pin.
 A current manual score qualifies independently. Only these cards link to
 the bag comparison. Source dates, documented topics and limitations stay
 visible. Simulations alone do not qualify a project.
@@ -137,9 +154,9 @@ revision, relation and visible evidence. Further task-profile coverage, scoring 
 ## Documented fit scores
 
 At build time [catalog-scores.ts](../../apps/web/src/lib/catalog-scores.ts)
-uses the extraction version of each eligible README. Original pins use
-`documented-fit-v1`, and `grounded-facts-v2` pins use `documented-fit-v2`.
-Versions use different criterion lists and can coexist in one snapshot.
+uses the extraction version of each eligible README. For example, a
+`grounded-facts-v3` pin uses `documented-fit-v3`. The three versions can
+coexist in one snapshot.
 Each task receives 100 times the number of its criteria with a current,
 attributed README mention divided by the full number of criteria for that
 task, rounded to one decimal. Each criterion counts once. For example,
@@ -225,9 +242,23 @@ trigger an early recheck even if the tag is unchanged. Ordinary inventory
 refresh continues to check for releases on projects without a ZIP. Grounded
 evidence never restores an expired manual score.
 
+For [supplemental projects](../../evidence/behavior-projects.json) outside
+both cohorts, the reviewed ID and category also seed the queue. Each check
+confirms the public repository name by ID. A listing requires a stable ZIP
+release, a pinned TOC declaring Forever and a documented task match. A newer
+observation of a different release or a failed availability check withholds
+the listing until a successful check of the exact repository and tag.
+Compare simulations with the assessed
+revision, even when the separate manual release observation is older.
+
 A candidate records each selected
 identity's latest dated attempt and outcome, including expected source
-absence or ambiguity. Previous snapshot bytes remain available for replay.
+absence or ambiguity. Before publication, every new collected or unchanged
+attempt must link to the exact repository ID and encoded release tag checked.
+Replay checks this binding while the dedicated collector's manifest tree
+proof remains. A manual pin change removes that proof and retains the
+historical attempt with its original link. Previous snapshot bytes remain
+available for replay.
 A same-day rerun makes no requests after publication unless the limit
 increases. One additional batch may use just the added slots. It skips all
 identities already attempted that UTC day, including unavailable results.

@@ -299,7 +299,7 @@ for (const project of snapshot.projects) {
     }
   }
 }
-const behavior = await loadBehaviorContract(manualAssessment);
+const behavior = await loadBehaviorContract(manualAssessment, pinned.entries);
 for (const project of behaviorProjects) {
   const index = ids.indexOf(project.id);
   if (index === -1) continue;
@@ -380,9 +380,9 @@ for (const [position, id] of ids.entries()) {
     item.assessment,
     scored.has(id)
       ? "Manual estimate"
-      : documentationMethods.get(id) === "grounded-facts-v2"
-        ? "Documented fit · v2"
-        : "Documented fit · v1",
+      : documentationMethods
+          .get(id)
+          .replace("grounded-facts-", "Documented fit · "),
   );
   const expected = catalogScores(
     manualAssessment.assessments.find((entry) => entry.addonId === id),

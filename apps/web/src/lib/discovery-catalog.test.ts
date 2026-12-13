@@ -14,14 +14,20 @@ const recent = "2026-12-10T19:55:27.789Z";
 function attempt(
   addonId: string,
   status: AssessmentAttempt["status"],
+  tag = groundedPilot.entries.find((pin) => pin.addonId === addonId)?.release
+    .tag ?? "v1",
 ): AssessmentAttempt {
+  const endpoint =
+    status === "unavailable"
+      ? "releases/latest"
+      : `commits/${encodeURIComponent(tag)}`;
   return {
     addonId,
     status,
     attemptedAt: recent,
     reason: status === "unavailable" ? "No eligible release" : null,
     source: {
-      url: `https://api.github.com/repositories/${addonId.slice(7)}${status === "unavailable" ? "/releases/latest" : "/commits/v1"}`,
+      url: `https://api.github.com/repositories/${addonId.slice(7)}/${endpoint}`,
       observedAt: recent,
     },
   };
@@ -87,22 +93,61 @@ describe("public assessments", () => {
     ).toBe("assessed");
   });
 
-  it("requires the exact inventory revision for unscored bags, even outside topic discovery", () => {
-    const { addonId, revision } = groundedPilot.entries[0];
+  it("requires the current packaged inventory release even at the same commit", () => {
+    const { addonId, revision: sha, release } = groundedPilot.entries[0];
     const assessments = assessGroundedEvidence(groundedPilot).assessments;
-    function included(sha: string) {
-      const inventory = {
-        assessments: [{ addonId, score: null, revision: { value: { sha } } }],
+    const revision = { kind: "release-tag", ref: release.tag, sha };
+    const packaged = {
+      tag: release.tag,
+      assets: release.assetNames.map((name) => ({ name })),
+    };
+    function included(
+      value = revision,
+      current: typeof packaged | null = packaged,
+      observedAt = "2026-12-04T00:00:00Z",
+      assessmentAttempts: AssessmentAttempt[] = [],
+    ) {
+      const bag = {
+        addonId,
+        score: null,
+        revision: { value },
+        compatibility: { release: { value: current, source: { observedAt } } },
       };
       return publicGroundedIds(
-        groundedPilot,
+        { ...groundedPilot, assessmentAttempts },
         { projects: [] },
-        inventory,
+        { assessments: [bag] },
         assessments,
       ).has(addonId);
     }
-    expect(included(revision)).toBe(true);
-    expect(included("b".repeat(40))).toBe(false);
+    expect(included({ ...revision, sha: "b".repeat(40) })).toBe(false);
+    const branch = { kind: "default-branch", ref: "main", sha };
+    expect(included(branch, null)).toBe(false);
+    expect(included(branch, null, "2026-11-28T00:00:00Z")).toBe(true);
+    const restored = (check: AssessmentAttempt) =>
+      included(branch, null, "2026-12-04T00:00:00Z", [check]);
+    const rechecked = attempt(addonId, "unchanged");
+    expect(restored(rechecked)).toBe(true);
+    const delayed = structuredClone(rechecked);
+    delayed.source.observedAt = "2026-12-03T00:00:00Z";
+    expect(restored(delayed)).toBe(false);
+    expect(restored(attempt(addonId, "collected", "v9.9"))).toBe(false);
+    const wrongRepo = attempt(craft, "collected", release.tag);
+    expect(restored({ ...wrongRepo, addonId })).toBe(false);
+    expect(() => included(branch, null, "unknown")).toThrow(
+      "Invalid release observation",
+    );
+    expect(included(revision, { ...packaged, assets: [] })).toBe(false);
+    expect(
+      included(revision, { ...packaged, assets: [{ name: "notes.txt" }] }),
+    ).toBe(false);
+    expect(
+      included(revision, { ...packaged, assets: [{ name: "other.zip" }] }),
+    ).toBe(false);
+    expect(
+      included({ ...revision, ref: "v-next" }, { ...packaged, tag: "v-next" }),
+    ).toBe(false);
+    expect(included()).toBe(true);
   });
 
   it("withholds a superseded pin until a newer assessment check", () => {
@@ -149,10 +194,12 @@ describe("public assessments", () => {
     expect(() => loadDiscoveryCatalog(brokenDiscovery, groundedPilot)).toThrow(
       "Invalid release observation",
     );
-    const rechecked = {
-      ...groundedPilot,
-      assessmentAttempts: [attempt(craft, "unchanged")],
-    };
+    const rechecked: GroundedSnapshot = structuredClone(groundedPilot);
+    const pin = rechecked.entries.find((entry) => entry.addonId === craft)!;
+    pin.release.tag = "release/v1 + test";
+    rechecked.assessmentAttempts = [
+      attempt(craft, "unchanged", pin.release.tag),
+    ];
     expect(
       loadDiscoveryCatalog(discovery, rechecked).entries.some(
         (entry) => entry.id === craft,

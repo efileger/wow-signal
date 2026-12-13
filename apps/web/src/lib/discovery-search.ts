@@ -33,9 +33,14 @@ export function filterDiscovery(
   category: string,
 ) {
   const term = searchText(query);
+  // A player may know a dotted title for a hyphenated package. Keep
+  // repository and alias punctuation literal.
+  const packageTerm = term.replaceAll(/\b\.\b/g, "-");
   return entries.filter(
     (entry) =>
-      searchText(entry.terms).includes(term) &&
+      (searchText(entry.terms).includes(term) ||
+        (packageTerm !== term &&
+          searchText(entry.name).includes(packageTerm))) &&
       (category === "all" || entry.categories.includes(category)),
   );
 }
@@ -47,4 +52,26 @@ export function resultRange(count: number, page: number) {
     end: Math.min(start + catalogPageSize, count),
     totalPages: Math.max(1, Math.ceil(count / catalogPageSize)),
   };
+}
+
+// Only a stable project fragment can move. Reconstruct the static route
+// from the index order so an arbitrary or stale href cannot redirect a visit.
+export function movedProject(
+  entries: readonly Pick<SearchEntry, "id" | "href">[],
+  hash: string,
+  currentPath: string,
+) {
+  const match = /^#github(?::|%3[Aa])([1-9]\d*)$/.exec(hash);
+  if (!match) return;
+  const id = `github:${match[1]}`;
+  const position = entries.findIndex((entry) => entry.id === id);
+  if (
+    position < 0 ||
+    entries.findLastIndex((entry) => entry.id === id) !== position
+  )
+    return;
+  const path = catalogPagePath(Math.floor(position / catalogPageSize) + 1);
+  const href = `${path}#${encodeURIComponent(id)}`;
+  if (path !== currentPath && entries[position].href === href)
+    return { id, href };
 }

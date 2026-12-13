@@ -10,7 +10,9 @@ Use the documented GitHub REST repository search API after bootstrap:
 node --use-env-proxy scripts/refresh-discovery-published.mjs
 ```
 
-Nine bounded topic queries cover all eight player facets, with one additional query for the alternate Forever add-on topic. They request at most 25 results each, explicitly require public repositories, and select author-declared add-on projects; a returned private, internal or unclassified project invalidates the candidate. A `wow-forever` or `wow-forever-addon` topic declares a target client; it is not a pinned manifest or an in-game result. Categories normalize only recognized topic aliases; projects may belong to multiple categories, and unknown mappings remain explicit. Each project retains its stable numeric repository ID, source queries and dates. Repeated results join by ID. A rename preserves the previous repository name as an alias. If a project no longer appears in the bounded sample, retain its last observation and mark it not seen; search absence does not establish deletion.
+Nine first-page searches cover eight player facets. The `wow-forever` searches for `professions` and `auction-house` request up to 50 results each. The other seven, including the `wow-forever-addon` professions search, request up to 25 each. A larger reported total means more results may exist beyond the sample. An incomplete response or a page with fewer or more rows than expected invalidates the collection.
+
+All searches require public repositories and select author-declared add-on projects. A private, internal or unclassified result invalidates the candidate. A `wow-forever` or `wow-forever-addon` topic declares a target client; it is not a pinned manifest or an in-game result. Categories normalize only recognized topic aliases; projects may belong to multiple categories, and unknown mappings remain explicit. Each project retains its stable numeric repository ID, source queries and dates. Repeated results join by ID. A rename preserves the previous repository name as an alias. If a project no longer appears in the bounded sample, retain its last observation and mark it not seen; search absence does not establish deletion.
 
 A retained project can still enter the assessment queue. Before reading
 its release, recheck the public repository by numeric ID, require the same
@@ -18,12 +20,22 @@ full name, normalized categories and a current Forever add-on topic. Changed
 or unavailable identities wait for fresh discovery. The catalog retains the
 search absence notice for any qualifying assessment.
 
+Catalog bookmarks use the stable project ID as a fragment. If a refresh
+moves a card to another page, the unfiltered catalog uses `/catalog/search.json`
+to find its current page and replaces the old address once. Active filters
+take precedence. Without JavaScript or the index, use the static page links.
+
 For multiple regular manifests the collector can also accept one root
 `Name.toc` or `Name/Name.toc` when every published ZIP matches that name
 and optional numeric version suffix. Nested test stubs and ties cannot
 qualify by this rule. Above 10,000 tree entries only an exact regular
 manifest from the curated inventory or reviewed pilot can qualify. Truncated
 trees never qualify. The package name cannot verify the contents of a ZIP.
+
+For a generic `addon` name, the catalog uses the filename stem of the pinned
+`.toc` that declares Forever support. Search also matches dots typed for
+hyphens between words in the display name. Repository names and recorded
+aliases remain searchable with their original punctuation.
 
 Each due discovery refresh also checks up to eight visible projects for their latest public, non-prerelease GitHub release using the numeric repository-ID route of the Releases API. Oldest (including unchecked) projects are sampled first, preferring distinct categories when check dates match; no extra requests are made on a same-day no-op. The snapshot stores the release ID, tag, published date, exact check date and source, not the release contents. A 404 is unavailable (not proof of removal); unselected or unseen projects retain the date and result of their last successful check. Malformed results and rate limits abort the candidate. Release reads omit credentials so a formerly public project that changed visibility cannot expose a private release. For listed projects the card shows the dated observation or explicitly says it has not been checked; these metadata neither establish the tag’s commit SHA nor demonstrate the release is an installable Forever add-on. Pinned assessment and independent test evidence retain their separate identity and status.
 
@@ -33,7 +45,7 @@ For exploratory collection without updating the pointer, run `node --use-env-pro
 
 ## Provider constraints
 
-- [GitHub Search REST API](https://docs.github.com/en/rest/search/search#search-repositories) supports the selected author topics and stable repository IDs. The [GitHub API terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#h-api-terms) govern collection. This pilot persists factual public metadata and attribution, not source code, descriptions, assets or contributor data. It does not redistribute add-ons. A full search is nine serial requests (at most 225 results before deduplication) plus at most eight unauthenticated [release reads](https://docs.github.com/en/rest/releases/releases#get-the-latest-release); the numeric-ID route was exercised in the actual sample. Use existing read-only `GITHUB_TOKEN` handling for search when necessary and respect returned rate limits. Requests stay below GitHub’s unauthenticated search limit of ten requests per minute for a single due run; authenticated search allows thirty per minute. Release reads consume GitHub’s separate core quota (unauthenticated 60 requests/hour). Other requests can consume the same quota. Search totals are not distinct verified Forever add-on counts or proof of an installable release.
+- [GitHub Search REST API](https://docs.github.com/en/rest/search/search#search-repositories) supports the selected author topics and stable repository IDs. The [GitHub API terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#h-api-terms) govern collection. This pilot persists factual public metadata and attribution, not source code, descriptions, assets or contributor data. It does not redistribute add-ons. A full search is nine serial requests (at most 275 results before deduplication) plus at most eight unauthenticated [release reads](https://docs.github.com/en/rest/releases/releases#get-the-latest-release); the numeric-ID route was exercised in the actual sample. Use existing read-only `GITHUB_TOKEN` handling for search when necessary and respect returned rate limits. Requests stay below GitHub’s unauthenticated search limit of ten requests per minute for a single due run; authenticated search allows thirty per minute. Release reads consume GitHub’s separate core quota (unauthenticated 60 requests/hour). Other requests can consume the same quota. Search totals are not distinct verified Forever add-on counts or proof of an installable release.
 - [WowAddons.gg API](https://wowaddons.gg/api) advertises a multi-provider Forever catalog and category/release metadata with a free account-scoped key (120 requests/minute and 5,000/day; max 100 entries per page). Directory and analytics uses are advertised. The provider now documents [API caching, historical retention and attribution terms](https://docs.wowaddons.gg/authentication); real coverage and permitted retention for the specific source combination would need confirmation before adoption; no authorized key was available during this pilot.
 - [CurseForge third-party API terms](https://support.curseforge.com/support/solutions/articles/9000207405-curseforge-3rd-party-api-terms-and-conditions) currently require an approved key and forbid saving or caching API data. Do not adopt that API for immutable replay without explicit permission for the intended use. Do not substitute scraping or unauthorized proxy access.
 

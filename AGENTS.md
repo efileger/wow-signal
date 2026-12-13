@@ -18,6 +18,8 @@ Concentrate engineering effort on the evidence and assessment that help players 
 
 Prefer one independently deliverable change per issue and short-lived branch. Aim for 50–250 lines of code changed per issue and plan for roughly 500 or fewer. Treat these as sizing guides. If a change is larger, look for a coherent, independently verifiable slice first. Keep a larger batch together when splitting would make delivery or verification harder, and record why in the issue. Merge small changes to `main` frequently and pause feature merges while `main` is red.
 
+Use [Conventional Commits](docs/architecture/delivery.md#commit-messages) for each new non-merge commit. When authorized to merge, use a merge commit to preserve the checked messages.
+
 ## Autonomous delivery
 
 An outcome-sized goal, implementation request, or accepted backlog batch starts the normal end-to-end workflow. The owner need only specify the desired outcome and any exceptional constraints, not the procedural steps below. Unless expressly limited to planning, research, local work, or a PR, own the work through reviewed delivery and verified production. This authorizes routine issue/PR updates, implementation, tests, review, merge through required checks, and existing deployment for that scope; it is not authorization for unrelated work, new schedules, permission changes, or destructive operations.
@@ -37,6 +39,13 @@ The coordinating agent owns the outcome or batch; individual workers own one iss
 - Stop taking new work when the authorized batch is exhausted or the owner says stop; tell active workers to stop as directed, preserve their work, and summarize completed, in-progress, and blocked issues with next actions. Do not expand the batch without authorization.
 
 Use the existing Cloud checkout as the base. Create branches or external GitHub artifacts within the authority given for the task. No new orchestration service is required to follow this workflow. If the checkout can read GitHub but has no CLI write credentials, use the authenticated GitHub connector to publish the reviewed tree on its issue branch. Verify the remote tree matches the locally tested content before opening or updating the PR; never bypass the required check or request credentials merely for convenience.
+
+### Timed backlog sprints
+
+When the owner requests a timed sprint (for example, “Run a one-hour backlog sprint. You orchestrate.”), the duration bounds the batch. Record one absolute deadline at the start and share it and the authorized handoff target with every worker. Keep that deadline across retries and handoffs.
+
+- Until wrap-up, refill free slots with the highest-priority ready issues that fit the remaining time, including review. Check for existing work before dispatch. Move past blockers, track distinct findings through [Kaizen](.agents/skills/kaizen/SKILL.md) and apply the same priority and scope rules to follow-ons. If no eligible work remains, finish early.
+- Reserve the last five minutes (less for short runs) for verification and handoff. Stop dispatching, collect worker revisions and check results, and preserve unfinished work. At the deadline or an earlier owner stop, end the loop and report issue and PR links, verified results, pending checks, blockers and next actions. A time limit never waives a gate or extends delivery authority.
 
 ## Verification and delivery
 

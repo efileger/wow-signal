@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 scratch=$(mktemp -d)
+# The first readiness poll can run before the background shell opens its log.
+: >"$scratch/server.log"
 
 # A kernel-assigned loopback port allows concurrent checks without collisions.
 python3 -u -m http.server 0 --bind 127.0.0.1 --directory apps/web/dist >"$scratch/server.log" 2>&1 &

@@ -309,8 +309,25 @@ def cached_probe(cache_dir, inputs, collect):
     return payload
 
 
+def require_resource_limits():
+    # Rootless Docker can accept limit flags without enforcing them.
+    message = ("Offline probes require Docker cgroups for 1 CPU, 1536 MiB and 64 PIDs. "
+               "Check docker info --format '{{json .}}' for CgroupDriver systemd or cgroupfs "
+               "and MemoryLimit, CpuCfsPeriod, CpuCfsQuota and PidsLimit all true.")
+    try:
+        info = json.loads(subprocess.check_output(
+            ["docker", "info", "--format", "{{json .}}"], timeout=10, stderr=subprocess.DEVNULL))
+    except (OSError, subprocess.SubprocessError, ValueError):
+        raise RuntimeError(message) from None
+    controls = ("MemoryLimit", "CpuCfsPeriod", "CpuCfsQuota", "PidsLimit")
+    if (not isinstance(info, dict) or info.get("CgroupDriver") not in ("systemd", "cgroupfs")
+            or any(info.get(key) is not True for key in controls)):
+        raise RuntimeError(message)
+
+
 def collect_probe(root, profile, names):
     started = time.monotonic()
+    require_resource_limits()
     pinned(root / "wowlua", BINARY)
     pinned(root / f"ui/strings/{STRINGS_REVISION}.lua", STRINGS_HASH)
     ui = root / "ui/camelot"

@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
 import projects from "../evidence/behavior-projects.json" with { type: "json" };
 
-export async function loadBehaviorContract(catalog) {
+export async function loadBehaviorContract(catalog, pins = []) {
   const directory = new URL("../evidence/behavior/", import.meta.url);
   let files;
   try {
@@ -20,7 +20,7 @@ export async function loadBehaviorContract(catalog) {
         data: JSON.parse(await readFile(new URL(file, directory), "utf8")),
       })),
   );
-  return summarizeBehaviorEvidence(catalog, documents, projects);
+  return summarizeBehaviorEvidence(catalog, documents, projects, pins);
 }
 
 export function assertBehaviorContent(content, expected) {

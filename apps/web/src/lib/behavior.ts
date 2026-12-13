@@ -36,7 +36,10 @@ export interface BehaviorEvidenceView {
   }[];
 }
 
-export function loadBehavior(catalog: ReturnType<typeof loadCatalog>) {
+export function loadBehavior(
+  catalog: ReturnType<typeof loadCatalog>,
+  pins: { addonId: string; revision: string }[] = [],
+) {
   const documents = import.meta.glob("../../../../evidence/behavior/*.json", {
     eager: true,
     import: "default",
@@ -48,5 +51,6 @@ export function loadBehavior(catalog: ReturnType<typeof loadCatalog>) {
       data,
     })),
     projects,
+    pins,
   ) as Record<string, BehaviorEvidenceView>;
 }

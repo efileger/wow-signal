@@ -6,7 +6,13 @@ Reproduce the offline benchmark from the repository root after bootstrap:
 node scripts/benchmark-catalog.mjs --build
 ```
 
-Without `--build` the command measures only in-process data work. `--size=100` selects one size. `--browser` includes the scratch build and optionally uses an installed Python Playwright and `/usr/bin/chromium`; these are not shipping dependencies or CI requirements. It measures the name-search-to-detail journey at a 390×844 viewport through a loopback HTTP server. It skips a page above the [Pages 25 MiB per-file limit](https://developers.cloudflare.com/pages/platform/limits/). Builds run in disposable `.cache/scale-*` directories, never replace the checked-in evidence, and cannot be mistaken for a released catalog revision.
+By default the command measures only in-process data work. `--size=100` selects one size. `--browser` includes the scratch build and requires Python Playwright and `/usr/bin/chromium` locally. It measures the name-search-to-detail journey at a 390×844 viewport through a loopback HTTP server. It skips a page above the [Pages 25 MiB per-file limit](https://developers.cloudflare.com/pages/platform/limits/). Builds run in disposable `.cache/scale-*` directories, never replace the checked-in evidence, and cannot be mistaken for a released catalog revision.
+
+The command prints JSON for each sample and continues to later sizes after
+a failed build or browser check. It exits nonzero if any requested build
+fails or a requested browser run is skipped, missing, fails to open details,
+reports a journey failure or has horizontal overflow. Timings have no pass
+threshold. Omit `--browser` when Playwright or Chromium is unavailable.
 
 ## Baseline results
 
