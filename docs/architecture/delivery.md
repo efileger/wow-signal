@@ -8,6 +8,39 @@
 
 [Direct Upload setup](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Cloudflare credentials for CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
 
+## Commit messages
+
+Write each new non-merge commit using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+Start with a lowercase type, an optional scope, a colon, one space and a
+description. Use `feat` for new behavior, `fix` for corrections, or `build`,
+`chore`, `ci`, `docs`, `perf`, `refactor`, `revert`, `style` or `test`.
+Scopes use lowercase letters and digits with optional hyphens, as in
+`fix(catalog): restore project links`. Mark a breaking change with `!`
+before the colon, as in `feat(api)!: require stable IDs`. Explain migration
+in a `BREAKING CHANGE:` footer after a blank line.
+
+Bots follow the same rule. Both evidence publishers use `chore:`. Configure
+dependency updates to produce headers like `chore(deps): bump astro` or
+`build(deps-dev): bump vitest` before enabling them.
+
+PR `verify` checks the first line of every non-merge commit reachable from
+the head but absent from the base. To check locally with a current base:
+
+```sh
+node scripts/check-commits.mjs "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
+```
+
+The check lists each offending commit ID. Correct unpublished messages before
+pushing. For shared work, resubmit the changes on a fresh branch with corrected
+headers to avoid rewriting published history.
+
+Use **Create a merge commit** (`gh pr merge --merge`) to preserve those
+messages. Release tooling should read `git log --no-merges` over the release
+range, including side branches. GitHub also allows rebase and squash.
+A squash can replace the checked messages with an editable title or custom
+subject. The PR check cannot validate that later edit. Message checks run
+only before merge, leaving production verification unchanged.
+
 ## Verify and release
 
 After the first PR runs, require `verify` on `main` and require branches to be up to date before merging. The `Delivery` workflow repeats verification on merge, compares two static builds, and uploads one checksummed archive. The production job verifies the archive and deploys the exact static files. It records the Pages production deployment ID and checks the public comparison, assessed catalog, search index and revision with bounded retries. Production jobs serialize and stale trunk commits are skipped before upload.
