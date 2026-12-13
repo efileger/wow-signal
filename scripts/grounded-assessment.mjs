@@ -621,11 +621,12 @@ const hash = (value) =>
 
 // The latest attempt per stable ID is separate from the revision-pinned
 // evidence. Older snapshots without an attempt log remain replayable.
-export function validateAssessmentAttempts(input) {
+export function validateAssessmentAttempts(input, batch = []) {
   const attempts =
     input.assessmentAttempts === undefined ? [] : input.assessmentAttempts;
   assert.ok(Array.isArray(attempts), "Invalid assessment attempts");
-  const ids = new Set(input.entries.map(({ addonId }) => addonId));
+  const pins = new Map(input.entries.map((entry) => [entry.addonId, entry]));
+  const checked = new Set(batch.map(({ addonId }) => addonId));
   const seen = new Set();
   for (const attempt of attempts) {
     const { addonId, attemptedAt, status, reason, source } = attempt;
@@ -641,7 +642,7 @@ export function validateAssessmentAttempts(input) {
           ? typeof reason === "string" &&
             !!reason.trim() &&
             reason.length <= 300
-          : reason === null && ids.has(addonId)),
+          : reason === null && pins.has(addonId)),
       "Invalid assessment attempt record",
     );
     seen.add(addonId);
@@ -660,18 +661,34 @@ export function validateAssessmentAttempts(input) {
         Date.parse(source.observedAt) <= Date.parse(attemptedAt),
       "Invalid assessment attempt source",
     );
+    // A manual refresh can advance the pin while retaining an older attempt.
+    // It drops the dedicated collector's tree proof, so only use that pin
+    // for a fresh check in this batch.
+    const pin = pins.get(addonId);
+    if (
+      status !== "unavailable" &&
+      (checked.has(addonId) || pin.manifestTree)
+    ) {
+      const tag = pin.release?.tag;
+      assert.ok(
+        typeof tag === "string" &&
+          tag &&
+          source.url === `${base}/commits/${encodeURIComponent(tag)}`,
+        "Assessment attempt source does not match the checked release",
+      );
+    }
   }
   return attempts;
 }
 
-export function assessGroundedEvidence(input, previous = null) {
+export function assessGroundedEvidence(input, previous = null, batch) {
   assert.ok(
     input?.schemaVersion === 1 &&
       input.clientInterface === 16001 &&
       Array.isArray(input.entries),
     "Expected grounded Forever evidence schema v1",
   );
-  validateAssessmentAttempts(input);
+  validateAssessmentAttempts(input, batch);
   const seen = new Set();
   const prior = new Map(
     [legacyMethod, methodVersion].includes(previous?.methodVersion) &&
