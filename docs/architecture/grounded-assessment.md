@@ -167,13 +167,22 @@ identity, required verification, and production delivery; no new service or
 credential is required.
 
 The initial budget is up to ten distinct repository identities per UTC day.
-Selection takes turns among new projects, pins with a changed release tag
-observed since the last check, and regular rechecks due after seven UTC
+Selection takes turns among new projects, changed releases observed
+since the last check, and regular rechecks due after seven UTC
 days (including unavailable attempts). The first turn rotates by UTC day.
 Empty groups are skipped. Both recheck groups start with the oldest check.
-New projects must be seen, declare Forever, and have a supported task profile
-(inventory, professions or quests). Those with a sampled release go first.
-An unsupported category remains discovered. A candidate records each selected
+New discoveries must be seen, declare Forever, and have a supported task
+profile (inventory, professions or quests). Projects with a known release go first.
+
+The same queue includes unscored curated inventory projects with a Forever
+declaration and a stable ZIP release, even without a discovery topic. Join
+by repository ID and prefer the curated TOC when the pinned tree confirms
+a regular file. A newly observed declaration at a different commit can
+trigger an early recheck even if the tag is unchanged. Ordinary inventory
+refresh continues to check for releases on projects without a ZIP. Grounded
+evidence never restores an expired manual score.
+
+A candidate records each selected
 identity's latest dated attempt and outcome, including expected source
 absence or ambiguity. Previous snapshot bytes remain available for replay.
 The same-day repeat does not request provider data, change assessment dates

@@ -11,6 +11,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { refreshGroundedEvidence } from "./refresh-grounded.mjs";
+import inventory from "../evidence/snapshots/inventory-launch.json" with { type: "json" };
+import observations from "../evidence/observations/inventory-launch-v0.2.json" with { type: "json" };
 import pilot from "../evidence/grounded/pilot-2026-11-29.json" with { type: "json" };
 import {
   assessDiscoveredPublished,
@@ -48,8 +50,20 @@ let root;
 afterEach(async () => {
   if (root) await rm(root, { recursive: true, force: true });
 });
-async function prepare(projects, previous = pilot) {
+async function prepare(projects, previous = pilot, bags = inventory) {
   root = await mkdtemp(join(tmpdir(), "daily-assessment-"));
+  await writeFile(
+    join(root, "published.json"),
+    JSON.stringify({
+      snapshot: "inventory.json",
+      observations: "observations.json",
+    }),
+  );
+  await writeFile(join(root, "inventory.json"), JSON.stringify(bags));
+  await writeFile(
+    join(root, "observations.json"),
+    JSON.stringify(observations),
+  );
   const directory = join(root, "grounded");
   const discoveryDirectory = join(root, "discovery");
   await mkdir(directory);
@@ -70,6 +84,7 @@ async function prepare(projects, previous = pilot) {
   );
   return {
     directory,
+    inventoryDirectory: root,
     discoveryDirectory,
     snapshot,
     pointer,
@@ -137,7 +152,9 @@ function provider(now, cases = {}, previous = pilot) {
         tree:
           mode === "ambiguous"
             ? [blob("A.toc"), blob("B.toc")]
-            : [blob("AddOn.toc")],
+            : mode === "bags"
+              ? [blob("Other.toc"), blob("BagSmith/BagSmith.toc")]
+              : [blob("AddOn.toc")],
       };
     } else if (suffix.startsWith("/contents/")) {
       value =
@@ -158,7 +175,9 @@ function provider(now, cases = {}, previous = pilot) {
             ? null
             : {
                 encoding: "base64",
-                content: Buffer.from("Shopping list.").toString("base64"),
+                content: Buffer.from(
+                  mode === "bags" ? "Unified bags." : "Shopping list.",
+                ).toString("base64"),
               };
     } else if (suffix.includes("/check-runs")) {
       value = { total_count: 0, check_runs: [] };
@@ -270,6 +289,57 @@ it("keeps changed pins and oldest retries moving under sustained discovery", () 
         p.latestRelease.source.observedAt = new Date(now + day).toISOString();
   }
   expect(firstTurns.size).toBe(3);
+});
+
+it("assesses released bags after scores lapse and rechecks a moved pin only once", async () => {
+  const bags = globalThis.structuredClone(inventory);
+  const change = (id) => {
+    const addon = bags.addons.find((a) => a.id === "github:" + id);
+    addon.revision.value.sha = shaFor(id);
+    addon.clientDeclaration.source.observedAt = new Date(
+      due - 1000,
+    ).toISOString();
+    return addon;
+  };
+  change(1448404926); // BagSmith, absent from discovery
+  change(716469792); // BetterBags, existing pin and topic, moved tag
+  change(905553); // Bagnon, default branch only
+  change(1432516620).clientDeclaration.value = null;
+  change(1379284941).release.value.assets = [];
+  const state = await prepare([project(716469792)], pilot, bags);
+  const { request } = provider(due, {
+    1448404926: "bags",
+    716469792: "missing-release",
+  });
+  const result = await assessDiscoveredPublished({
+    ...state,
+    now: () => due,
+    request,
+  });
+  expect(result).toMatchObject({ attempted: 2, collected: 1, unavailable: 1 });
+  const next = await json(join(state.directory, result.snapshot));
+  expect(next.entries.at(-1)).toMatchObject({
+    addonId: "github:1448404926",
+    categories: ["inventory"],
+    manifestPath: "BagSmith/BagSmith.toc",
+    revision: shaFor(1448404926),
+  });
+  expect(assessGroundedEvidence(next).assessments.at(-1)).toMatchObject({
+    tier: "assessed",
+    score: null,
+  });
+  expect(next.entries[0]).toEqual(pilot.entries[0]);
+  const tomorrow = due + 86_400_000;
+  // Reobserving the same inventory revision must not restart a failed attempt.
+  for (const addon of bags.addons)
+    addon.revision.source.observedAt = new Date(tomorrow).toISOString();
+  await writeFile(join(root, "inventory.json"), JSON.stringify(bags));
+  expect(
+    await assessDiscoveredPublished({ ...state, now: () => tomorrow, request }),
+  ).toMatchObject({
+    updated: false,
+    requests: 0,
+  });
 });
 
 it("collects at most ten and 70 requests, preserves the four prior pins, records attempt sources and skips same-day repeat", async () => {
