@@ -13,7 +13,10 @@ import {
   validateAssessmentAttempts,
 } from "./grounded-assessment.mjs";
 
-export const assessmentBudget = 10;
+export const assessmentBudget = 50;
+const legacyLimit = 10;
+const validLimit = (limit) =>
+  Number.isSafeInteger(limit) && limit > 0 && limit <= assessmentBudget;
 const day = (date) => Math.floor(date / 86_400_000);
 const read = async (path) => JSON.parse(await readFile(path, "utf8"));
 const supported = (categories) =>
@@ -85,6 +88,8 @@ export function selectAssessmentCandidates(
       const categories = new Set(seen ? project.categories : prior?.categories);
       if (unscored) categories.add("inventory");
       const attempt = attempts.get(addonId);
+      if (attempt && day(Date.parse(attempt.attemptedAt)) === day(now))
+        return [];
       const last =
         attempt?.attemptedAt ??
         prior?.revisionSource?.observedAt ??
@@ -334,7 +339,7 @@ export async function assessDiscoveredPublished({
   inventoryDirectory = "evidence",
   token,
   now = () => Date.now(),
-  limit = assessmentBudget,
+  limit: override,
   currentProject = process.env.GITHUB_REPOSITORY ?? "efileger/wow-signal",
   request = githubRequests({
     fetcher: fetch,
@@ -342,28 +347,51 @@ export async function assessDiscoveredPublished({
     token,
   }),
 } = {}) {
-  assert.ok(
-    Number.isSafeInteger(limit) && limit > 0 && limit <= assessmentBudget,
-    "Invalid assessment batch limit",
-  );
   const pointer = join(directory, "published.json");
   const published = await read(pointer);
+  const {
+    dailyLimit = legacyLimit,
+    lastBatchLimit = legacyLimit,
+    lastBatchWasTopUp = false,
+  } = published;
+  const limit = override ?? dailyLimit;
+  assert.ok(
+    validLimit(limit) && validLimit(lastBatchLimit),
+    "Invalid assessment batch limit",
+  );
   assert.match(published.snapshot, /^(?:pilot|refresh)-[a-zA-Z0-9-]+\.json$/);
   const previous = await read(join(directory, published.snapshot));
   const priorAssessment = assessGroundedEvidence(previous);
+  const start = now();
+  const attempts = new Map(
+    validateAssessmentAttempts(previous).map((entry) => [entry.addonId, entry]),
+  );
+  const alreadyAttempted = [...attempts.values()].filter(
+    (a) => day(Date.parse(a.attemptedAt)) === day(start),
+  ).length;
+  const metrics = {
+    updated: false,
+    limit,
+    alreadyAttempted,
+    requests: 0,
+    attempted: 0,
+    collected: 0,
+    unchanged: 0,
+    unavailable: 0,
+  };
+  // Older pointers predate configurable capacity and used ten slots.
+  // Allow one increase, never a second pass over today's work or unused slots.
+  let topUp = false;
   if (published.lastBatchAt !== undefined) {
     const last = Date.parse(published.lastBatchAt);
     assert.ok(Number.isFinite(last), "Invalid last assessment batch date");
-    if (day(now()) <= day(last))
-      return {
-        updated: false,
-        requests: 0,
-        attempted: 0,
-        collected: 0,
-        unchanged: 0,
-        unavailable: 0,
-      };
+    if (day(start) < day(last)) return metrics;
+    topUp = day(start) === day(last);
+    if (topUp && lastBatchWasTopUp) return metrics;
   }
+  const available =
+    limit - Math.max(alreadyAttempted, topUp ? lastBatchLimit : 0);
+  if (available <= 0) return metrics;
   const discoveryPointer = await read(
     join(discoveryDirectory, "published.json"),
   );
@@ -379,26 +407,19 @@ export async function assessDiscoveredPublished({
     await read(join(inventoryDirectory, active.snapshot)),
     await read(join(inventoryDirectory, active.observations)),
   );
-  const start = now();
-  const candidates = selectAssessmentCandidates(
+  const due = selectAssessmentCandidates(
     previous,
     discovery,
     start,
-    limit,
+    Infinity,
     inventory.assessments,
   );
-  const metrics = {
-    updated: false,
-    requests: 0,
-    attempted: 0,
-    collected: 0,
-    unchanged: 0,
-    unavailable: 0,
-  };
+  const candidates = due.slice(0, available);
+  metrics.deferred = due.length - candidates.length;
   if (!candidates.length) return metrics;
   const get = async (path, optional) => {
     assert.ok(
-      ++metrics.requests <= assessmentBudget * 7,
+      ++metrics.requests <= candidates.length * 7,
       "Assessment request budget exceeded",
     );
     const result = await request(path, optional);
@@ -413,9 +434,6 @@ export async function assessDiscoveredPublished({
   };
   const entries = new Map(
     previous.entries.map((entry) => [entry.addonId, entry]),
-  );
-  const attempts = new Map(
-    validateAssessmentAttempts(previous).map((entry) => [entry.addonId, entry]),
   );
   const batch = [];
   for (const candidate of candidates) {
@@ -471,7 +489,7 @@ export async function assessDiscoveredPublished({
     }
     await writeFile(
       temporaryPointer,
-      `${JSON.stringify({ ...published, snapshot, lastBatchAt }, null, 2)}\n`,
+      `${JSON.stringify({ ...published, snapshot, lastBatchAt, lastBatchLimit: limit, lastBatchWasTopUp: topUp }, null, 2)}\n`,
       { flag: "wx" },
     );
     await rename(temporaryPointer, pointer);
