@@ -7,6 +7,7 @@ import {
   discoveryScratchInputs,
   assertSyntheticDiscoveryRows,
   publishedCoverage,
+  buildSucceeded,
 } from "./benchmark-catalog.mjs";
 import { assessGroundedEvidence } from "./grounded-assessment.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
@@ -19,6 +20,29 @@ const read = (path) =>
 const snapshot = read("snapshots/inventory-launch.json");
 const observations = read("observations/inventory-launch-v0.2.json");
 const behavior = read("behavior/inventory-wowlua.json");
+
+it("requires successful requested measurements and the full browser journey", () => {
+  const build = { seconds: 1, artifactBytes: 1000 };
+  const browser = { detailOpened: true, horizontalOverflow: false };
+  expect(buildSucceeded(build, false)).toBe(true);
+  expect(buildSucceeded({ ...build, browser }, true)).toBe(true);
+  expect(buildSucceeded(undefined, false)).toBe(false);
+  expect(buildSucceeded({ ...build, error: "build failed" }, false)).toBe(
+    false,
+  );
+  expect(buildSucceeded(build, true)).toBe(false);
+  for (const result of [
+    { ...browser, error: "browser failed" },
+    { ...browser, skipped: "page too large" },
+    { ...browser, failure: { stage: "open matching evidence card" } },
+    { ...browser, horizontalOverflow: true },
+    { ...browser, detailOpened: false },
+    { detailOpened: true },
+    { horizontalOverflow: false },
+  ]) {
+    expect(buildSucceeded({ ...build, browser: result }, true)).toBe(false);
+  }
+});
 
 it("expands a real fixture shape with distinct synthetic identities, not real catalog records", () => {
   const fixture = expandFixtures(snapshot, observations, behavior, 100);
