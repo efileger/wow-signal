@@ -14,14 +14,20 @@ const recent = "2026-12-10T19:55:27.789Z";
 function attempt(
   addonId: string,
   status: AssessmentAttempt["status"],
+  tag = groundedPilot.entries.find((pin) => pin.addonId === addonId)?.release
+    .tag ?? "v1",
 ): AssessmentAttempt {
+  const endpoint =
+    status === "unavailable"
+      ? "releases/latest"
+      : `commits/${encodeURIComponent(tag)}`;
   return {
     addonId,
     status,
     attemptedAt: recent,
     reason: status === "unavailable" ? "No eligible release" : null,
     source: {
-      url: `https://api.github.com/repositories/${addonId.slice(7)}${status === "unavailable" ? "/releases/latest" : "/commits/v1"}`,
+      url: `https://api.github.com/repositories/${addonId.slice(7)}/${endpoint}`,
       observedAt: recent,
     },
   };
@@ -118,11 +124,16 @@ describe("public assessments", () => {
     const branch = { kind: "default-branch", ref: "main", sha };
     expect(included(branch, null)).toBe(false);
     expect(included(branch, null, "2026-11-28T00:00:00Z")).toBe(true);
+    const restored = (check: AssessmentAttempt) =>
+      included(branch, null, "2026-12-04T00:00:00Z", [check]);
     const rechecked = attempt(addonId, "unchanged");
-    rechecked.source.url = `https://api.github.com/repositories/${addonId.slice(7)}/commits/${release.tag}`;
-    expect(included(branch, null, "2026-12-04T00:00:00Z", [rechecked])).toBe(
-      true,
-    );
+    expect(restored(rechecked)).toBe(true);
+    const delayed = structuredClone(rechecked);
+    delayed.source.observedAt = "2026-12-03T00:00:00Z";
+    expect(restored(delayed)).toBe(false);
+    expect(restored(attempt(addonId, "collected", "v9.9"))).toBe(false);
+    const wrongRepo = attempt(craft, "collected", release.tag);
+    expect(restored({ ...wrongRepo, addonId })).toBe(false);
     expect(() => included(branch, null, "unknown")).toThrow(
       "Invalid release observation",
     );
@@ -183,10 +194,12 @@ describe("public assessments", () => {
     expect(() => loadDiscoveryCatalog(brokenDiscovery, groundedPilot)).toThrow(
       "Invalid release observation",
     );
-    const rechecked = {
-      ...groundedPilot,
-      assessmentAttempts: [attempt(craft, "unchanged")],
-    };
+    const rechecked: GroundedSnapshot = structuredClone(groundedPilot);
+    const pin = rechecked.entries.find((entry) => entry.addonId === craft)!;
+    pin.release.tag = "release/v1 + test";
+    rechecked.assessmentAttempts = [
+      attempt(craft, "unchanged", pin.release.tag),
+    ];
     expect(
       loadDiscoveryCatalog(discovery, rechecked).entries.some(
         (entry) => entry.id === craft,

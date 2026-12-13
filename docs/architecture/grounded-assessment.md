@@ -123,7 +123,9 @@ inventory revision, newer observation of a different stable release tag or
 subsequent unavailable attempt withholds that pin until a successful recheck.
 Even at the same commit, a newer inventory check withholds a release pin if
 it finds only a source branch, a different tag or a missing pinned ZIP.
-A newer successful release check takes precedence over older package metadata.
+A successful recheck of the same repository ID and tag takes precedence over
+older package metadata. Use the time the source was observed. A later batch
+completion or an attempt retained for a different tag cannot reconfirm the pin.
 A current manual score qualifies independently. Only these cards link to
 the bag comparison. Source dates, documented topics and limitations stay
 visible. Simulations alone do not qualify a project.

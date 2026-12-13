@@ -15,11 +15,13 @@ export function publicGroundedIds(snapshot, discovery, inventory, assessments) {
     if (bag ? bag.revision.value.sha !== revision : !project) continue;
 
     const pin = pins.get(addonId);
-    const checked = releaseTime(pin.release);
     const attempt = attempts.get(addonId);
-    const attempted = attempt ? Date.parse(attempt.attemptedAt) : 0;
-    if (attempt?.status === "unavailable" && attempted >= checked) continue;
-    const confirmed = Math.max(checked, attempted);
+    const confirmed = confirmedReleaseTime(pin, attempt);
+    if (
+      attempt?.status === "unavailable" &&
+      Date.parse(attempt.attemptedAt) >= confirmed
+    )
+      continue;
     // A withdrawn release can leave the default branch at the same commit.
     if (
       bag &&
@@ -63,4 +65,15 @@ function releaseTime(release) {
   )
     throw new Error("Invalid release observation");
   return Date.parse(observedAt);
+}
+
+// A manual refresh can leave an attempt for a different tag in the snapshot.
+// Only the actual source observation can reconfirm the pinned release.
+function confirmedReleaseTime(pin, attempt) {
+  const checked = releaseTime(pin.release);
+  if (!["collected", "unchanged"].includes(attempt?.status)) return checked;
+  const expected = `https://api.github.com/repositories/${pin.addonId.slice(7)}/commits/${encodeURIComponent(pin.release.tag)}`;
+  return attempt.source.url === expected
+    ? Math.max(checked, releaseTime(attempt))
+    : checked;
 }
