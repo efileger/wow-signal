@@ -12,6 +12,19 @@ node --use-env-proxy scripts/refresh-discovery-published.mjs
 
 Nine bounded topic queries cover all eight player facets, with one additional query for the alternate Forever add-on topic. They request at most 25 results each, explicitly require public repositories, and select author-declared add-on projects; a returned private, internal or unclassified project invalidates the candidate. A `wow-forever` or `wow-forever-addon` topic declares a target client; it is not a pinned manifest or an in-game result. Categories normalize only recognized topic aliases; projects may belong to multiple categories, and unknown mappings remain explicit. Each project retains its stable numeric repository ID, source queries and dates. Repeated results join by ID. A rename preserves the previous repository name as an alias. If a project no longer appears in the bounded sample, retain its last observation and mark it not seen; search absence does not establish deletion.
 
+A retained project can still enter the assessment queue. Before reading
+its release, recheck the public repository by numeric ID, require the same
+full name, normalized categories and a current Forever add-on topic. Changed
+or unavailable identities wait for fresh discovery. The catalog retains the
+search absence notice for any qualifying assessment.
+
+For multiple regular manifests the collector can also accept one root
+`Name.toc` or `Name/Name.toc` when every published ZIP matches that name
+and optional numeric version suffix. Nested test stubs and ties cannot
+qualify by this rule. Above 10,000 tree entries only an exact regular
+manifest from the curated inventory or reviewed pilot can qualify. Truncated
+trees never qualify. The package name cannot verify the contents of a ZIP.
+
 Each due discovery refresh also checks up to eight visible projects for their latest public, non-prerelease GitHub release using the numeric repository-ID route of the Releases API. Oldest (including unchecked) projects are sampled first, preferring distinct categories when check dates match; no extra requests are made on a same-day no-op. The snapshot stores the release ID, tag, published date, exact check date and source, not the release contents. A 404 is unavailable (not proof of removal); unselected or unseen projects retain the date and result of their last successful check. Malformed results and rate limits abort the candidate. Release reads omit credentials so a formerly public project that changed visibility cannot expose a private release. For listed projects the card shows the dated observation or explicitly says it has not been checked; these metadata neither establish the tag’s commit SHA nor demonstrate the release is an installable Forever add-on. Pinned assessment and independent test evidence retain their separate identity and status.
 
 The ordinary [evidence refresh](refresh.md) workflow runs the same command daily and on manual dispatch. Set `refreshDays` in `evidence/discovery/published.json` to the desired UTC-day cadence. A no-op makes no requests; a complete due collection writes a new immutable `github-topics-<date>.json` and atomically updates the working-tree pointer. On provider error, partial or conflicting data, retry after checking the provider rate limit; the previous complete snapshot and pointer stay unchanged. The existing verified PR publisher stages only the active pointer and snapshot; publication still requires its configured identity and required checks. A failed or unavailable publisher leaves the last served site intact and retains the candidate artifact, including `discovery/published.json`, the referenced snapshot, and `discovery-refresh.json` metrics.

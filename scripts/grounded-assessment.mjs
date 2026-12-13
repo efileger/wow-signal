@@ -4,8 +4,9 @@ import { readFile } from "node:fs/promises";
 
 // Fact and documentation signals, not a new scoring method. The v0.2
 // purpose/engineering weights and independently observed behavior stay separate.
-export const methodVersion = "grounded-facts-v1";
-export const taskProfiles = {
+const legacyMethod = "grounded-facts-v1";
+export const methodVersion = "grounded-facts-v2";
+const legacyProfiles = {
   inventory: {
     task: "Find needed items in bags",
     criteria: {
@@ -67,6 +68,196 @@ export const taskProfiles = {
   },
 };
 
+export const taskProfiles = {
+  inventory: {
+    task: "Find stored items and equipment",
+    criteria: {
+      unified: [
+        "Bag organization",
+        /\b(?:bag replacement|unified bags?|single bag|bag & bank view|combined bags?|bags (?:in|with) one window|bag sorting|sort (?:your )?bags)\b/i,
+      ],
+      search: [
+        "Item search",
+        /\b(?:search (?:your |across )?(?:bags|bank|inventory)|searchable (?:bags|inventory)|(?:bag|bank|inventory) item search)\b/i,
+      ],
+      categories: [
+        "Category organization",
+        /\b(?:items (?:are )?(?:organized into categories|grouped by type)|category[- ](?:based )?view|custom(?:izable)? categories)\b/i,
+      ],
+      equipment: [
+        "Equipment lookup",
+        /\b(?:equipment viewer|equipped gear|equipped items)\b/i,
+      ],
+    },
+  },
+  professions: {
+    task: "Plan crafting and gathering",
+    criteria: {
+      route: [
+        "Skill-up route",
+        /\b(?:skill-up chances?|levell?ing routes?|profession levell?ing|skill-up thresholds?)\b/i,
+      ],
+      cost: [
+        "Estimated leveling cost",
+        /\b(?:cost per skill-up|cost-efficient routes?|cheapest (?:way to level|skill-up)|least gold)\b/i,
+      ],
+      recipes: [
+        "Recipe and rank acquisition",
+        /\b(?:where to learn|trainer visits|rank quests|unlearned recipes|recipe unlocks?)\b/i,
+      ],
+      prices: [
+        "Auction price inputs",
+        /\b(?:auction (?:house )?(?:prices?|scan)|AH prices?|craft and buy prices|auctionator(?:'s)? (?:prices?|last recorded price))\b/i,
+      ],
+      materials: [
+        "Shopping and owned materials",
+        /\b(?:shopping lists?|materials already in your bags|crafting materials?|reagent costs?)\b/i,
+      ],
+      crafting: [
+        "Profession access and crafters",
+        /\b(?:crafting directory|find a (?:WoW Forever )?crafter|crafting orders?|professions from (?:one|a) radial wheel|profession skill levels|crafting cooldowns?)\b/i,
+      ],
+      gathering: [
+        "Gathering and fishing",
+        /\b(?:ore veins?|mining (?:a )?nodes?|gathering nodes?|herb nodes?|cast fishing|fishing pole)\b/i,
+      ],
+    },
+  },
+  quests: {
+    task: "Find and progress quests",
+    criteria: {
+      discovery: [
+        "Quest discovery",
+        /\b(?:quest-start pins|unaccepted quests|available quests|levell?ing routes|quest chains?|quest checklist|quest [^.!?]{0,24}prerequisites|quests? you can (?:still )?pick up|quest givers?)\b/i,
+      ],
+      progress: [
+        "Objective progress",
+        /\b(?:objective progress|goals tick off|quests? (?:are |you are )?working on|active objectives?|quest tracking|track (?:a |your |every )?quests?|quests ready to turn in)\b/i,
+      ],
+      navigation: [
+        "Navigation assistance",
+        /^(?=.*\bquests?\b).*\b(?:waypoint arrow|waypoint provider|map pins?|quest[- ]start (?:pins|markers))\b/i,
+      ],
+      log: [
+        "Quest management and rewards",
+        /\b(?:abandon(?:ing)? (?:all quests|selected quests|quests)|quest automation|quest rewards?)\b/i,
+      ],
+    },
+  },
+  "action-bars": {
+    task: "Arrange abilities and see when to use them",
+    criteria: {
+      layout: [
+        "Bar layout",
+        /\b(?:independent bars|pet bar|stance bar|bar layout|icon padding|action bars square|(?:customize|move|resize|hide) [^.!?]{0,30}action bars?)\b/i,
+      ],
+      keys: [
+        "Key bindings and spell sequences",
+        /\b(?:action bar keybinds?|keybinding mode|one-button spell sequences?|hover keybind(?:er|ing)|keybind numbers|cast on key down)\b/i,
+      ],
+      feedback: [
+        "Timing and range cues",
+        /\b(?:cooldown (?:pulse|text|timers?)|buff timers?|proc overlays?|(?:abilities|spells?|buttons?) (?:are |is |when )?out of range|range indicator)\b/i,
+      ],
+    },
+  },
+  "unit-frames": {
+    task: "Monitor players and targets",
+    criteria: {
+      status: [
+        "Health, resources and casts",
+        /\b(?:health (?:and (?:mana|power) )?(?:bars?|text|values?|percentages?)|target cast bar|power bars?|incoming heals?)\b/i,
+      ],
+      group: [
+        "Frame layout and healing",
+        /\b(?:healing frames|frames with edit mode|target and group frames|click[- ]casting|raid frame (?:layout|size)|party frame (?:layout|size))\b/i,
+      ],
+      names: [
+        "Names and portraits",
+        /\b(?:player names, NPC names|animated 3D portraits?|portrait size|nameplate (?:visibility|distance|CVar)|show (?:friendly|enemy) nameplates)\b/i,
+      ],
+    },
+  },
+  navigation: {
+    task: "Locate destinations on the map",
+    criteria: {
+      pins: [
+        "Locations and map pins",
+        /\b(?:map pins?|vendor map positions|map coordinates|map markers?|pins on (?:the |your )?(?:world map|minimap))\b/i,
+      ],
+      route: [
+        "Waypoint guidance",
+        /\b(?:waypoint arrow|(?:set|add|create|for) a waypoint|turn[- ]by[- ]turn directions)\b/i,
+      ],
+      display: [
+        "Map layout",
+        /\b(?:square minimap|map zoom|(?:scale|resize|move) (?:the |your )?(?:world map|minimap))\b/i,
+      ],
+    },
+  },
+  economy: {
+    task: "Compare prices and plan sales",
+    criteria: {
+      prices: [
+        "Price evidence",
+        /\b(?:auction (?:house )?prices?|auctionator prices?|vendor prices?|price history|price charts?|market prices?|Auktionshaus [^.!?]{0,64}Preise)\b/i,
+      ],
+      search: [
+        "Auction scans and filters",
+        /\b(?:auction (?:house )?scans?|scans? (?:the )?(?:auction house|AH)|filters? auction house results|auction house[^.!?]{0,50}press scan)\b/i,
+      ],
+      sales: [
+        "Margins and selling",
+        /\b(?:net profit|merchant sale tracking|crafting profits?|disenchant value|cancel [^.!?]{0,32}undercut|post auctions?|auction house cut)\b/i,
+      ],
+    },
+  },
+  utility: {
+    task: "Simplify everyday controls and alerts",
+    criteria: {
+      merchants: [
+        "Repairs and junk selling",
+        /\b(?:auto[- ]?repair|repairs? (?:your )?gear|sells? (?:your )?junk|junk selling|auto[- ]?sell)\b/i,
+      ],
+      chat: [
+        "Chat display and filtering",
+        /\b(?:chat timestamps|chat tabs|chat filters?|fold repeated messages|item icons in chat|short channel names)\b/i,
+      ],
+      shortcuts: [
+        "Window and lookup shortcuts",
+        /\b(?:move the map frame|scale the full-screen map|Warcraft Logs links|copy [^.!?]{0,28}armory)\b/i,
+      ],
+      loot: [
+        "Loot and equipment shortcuts",
+        /\b(?:auto[- ]?loot|fast loot|auto[- ]?equip)\b/i,
+      ],
+      alerts: [
+        "Combat alerts",
+        /\b(?:pull warning|threat warnings?|swing timers?|range strip)\b/i,
+      ],
+    },
+  },
+};
+
+// Match prose without treating links, badges or placeholder headings as evidence.
+// The original complete line is retained for attribution.
+function topicText(line) {
+  const plain = line.replace(/[*_]/g, "").trim();
+  if (
+    /^[-+|\s]*(?:topics?|tags?|categor(?:y|ies)|keywords?|title|downloads?|version|release|author)\s*[:|]/i.test(
+      plain,
+    ) ||
+    /^(?:[<#]|[-+]?\s*\[\s*\])|\b(?:TODO|TBD|placeholder|coming soon|planned features?)\b/i.test(
+      plain,
+    )
+  )
+    return "";
+  return plain.replace(
+    /!?\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|https?:\/\/\S+|<[^>]+>/gi,
+    " ",
+  );
+}
+
 // Keep only exact, bounded, attributed lines from the README. The match proves
 // that a topic is documented, not that the add-on implements it or defaults to it.
 export function extractDocumentation(markdown, categories) {
@@ -81,14 +272,11 @@ export function extractDocumentation(markdown, categories) {
     .split(/\r?\n/)
     .flatMap((quote, index) => {
       const line = quote.trim();
-      if (
-        !line ||
-        line.startsWith("<") ||
-        !patterns.some((pattern) => pattern.test(line))
-      )
-        return [];
-      // Retain only complete lines; long/ambiguous text is not evidence of absence.
-      return line.length <= 320 ? [{ line: index + 1, quote: line }] : [];
+      if (!line || line.length > 320) return [];
+      const text = topicText(line);
+      return patterns.some((pattern) => pattern.test(text))
+        ? [{ line: index + 1, quote: line }]
+        : [];
     })
     .slice(0, 80);
 }
@@ -228,6 +416,12 @@ export function validateGroundedEntry(entry) {
     sourceStatus(entry[field], entry, field);
   const manifest = entry.manifest?.value;
   const docs = entry.documentation?.value;
+  assert.ok(
+    [undefined, legacyMethod, methodVersion].includes(
+      entry.documentation?.methodVersion,
+    ),
+    "Unknown README extraction method",
+  );
   const checks = entry.checks?.value;
   const strings = (value) =>
     Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -292,14 +486,20 @@ function assessEntry(entry, clientInterface) {
     ),
   );
   const docsStatus = sourceStatus(documentation, entry, "documentation");
+  // A bounded set of v1 quotes cannot establish what a v2 search would find.
+  // Keep its original interpretation until we retrieve the pinned README.
+  const legacy = documentation?.methodVersion !== methodVersion;
+  const profiles = legacy ? legacyProfiles : taskProfiles;
   const tasks = [...new Set(categories)].flatMap((category) => {
-    if (!Object.hasOwn(taskProfiles, category)) return [];
-    const profile = taskProfiles[category];
+    if (!Object.hasOwn(profiles, category)) return [];
+    const profile = profiles[category];
     const criteria = Object.entries(profile.criteria).map(
       ([id, [label, pattern]]) => {
         const match =
           docsStatus === "current"
-            ? documentation.value.find(({ quote }) => pattern.test(quote))
+            ? documentation.value.find(({ quote }) =>
+                pattern.test(legacy ? quote : topicText(quote)),
+              )
             : null;
         return {
           id,
@@ -474,7 +674,7 @@ export function assessGroundedEvidence(input, previous = null) {
   validateAssessmentAttempts(input);
   const seen = new Set();
   const prior = new Map(
-    previous?.methodVersion === methodVersion &&
+    [legacyMethod, methodVersion].includes(previous?.methodVersion) &&
       Array.isArray(previous.assessments)
       ? previous.assessments.map((record) => [record.addonId, record])
       : [],
@@ -487,7 +687,7 @@ export function assessGroundedEvidence(input, previous = null) {
     validateGroundedEntry(entry);
     const inputKey = hash(
       canonical({
-        methodVersion,
+        methodVersion: entry.documentation?.methodVersion ?? legacyMethod,
         clientInterface: input.clientInterface,
         entry,
       }),
@@ -512,7 +712,11 @@ export function assessGroundedEvidence(input, previous = null) {
   });
   return {
     schemaVersion: 1,
-    methodVersion,
+    methodVersion: input.entries.some(
+      (entry) => entry.documentation?.methodVersion === methodVersion,
+    )
+      ? methodVersion
+      : legacyMethod,
     assessments,
     reused,
     assessed: assessments.length - reused,

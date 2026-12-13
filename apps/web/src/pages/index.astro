@@ -377,10 +377,10 @@ const filters = [
         </p>
         <h2 id="method-title">What does a score mean?</h2>
         <p>
-          Scores describe simple bags and search on {catalog.client.name}{" "}
-          (interface {catalog.client.interface}). The {catalog.methodVersion}{" "}
-          method rates each criterion from 0–3, or leaves it unknown, and
-          combines two weighted groups:
+          Manual estimates describe simple bags and search on{" "}
+          {catalog.client.name} (interface {catalog.client.interface}). The{" "}
+          {catalog.methodVersion} method rates each criterion from 0–3, or
+          leaves it unknown, and combines two weighted groups:
         </p>
         <div class="pillars">
           <div>
@@ -446,6 +446,16 @@ const filters = [
             Read the assessment specification and replay instructions
           </a>
           .
+        </p>
+        <p>
+          <strong>
+            Documented fit in the <a href="/catalog/">catalog</a>
+          </strong>{" "}
+          measures the share of a task’s topics mentioned in a release’s README.
+          Each topic counts once. A match on three of five topics earns 60/100.
+          A mention can describe a limitation, and silence leaves a feature
+          unknown. Compare only the same task and method. This automatic score
+          does not measure quality or verify in-game behavior.
         </p>
         <a class="catalog-link" href="#comparison">
           Back to the comparison

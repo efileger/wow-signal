@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessGroundedEvidence,
   extractDocumentation,
+  methodVersion,
 } from "./grounded-assessment.mjs";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
@@ -18,8 +19,102 @@ const legacyJudgments = read(
 );
 
 describe("grounded fact assessments", () => {
+  it.each([
+    // Bleakfiber/BleakfibersActionBars-Forever@044365e1b5da6eb952dd60312179500b9986398c README L41
+    [
+      "action-bars",
+      "* **10 Independent Bars**: Bar 1 (Main Action Bar), Bars 2–5, Pet Bar, Stance/Shapeshift Bar, Totem Bar, Micro Menu Bar, and Dedicated Bags Bar.",
+    ],
+    // Bleakfiber/BleakfibersUnitToggles-Forever@51c97a7ba34d80fa2d85f648e92f3f722b800dc1 README L40
+    [
+      "unit-frames",
+      "* **20 Granular CVar Controls**: Complete control over player names, NPC names, guild titles, honor titles, pets, minions, totems, and nameplates.",
+    ],
+    // Phiir42/VeinKeeper@d68e5dad3562226c3ffa381191dd4f834637566a README L24
+    [
+      "navigation",
+      "- World map pins also appear on neighbouring zones and continent maps. Hover for ores seen, time since mined, fastest respawn seen, visits and distance. Click for a waypoint (TomTom if installed); shift + right-click forgets the spot.",
+    ],
+    // Bencepo/VendorFloor@704bdf380f5fd1d77cf9addfba38ff623e22923b README L13
+    [
+      "economy",
+      "- **Market Flips.** Auctions far below their usual price (median of up to 14 days of price history, 3 days minimum), with the net profit after the 5% auction house cut. Can be switched off in the settings.",
+    ],
+    // Jordinarily/murgle@91d4c3ae48a25aab9778458431d11cb256429394 README L119
+    [
+      "utility",
+      "- **Auto repair & Guild repair:** Automatically repairs gear at capable merchants with optional guild bank funding.",
+    ],
+    // HappyWinMore/SyndicatorGearViewer@67b52ad01460c71a28beaa0387a90533785f271b README L11
+    [
+      "inventory",
+      "- Character-sheet-style equipment viewer with item quality borders, empty-slot icons, tooltips and shift-click item links.",
+    ],
+    // keebleton/pog-guild-tools@841217d94d79ec6faaccc87a4da37498f6ef3f7f README L5
+    [
+      "professions",
+      "Everything your guild needs in one window: a message board and group finder, profiles, raid rosters, attendance, a loot log, a crafting directory, raid plans, and a few games to play while you wait for the summon.",
+    ],
+    // ca33u/chainlog@a29a74d10942dc822196d86400cc5a26430d0f9c README L10
+    [
+      "quests",
+      "- **Whole chains**: a dungeon quest together with all its prerequisites (earlier steps, optional lead-ins) and follow-ups, in the order you do them.",
+    ],
+  ])("retains exact release README evidence for %s", (category, quote) => {
+    const excerpts = extractDocumentation("# Overview\n" + quote, [category]);
+    expect(excerpts).toEqual([{ line: 2, quote }]);
+  });
+
+  it("keeps other tasks out of quest navigation and inventory search", () => {
+    const trainer = "Visit your trainer by following a map pin.";
+    const search = "A complete item search also records its book.";
+    expect(extractDocumentation(trainer, ["quests"])).toEqual([]);
+    expect(extractDocumentation(search, ["inventory"])).toEqual([]);
+    expect(
+      extractDocumentation("A map pin guides you to the next quest.", [
+        "quests",
+      ]),
+    ).toHaveLength(1);
+    expect(
+      extractDocumentation("Search your bags by item name.", ["inventory"]),
+    ).toHaveLength(1);
+  });
+
+  it("does not treat generic labels, badges, placeholders or unrelated search as task evidence", () => {
+    const categories = [
+      "action-bars",
+      "unit-frames",
+      "utility",
+      "economy",
+      "navigation",
+      "quests",
+      "professions",
+      "inventory",
+    ];
+    const markdown = [
+      "WoW Forever: action bars, unit frames, utility, auction house and minimap",
+      "Popular add-on with 100,000 downloads.",
+      "# Shopping list",
+      "**Tags**: auto repair",
+      "- **Topics**: map pins",
+      "- [ ] Auto repair",
+      "![Map pins][badge]",
+      "| Category | Auction house prices |",
+      "If numeric input is out of range, retry.",
+      "- **TODO**: add quest chains",
+      "[Price history](https://example.com/release)",
+      "![Map pins](https://example.com/badge)",
+      "Adds a search box to the macro icon picker.",
+      "Requires Auctionator.",
+      "- **Topics:** shopping list, map pins, auto loot",
+    ].join("\n");
+    expect(extractDocumentation(markdown, categories)).toEqual([]);
+  });
+
   it("replays real pinned samples without inventing ratings or compatibility", () => {
-    const { assessments, assessed, reused } = assessGroundedEvidence(pilot);
+    const result = assessGroundedEvidence(pilot);
+    const { assessments, assessed, reused } = result;
+    expect(result.methodVersion).toBe("grounded-facts-v1");
     expect([assessed, reused]).toEqual([4, 0]);
     expect(assessGroundedEvidence(pilot).assessments).toEqual(assessments);
     for (const entry of assessments) {
@@ -190,6 +285,9 @@ describe("grounded fact assessments", () => {
       expect(() => assessGroundedEvidence(input)).toThrow(/revision-pinned/);
     }
     input.entries[0].manifest = clone(pilot.entries[0].manifest);
+    input.entries[0].documentation.methodVersion = "unknown";
+    expect(() => assessGroundedEvidence(input)).toThrow(/extraction method/);
+    delete input.entries[0].documentation.methodVersion;
     input.entries[0].manifest.value.interfaces = "16001";
     expect(() => assessGroundedEvidence(input)).toThrow(/Invalid manifest/);
   });
@@ -206,7 +304,7 @@ describe("pin-aware evidence collection", () => {
         url: "https://api.github.com/repos/example/sample",
         observedAt: "2026-11-29T12:00:00Z",
       },
-      categories: ["professions"],
+      categories: ["professions", "navigation"],
       manifestPath: "Sample/Sample.toc",
       revision: "a".repeat(40),
     };
@@ -218,7 +316,7 @@ describe("pin-aware evidence collection", () => {
       encode(
         "## Interface: 11509\n## Interface-Forever: 16001\n## Dependencies: Foo, Bar\n## OptionalDeps: Auctionator\n",
       ),
-      encode("# Example\nA shopping list."),
+      encode("# Example\nA shopping list.\nSet a waypoint."),
       {
         total_count: 2,
         check_runs: [
@@ -263,7 +361,23 @@ describe("pin-aware evidence collection", () => {
       requiredDependencies: ["Foo", "Bar"],
       optionalDependencies: ["Auctionator"],
     });
-    const result = assessGroundedEvidence(collected).assessments[0];
+    const {
+      assessments: [result],
+    } = assessGroundedEvidence(collected);
+    expect(collected.entries[0].documentation.methodVersion).toBe(
+      methodVersion,
+    );
+    expect(result.tasks[1].criteria).toContainEqual(
+      expect.objectContaining({
+        id: "route",
+        status: "mentioned",
+        evidence: {
+          line: 3,
+          quote: "Set a waypoint.",
+          source: collected.entries[0].documentation.source,
+        },
+      }),
+    );
     expect(result.engineering.verification.status).toBe("conflicting");
     expect(result.exceptions).toContain("conflicting evidence");
     expect(

@@ -3,12 +3,15 @@ import { randomUUID } from "node:crypto";
 import { link, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import pilot from "../evidence/grounded/pilot-2026-11-29.json" with { type: "json" };
+import { normalizeRepository } from "./discover-addons.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
 import { githubRequests, inventoryManifestPaths } from "./collect-evidence.mjs";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
 import {
   assessGroundedEvidence,
   evidencePaths,
+  methodVersion,
   taskProfiles,
   validateAssessmentAttempts,
 } from "./grounded-assessment.mjs";
@@ -81,11 +84,16 @@ export function selectAssessmentCandidates(
         bag.compatibility.declaration.status === "declared" &&
         bag.compatibility.recommendation !== "ineligible" &&
         inventoryManifestPaths.has(addonId);
-      const seen =
-        project?.availability === "seen" && supported(project.categories);
-      if (!prior && !unscored && !(seen && project.client === "declared"))
+      const supportedProject = project && supported(project.categories);
+      if (
+        !prior &&
+        !unscored &&
+        !(supportedProject && project.client === "declared")
+      )
         return [];
-      const categories = new Set(seen ? project.categories : prior?.categories);
+      const categories = new Set(
+        supportedProject ? project.categories : prior?.categories,
+      );
       if (unscored) categories.add("inventory");
       const attempt = attempts.get(addonId);
       if (attempt && day(Date.parse(attempt.attemptedAt)) === day(now))
@@ -111,6 +119,8 @@ export function selectAssessmentCandidates(
       return [
         {
           addonId,
+          retained:
+            project?.availability === "not-seen" && !bag ? project : undefined,
           categories: [...categories],
           prior,
           last: last ?? "",
@@ -148,13 +158,24 @@ export function selectAssessmentCandidates(
 
 // Only complete bounded recursive trees can establish a unique selection.
 // Symlinks, submodules and directories are not regular manifests.
-export function selectManifest(data, sha, preferredPath) {
+export function selectManifest(data, sha, preferredPath, assetNames = []) {
   assert.ok(
     data?.sha === sha &&
       typeof data.truncated === "boolean" &&
       Array.isArray(data.tree),
     "Invalid pinned tree response",
   );
+  // For a previously reviewed path, even a large complete tree needs only
+  // an exact lookup. Never infer a new path outside the normal bound.
+  if (!data.truncated && data.tree.length > 10_000 && preferredPath) {
+    const matches = data.tree.filter((item) => item?.path === preferredPath);
+    if (
+      matches.length === 1 &&
+      matches[0].type === "blob" &&
+      ["100644", "100755"].includes(matches[0].mode)
+    )
+      return { path: preferredPath };
+  }
   if (data.truncated || data.tree.length > 10_000)
     return {
       reason:
@@ -194,6 +215,27 @@ export function selectManifest(data, sha, preferredPath) {
     /(?:^|[-_. ])(?:forever|camelot)\.toc$/i.test(path.split("/").at(-1)),
   );
   if (variants.length === 1) return { path: variants[0] };
+  // A package can ship next to test stubs, libraries or option modules.
+  // Require every ZIP to name the same top-level add-on, with no ties.
+  if (!variants.length && assetNames.length) {
+    let selected;
+    for (const name of assetNames) {
+      const matches = [...files].filter((path) => {
+        const filename = path.split("/").at(-1);
+        const stem = filename.slice(0, -4);
+        if (!stem || (path !== filename && path !== `${stem}/${filename}`))
+          return false;
+        if (!name.toLowerCase().startsWith(stem.toLowerCase())) return false;
+        return /^(?:[-_.]v?\d[\w.-]*)?\.zip$/i.test(name.slice(stem.length));
+      });
+      if (matches.length !== 1 || (selected && matches[0] !== selected)) {
+        selected = undefined;
+        break;
+      }
+      selected = matches[0];
+    }
+    if (selected) return { path: selected };
+  }
   return {
     reason: files.size
       ? "Multiple pinned TOC manifests; Forever/Camelot selection is ambiguous."
@@ -232,6 +274,20 @@ async function collectCandidate(candidate, get, currentProject) {
       "The WoW Signal repository is not an assessment target.",
       repository.source,
     );
+  if (candidate.retained) {
+    const current = normalizeRepository(repo);
+    if (
+      !current ||
+      current.client !== "declared" ||
+      current.project !== candidate.retained.project ||
+      !isDeepStrictEqual(current.categories, candidate.retained.categories)
+    ) {
+      return unavailable(
+        "Retained project identity, categories or Forever topics changed.",
+        repository.source,
+      );
+    }
+  }
   const release = await get(`${base}/releases/latest`, true);
   if (release.value === null)
     return unavailable("No latest stable release available.", release.source);
@@ -282,6 +338,7 @@ async function collectCandidate(candidate, get, currentProject) {
     prior.release.publishedAt === publishedAt &&
     isDeepStrictEqual([...prior.release.assetNames].sort(), assetNames) &&
     isDeepStrictEqual(prior.categories, categories) &&
+    prior.documentation?.methodVersion === methodVersion &&
     prior.manifest?.value != null &&
     ["manifest", "documentation", "checks"].every(
       (field) =>
@@ -297,7 +354,9 @@ async function collectCandidate(candidate, get, currentProject) {
   const selection = selectManifest(
     tree.value,
     treeSha,
-    inventoryManifestPaths.get(addonId) ?? prior?.manifestPath,
+    inventoryManifestPaths.get(addonId) ??
+      pilot.entries.find((entry) => entry.addonId === addonId)?.manifestPath,
+    assetNames,
   );
   if (!selection.path) return unavailable(selection.reason, tree.source);
   const entry = {

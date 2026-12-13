@@ -1,6 +1,6 @@
 # Replay grounded catalog signals
 
-The `grounded-facts-v1` assessment is an offline, deterministic method separate
+The `grounded-facts-v2` assessment is an offline, deterministic method separate
 from the manually calibrated v0.1/v0.2 inventory score. It identifies documented
 player-task topics and shared engineering facts, not feature implementation,
 default behavior, compatibility observed in the client, or an overall quality
@@ -24,17 +24,29 @@ Changes to any of these inputs re-evaluate only affected entries. Corrupt
 cached records are recomputed. A change to the method or criterion patterns
 requires a new method version and collection of appropriate README excerpts.
 
-## Interpret the pilot
+## Interpret a release assessment
 
-| Category    | Player task                    | Evidence topics                                                                                       |
-| ----------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Inventory   | Find needed items in bags      | Bag organization, item search, categories                                                             |
-| Professions | Level a profession efficiently | Skill-up route, estimated cost, auction prices, recipe/rank acquisition, shopping and owned materials |
-| Quests      | Find and progress quests       | Quest discovery, objective progress, navigation                                                       |
+The daily collector records `documentation.methodVersion` with each README
+sample, even for empty results. Missing versions use the original three
+v1 profiles for historical replay. At the next due check, a v1 pin goes
+through collection again even at the same commit. A mixed snapshot reports
+v2 and replays each entry using its own version. A current unchanged v2 pin
+keeps its evidence and assessment dates.
+
+| Category    | Player task                                | Evidence topics                                                                               |
+| ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Inventory   | Find stored items and equipment            | Bag organization, search, categories, equipment                                               |
+| Professions | Plan crafting and gathering                | Skill-up routes and costs, auction inputs, recipes, shopping, crafters, gathering and fishing |
+| Quests      | Find and progress quests                   | Discovery, objectives, navigation, management and rewards                                     |
+| Action bars | Arrange abilities and see when to use them | Layout, key bindings, spell sequences, timing and range cues                                  |
+| Unit frames | Monitor players and targets                | Health, resources, casts, layout, healing, names and portraits                                |
+| Navigation  | Locate destinations on the map             | Map pins, waypoints and layout                                                                |
+| Economy     | Compare prices and plan sales              | Price evidence, auction searches, margins and selling                                         |
+| Utility     | Simplify everyday controls and alerts      | Merchants, chat, shortcuts, loot and combat alerts                                            |
 
 - `discovered`: no current task-specific document signal.
 - `assessed`: at least one current revision-pinned task-topic signal, with
-  separate manifest and provider check facts. This is not a scored assessment.
+  separate manifest and provider check facts. The raw replay leaves `score` null.
 - Independently tested results require [independent behavior evidence](behavior-evidence.md);
   third-party CI results and documentation do not establish that tier.
 
@@ -53,7 +65,8 @@ checks generate an exception.
 
 A document signal is an attributed, bounded README line that mentions a
 category-specific topic (even a stated limitation can mention a topic).
-No matching line means unknown, not that a feature is missing. The generated
+The v2 extractor skips Markdown headings, common placeholders and link
+destinations. A missing match leaves the criterion unknown. The generated
 summary and watch-for text are derived from these signals. Inspect the quote
 and linked revision before drawing conclusions. The profession task does not
 assume that a cost-minimizing calculation is optimal with real prices, rank
@@ -108,7 +121,7 @@ also include release assessments with at least one documented task criterion.
 `scripts/public-assessments.mjs` joins releases by stable ID. A mismatched
 inventory revision, newer observation of a different stable release tag or
 subsequent unavailable attempt withholds that pin until a successful recheck.
-A current manual score qualifies independently. Only scored cards link to
+A current manual score qualifies independently. Only these cards link to
 the bag comparison. Source dates, documented topics and limitations stay
 visible. Simulations alone do not qualify a project.
 
@@ -120,6 +133,31 @@ missing/stale/conflicting evidence, collection failure behavior and release
 identity joins. The discovery artifact contract checks row identity, pinned
 revision, relation and visible evidence. Further task-profile coverage, scoring calibration and representative-player validation remain part of
 [issue #42](https://github.com/efileger/wow-signal/issues/42).
+
+## Documented fit scores
+
+At build time [catalog-scores.ts](../../apps/web/src/lib/catalog-scores.ts)
+uses the extraction version of each eligible README. Original pins use
+`documented-fit-v1`, and `grounded-facts-v2` pins use `documented-fit-v2`.
+Versions use different criterion lists and can coexist in one snapshot.
+Each task receives 100 times the number of its criteria with a current,
+attributed README mention divided by the full number of criteria for that
+task, rounded to one decimal. Each criterion counts once. For example,
+Craft Ladder v1.12.2 under v1 mentions five of five profession topics (100/100).
+Line 3 alone covers cost, prices and materials (3/5 or 60/100).
+
+A missing topic remains unknown. A mention can describe a limitation. A
+task with no qualifying mentions receives no score, including when its
+README is missing, stale or conflicting. Multiple tasks have separate scores.
+Compare scores only within a task, method and version. They measure documented
+coverage and cannot establish feature quality or in-game behavior.
+
+A current manual bag estimate and range take precedence. If that estimate
+expires, only a separately qualifying release can supply a documented fit
+score. The catalog remains alphabetical. The comparison retains its manual
+60/40 method. Each build derives scores from the active snapshots without
+changing saved evidence. Run `npm run task -- verify` to replay and check
+the method, score and basis on the static cards and in `/catalog/search.json`.
 
 ## Refresh released pins
 
@@ -174,8 +212,10 @@ Selection takes turns among new projects, changed releases observed
 since the last check, and regular rechecks due after seven UTC
 days (including unavailable attempts). The first turn rotates by UTC day.
 Empty groups are skipped. Both recheck groups start with the oldest check.
-New discoveries must be seen, declare Forever, and have a supported task
-profile (inventory, professions or quests). Projects with a known release go first.
+New discoveries must declare Forever and match at least one of the eight
+task profiles above. For retained projects missing from the latest bounded
+search, the current public identity, project name, categories and Forever
+topics must still agree. Projects with a known release go first.
 
 The same queue includes unscored curated inventory projects with a Forever
 declaration and a stable ZIP release, even without a discovery topic. Join
@@ -200,11 +240,15 @@ The batch resolves public stable repository identity, current stable
 release metadata and exact commit, and selects a pinned source manifest
 only when it can do so unambiguously: preserve a prior reviewed regular
 manifest path, otherwise select a single regular TOC or unique explicit
-Forever/Camelot variant in a complete bounded tree. At most seven serial
+Forever/Camelot variant in a complete bounded tree. When there are multiple
+TOCs and no such variant, every ZIP name must independently match exactly
+one and the same top-level manifest (`Name.toc` or `Name/Name.toc`, allowing a
+version suffix on the ZIP). Above 10,000 tree entries only a previously
+selected exact regular path can qualify. Truncated trees never qualify. At most seven serial
 provider requests per selected identity (350 per full batch). This does not
 install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
 scores remain separate; the current v0.2 manual score is unchanged. A
-missing release or unambiguous manifest is an assessment exception, while
+missing release or ambiguous manifest is an assessment exception, while
 transport, rate-limit or malformed provider responses abort before
 publication and preserve the last complete snapshot.
 

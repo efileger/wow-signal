@@ -72,7 +72,10 @@ describe("public assessments", () => {
     for (const id of [craft, polestar, adventure])
       expect(byId.has(id)).toBe(false);
     expect(byId.get(skill)).toMatchObject({
-      assessment: "Pinned release facts assessed · not ranked",
+      assessment: "Documented fit · v1",
+      scores: [
+        { score: 100, matched: 5, total: 5, method: "documented-fit-v1" },
+      ],
       assessmentAttempt: { status: "unchanged" },
       grounded: { tier: "assessed", score: null },
     });

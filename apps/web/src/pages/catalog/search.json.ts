@@ -18,6 +18,7 @@ export function GET() {
     categoryLabels: entry.categories.map((category) => labels[category]),
     href: `${catalogPagePath(Math.floor(position / catalogPageSize) + 1)}#${encodeURIComponent(entry.id)}`,
     assessment: entry.assessment,
+    scores: entry.scores,
     summary: entry.summary,
     inventoryComparison: entry.inventoryComparison || undefined,
     support: `${compatibility[entry.client]} · ${entry.test}`,
