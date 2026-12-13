@@ -38,6 +38,13 @@ The coordinating agent owns the outcome or batch; individual workers own one iss
 
 Use the existing Cloud checkout as the base. Create branches or external GitHub artifacts within the authority given for the task. No new orchestration service is required to follow this workflow. If the checkout can read GitHub but has no CLI write credentials, use the authenticated GitHub connector to publish the reviewed tree on its issue branch. Verify the remote tree matches the locally tested content before opening or updating the PR; never bypass the required check or request credentials merely for convenience.
 
+### Timed backlog sprints
+
+When the owner requests a timed sprint (for example, “Run a one-hour backlog sprint. You orchestrate.”), the duration bounds the batch. Record one absolute deadline at the start and share it and the authorized handoff target with every worker. Keep that deadline across retries and handoffs.
+
+- Until wrap-up, refill free slots with the highest-priority ready issues that fit the remaining time, including review. Check for existing work before dispatch. Move past blockers, track distinct findings through [Kaizen](.agents/skills/kaizen/SKILL.md) and apply the same priority and scope rules to follow-ons. If no eligible work remains, finish early.
+- Reserve the last five minutes (less for short runs) for verification and handoff. Stop dispatching, collect worker revisions and check results, and preserve unfinished work. At the deadline or an earlier owner stop, end the loop and report issue and PR links, verified results, pending checks, blockers and next actions. A time limit never waives a gate or extends delivery authority.
+
 ## Verification and delivery
 
 Run `bash scripts/bootstrap` on a fresh checkout and `npm run task -- check` for fast feedback. A change is done when the acceptance criteria are exercised, applicable checks pass, and architecture, decisions, and docs reflect the changed behavior. Require independent review and the GitHub `verify` check on the current candidate before merging. The coordinator follows the [delivery runbook](docs/architecture/delivery.md) through terminal CI results, verified live revision and relevant behavior, then records evidence in the PR/issue and closes completed work. A green local check, open PR, or merge is not completion of a production goal. For an unavailable check or review, try a practical alternative, state any remaining blocker, and never count unverified work as passing.
