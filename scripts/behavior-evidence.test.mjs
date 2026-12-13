@@ -140,6 +140,16 @@ describe("independent simulated evidence", () => {
         { ...project, revision: tested.revision },
       ])[project.id].status,
     ).toBe("partial");
+    // A newer release must not inherit the matching simulation of the
+    // historical identity record, even after a successful assessment.
+    expect(
+      summarizeBehaviorEvidence(
+        catalog,
+        documents,
+        [{ ...project, revision: tested.revision }],
+        [{ addonId: project.id, revision: project.revision }],
+      )[project.id].status,
+    ).toBe("stale");
     expect(() =>
       summarizeBehaviorEvidence(catalog, documents, [
         { ...project, id: "github:1" },

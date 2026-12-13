@@ -55,7 +55,12 @@ function summarize(runs) {
 
 // Evidence is supplemental to the existing scoring and real-client compatibility
 // contract. This file accepts only the v1 simulated-run format.
-export function summarizeBehaviorEvidence(catalog, documents, projects = []) {
+export function summarizeBehaviorEvidence(
+  catalog,
+  documents,
+  projects = [],
+  pins = [],
+) {
   const revisions = new Map(
     catalog.assessments.map(({ addonId, revision }) => [
       addonId,
@@ -78,8 +83,12 @@ export function summarizeBehaviorEvidence(catalog, documents, projects = []) {
       "Invalid or duplicate supplemental behavior project",
     );
     projectIds.add(project.id);
-    // Never replace a revision from the inventory assessment.
-    if (!revisions.has(project.id)) revisions.set(project.id, project.revision);
+    // Compare the simulation to the displayed revision, keeping the original
+    // supplemental observation for projects without a release assessment.
+    if (!revisions.has(project.id)) {
+      const pin = pins.find((entry) => entry.addonId === project.id);
+      revisions.set(project.id, pin?.revision ?? project.revision);
+    }
   }
   const byAddon = new Map([...revisions.keys()].map((id) => [id, []]));
   const sources = new Set();

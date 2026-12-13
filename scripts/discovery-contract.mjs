@@ -299,7 +299,7 @@ for (const project of snapshot.projects) {
     }
   }
 }
-const behavior = await loadBehaviorContract(manualAssessment);
+const behavior = await loadBehaviorContract(manualAssessment, pinned.entries);
 for (const project of behaviorProjects) {
   const index = ids.indexOf(project.id);
   if (index === -1) continue;

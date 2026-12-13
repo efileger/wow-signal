@@ -11,6 +11,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { refreshGroundedEvidence } from "./refresh-grounded.mjs";
+import { publicGroundedIds } from "./public-assessments.mjs";
+import behaviorProjects from "../evidence/behavior-projects.json" with { type: "json" };
 import inventory from "../evidence/snapshots/inventory-launch.json" with { type: "json" };
 import observations from "../evidence/observations/inventory-launch-v0.2.json" with { type: "json" };
 import pilot from "../evidence/grounded/pilot-2026-11-29.json" with { type: "json" };
@@ -87,6 +89,7 @@ async function prepare(projects, previous = pilot, bags = inventory) {
     directory,
     inventoryDirectory: root,
     discoveryDirectory,
+    supplemental: [],
     snapshot,
     pointer,
     original,
@@ -298,6 +301,143 @@ it("keeps changed pins and oldest retries moving under sustained discovery", () 
         p.latestRelease.source.observedAt = new Date(now + day).toISOString();
   }
   expect(firstTurns.size).toBe(3);
+});
+
+it("checks supplemental identities through the bounded queue, preferring existing discoveries", async () => {
+  const state = await prepare([project(805)], { ...pilot, entries: [] });
+  const supplemental = [801, 802, 803, 804, 805, 806].map((id) => ({
+    id: `github:${id}`,
+    repository: id === 802 ? "previous/name" : `owner/addon-${id}`,
+    category: "utility",
+  }));
+  const { request, paths } = provider(due, {
+    801: "utility",
+    803: "private",
+    804: "missing-release",
+  });
+  const run = () =>
+    assessDiscoveredPublished({
+      ...state,
+      supplemental,
+      now: () => due,
+      request: async (...args) => {
+        const data = await request(...args);
+        if (args[0].startsWith("/repositories/806/contents/"))
+          data.value.content = Buffer.from("## Interface: 11500").toString(
+            "base64",
+          );
+        return data;
+      },
+    });
+  const first = await run();
+  expect(first).toMatchObject({
+    attempted: 6,
+    collected: 2,
+    unavailable: 4,
+    requests: 25,
+  });
+  const next = await json(join(state.directory, first.snapshot));
+  expect(next.assessmentAttempts.at(-1).reason).toMatch(/Forever/);
+  expect(next.entries.map((e) => [e.addonId, e.categories])).toEqual([
+    ["github:801", ["utility"]],
+    ["github:805", ["professions"]],
+  ]);
+  expect(assessGroundedEvidence(next).assessments.map((a) => a.tier)).toEqual([
+    "assessed",
+    "assessed",
+  ]);
+  for (const id of [802, 803]) {
+    expect(
+      paths.filter((path) => path.startsWith(`/repositories/${id}`)),
+    ).toEqual([`/repositories/${id}`]);
+  }
+  expect(await run()).toMatchObject({ updated: false, requests: 0 });
+});
+
+it("requires a current Forever manifest and task evidence for a supplemental release", async () => {
+  const { id, repository, observedAt } = behaviorProjects[0];
+  const observed = Date.parse(observedAt);
+  const state = await prepare([], { ...pilot, entries: [] });
+  const { request } = provider(observed + 1);
+  const result = await assessDiscoveredPublished({
+    ...state,
+    supplemental: undefined,
+    now: () => observed + 1,
+    request: async (...args) => {
+      const [path] = args;
+      const data = await request(...args);
+      if (path === `/repositories/${id.slice(7)}`) {
+        data.value.full_name = repository;
+        data.value.topics = [];
+      }
+      if (path.includes("/readme?"))
+        data.value.content = Buffer.from("Keybinding mode.").toString("base64");
+      return data;
+    },
+  });
+  const pin = await json(join(state.directory, result.snapshot));
+  const visible = (snapshot) =>
+    publicGroundedIds(
+      snapshot,
+      discoveryOf([]),
+      { assessments: [] },
+      assessGroundedEvidence(snapshot).assessments,
+    ).has(id);
+  expect(visible(pin)).toBe(true);
+  // A manual refresh resolves the release by name after checking the public ID.
+  const manual = globalThis.structuredClone(pin);
+  const [advanced] = manual.entries;
+  delete advanced.manifestTree;
+  for (const source of [advanced.release.source, advanced.revisionSource])
+    source.url = source.url.replace(
+      `repositories/${id.slice(7)}`,
+      `repos/${repository}`,
+    );
+  expect(visible(manual)).toBe(true);
+  for (const invalidate of [
+    (entry) => {
+      entry.manifest.value.interfaces = [11500];
+    },
+    (entry) => {
+      entry.manifest.status = "conflicting";
+    },
+    (entry) => {
+      entry.documentation.value = [];
+    },
+    (entry) => {
+      entry.repository = "different/name";
+    },
+    (entry) => {
+      entry.release.assetNames = [];
+    },
+    (entry) => {
+      entry.release.source.url += "-wrong";
+    },
+  ]) {
+    const copy = globalThis.structuredClone(pin);
+    invalidate(copy.entries[0]);
+    expect(visible(copy)).toBe(false);
+  }
+  // A later manual observation refers to a different release. Only a fresh
+  // successful check can establish this pin again.
+  pin.entries[0].release.source.observedAt = new Date(
+    observed - 1,
+  ).toISOString();
+  expect(visible(pin)).toBe(true);
+  expect(visible({ ...pin, assessmentAttempts: [] })).toBe(false);
+  // Manual updates can retain a successful check of a different release.
+  const [attempt] = manual.assessmentAttempts;
+  advanced.release.tag = "v1/rc+2";
+  advanced.revisionSource.url = `https://api.github.com/repos/${repository}/commits/v1%2Frc%2B2`;
+  expect(visible(manual)).toBe(true);
+  advanced.release.source.observedAt = pin.entries[0].release.source.observedAt;
+  expect(visible(manual)).toBe(false);
+  attempt.source.url = `https://api.github.com/repositories/${id.slice(7)}/commits/v1%2Frc%2B2`;
+  expect(visible(manual)).toBe(true);
+  attempt.source.observedAt = advanced.release.source.observedAt;
+  expect(visible(manual)).toBe(false);
+  pin.assessmentAttempts = [record(id.slice(7), observed + 86_400_000)];
+  expect(visible(pin)).toBe(false);
 });
 
 it("assesses released bags after scores lapse and rechecks a moved pin only once", async () => {

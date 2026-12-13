@@ -4,6 +4,7 @@ import { link, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import pilot from "../evidence/grounded/pilot-2026-11-29.json" with { type: "json" };
+import behaviorProjects from "../evidence/behavior-projects.json" with { type: "json" };
 import { normalizeRepository } from "./discover-addons.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
 import { githubRequests, inventoryManifestPaths } from "./collect-evidence.mjs";
@@ -35,6 +36,7 @@ export function selectAssessmentCandidates(
   now,
   limit,
   inventory = [],
+  supplemental = [],
 ) {
   assert.ok(
     discovery?.schemaVersion === 1 &&
@@ -63,12 +65,31 @@ export function selectAssessmentCandidates(
     projects.set(project.id, project);
   }
   const bags = new Map(inventory.map((item) => [item.addonId, item]));
-  const ids = new Set([...projects.keys(), ...pinned.keys(), ...bags.keys()]);
+  // Reuse reviewed identities only. No simulation result enters assessment.
+  const extras = new Map();
+  for (const { id, repository, category } of supplemental) {
+    assert.ok(
+      stableId.test(id) &&
+        Number.isSafeInteger(Number(id.slice(7))) &&
+        !extras.has(id) &&
+        typeof repository === "string" &&
+        supported([category]),
+      "Invalid or duplicate supplemental identity",
+    );
+    extras.set(id, { repository, category });
+  }
+  const ids = new Set([
+    ...projects.keys(),
+    ...pinned.keys(),
+    ...bags.keys(),
+    ...extras.keys(),
+  ]);
   const due = [...ids]
     .flatMap((addonId) => {
       const prior = pinned.get(addonId);
       const project = projects.get(addonId);
       const bag = bags.get(addonId);
+      const extra = !project && !bag && extras.get(addonId);
       // The inventory refresh already polls unreleased projects. Only a
       // stable packaged release can supply a grounded replacement assessment.
       const release = bag?.compatibility.release?.value;
@@ -88,11 +109,16 @@ export function selectAssessmentCandidates(
       if (
         !prior &&
         !unscored &&
+        !extra &&
         !(supportedProject && project.client === "declared")
       )
         return [];
       const categories = new Set(
-        supportedProject ? project.categories : prior?.categories,
+        extra
+          ? [extra.category]
+          : supportedProject
+            ? project.categories
+            : prior?.categories,
       );
       if (unscored) categories.add("inventory");
       const attempt = attempts.get(addonId);
@@ -119,6 +145,7 @@ export function selectAssessmentCandidates(
       return [
         {
           addonId,
+          extra,
           retained:
             project?.availability === "not-seen" && !bag ? project : undefined,
           categories: [...categories],
@@ -274,6 +301,11 @@ async function collectCandidate(candidate, get, currentProject) {
       "The WoW Signal repository is not an assessment target.",
       repository.source,
     );
+  if (candidate.extra && repo.full_name !== candidate.extra.repository)
+    return unavailable(
+      "Supplemental repository name changed.",
+      repository.source,
+    );
   if (candidate.retained) {
     const current = normalizeRepository(repo);
     if (
@@ -384,6 +416,16 @@ async function collectCandidate(candidate, get, currentProject) {
   const collected = await collectGroundedEvidence([entry], (path, optional) =>
     path === manifestPath ? manifest : get(path, optional),
   );
+  if (
+    candidate.extra &&
+    !collected.entries[0].manifest.value?.interfaces?.includes(
+      collected.clientInterface,
+    )
+  )
+    return unavailable(
+      "Supplemental release does not declare Forever in the pinned TOC.",
+      manifest.source,
+    );
   return {
     status: "collected",
     reason: null,
@@ -396,6 +438,7 @@ export async function assessDiscoveredPublished({
   directory = "evidence/grounded",
   discoveryDirectory = "evidence/discovery",
   inventoryDirectory = "evidence",
+  supplemental = behaviorProjects,
   token,
   now = () => Date.now(),
   limit: override,
@@ -472,6 +515,7 @@ export async function assessDiscoveredPublished({
     start,
     Infinity,
     inventory.assessments,
+    supplemental,
   );
   const candidates = due.slice(0, available);
   metrics.deferred = due.length - candidates.length;
