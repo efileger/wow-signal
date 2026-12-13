@@ -65,6 +65,21 @@ describe("grounded fact assessments", () => {
     expect(excerpts).toEqual([{ line: 2, quote }]);
   });
 
+  it("keeps other tasks out of quest navigation and inventory search", () => {
+    const trainer = "Visit your trainer by following a map pin.";
+    const search = "A complete item search also records its book.";
+    expect(extractDocumentation(trainer, ["quests"])).toEqual([]);
+    expect(extractDocumentation(search, ["inventory"])).toEqual([]);
+    expect(
+      extractDocumentation("A map pin guides you to the next quest.", [
+        "quests",
+      ]),
+    ).toHaveLength(1);
+    expect(
+      extractDocumentation("Search your bags by item name.", ["inventory"]),
+    ).toHaveLength(1);
+  });
+
   it("does not treat generic labels, badges, placeholders or unrelated search as task evidence", () => {
     const categories = [
       "action-bars",

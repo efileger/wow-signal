@@ -77,10 +77,6 @@
             "quote": "- Customizable categories that contain items with multiple sorting options that can be pinned and toggled."
           },
           {
-            "line": 71,
-            "quote": "- Comprehensive Search that allows you to find an item most properties of an item (`Type`, `Subtype`, `iLvl`, and many more)."
-          },
-          {
             "line": 76,
             "quote": "- Robust plugin system allows for custom categories, configurations for user fine-tuning and even localization."
           },
@@ -619,10 +615,6 @@
             "quote": "every class's quest chains and class mounts, the twelve professions from 1 to"
           },
           {
-            "line": 201,
-            "quote": "Around the guides it adds a 3D waypoint arrow that walks real paths (on"
-          },
-          {
             "line": 204,
             "quote": "gear advice on tooltips, quest rewards and bags, a search for where any item, mount or pet comes from, a dungeon"
           },
@@ -639,32 +631,8 @@
             "quote": "window ends it early. Under it in Options, the step's map pins and the quest"
           },
           {
-            "line": 744,
-            "quote": "- **A 3D waypoint arrow** points at the current goal, shifting from the"
-          },
-          {
-            "line": 847,
-            "quote": "walking maps are not even loaded). The guide window and the map pins stay. A"
-          },
-          {
-            "line": 1113,
-            "quote": "Classic, each with its own arrow and map pins) and nine skins that ship in"
-          },
-          {
-            "line": 1134,
-            "quote": "Map pins, Route lines, Buttons, Alerts & toasts, Trackers), Setup"
-          },
-          {
             "line": 1182,
             "quote": "trainers; taking the best quest reward and wearing rewards that are upgrades;"
-          },
-          {
-            "line": 1312,
-            "quote": "Guide window, Arrow, Map pins, Route lines, Buttons, Alerts & toasts,"
-          },
-          {
-            "line": 1352,
-            "quote": "| `arrow show\\|hide\\|reset` | The waypoint arrow (drag it to move it); while the guide hides it (**Hide the arrow with the guide**) or Polestar is hidden, these commands, `way` and `near` say so |"
           },
           {
             "line": 1464,
@@ -1591,10 +1559,6 @@
           {
             "line": 59,
             "quote": "3. On the website, **Prices** shows the price history of every item. To see"
-          },
-          {
-            "line": 72,
-            "quote": "the books. A complete item search also records its book. `/gb status` shows"
           },
           {
             "line": 94,

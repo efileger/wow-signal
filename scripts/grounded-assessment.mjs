@@ -78,7 +78,7 @@ export const taskProfiles = {
       ],
       search: [
         "Item search",
-        /\b(?:item search|find an item|search (?:your |across )?(?:bags|bank|inventory|items)|searchable (?:bags|inventory|list of items))\b/i,
+        /\b(?:search (?:your |across )?(?:bags|bank|inventory)|searchable (?:bags|inventory)|(?:bag|bank|inventory) item search)\b/i,
       ],
       categories: [
         "Category organization",
@@ -136,7 +136,7 @@ export const taskProfiles = {
       ],
       navigation: [
         "Navigation assistance",
-        /\b(?:waypoint arrow|waypoint provider|map pins?|quest[- ]start (?:pins|markers))\b/i,
+        /^(?=.*\bquests?\b).*\b(?:waypoint arrow|waypoint provider|map pins?|quest[- ]start (?:pins|markers))\b/i,
       ],
       log: [
         "Quest management and rewards",
