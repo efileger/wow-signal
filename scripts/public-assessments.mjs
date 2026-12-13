@@ -1,3 +1,31 @@
+import supplemental from "../evidence/behavior-projects.json" with { type: "json" };
+
+// The reviewed category identifies the task. Only release evidence can establish
+// a match, and without discovery topics the pinned TOC must declare Forever.
+function matchesSupplemental(project, pin, attempt) {
+  // Manual refresh checks the ID, then resolves the tag by repository name.
+  const base = pin?.manifestTree
+    ? `https://api.github.com/repositories/${project.id.slice(7)}`
+    : `https://api.github.com/repos/${project.repository}`;
+  return (
+    pin?.stableRepositoryPaths &&
+    pin.repository === project.repository &&
+    pin.categories.length === 1 &&
+    pin.categories[0] === project.category &&
+    pin.release?.tag &&
+    pin.release.source?.url === `${base}/releases/latest` &&
+    pin.revisionSource?.url ===
+      `${base}/commits/${encodeURIComponent(pin.release.tag)}` &&
+    pin.release.assetNames?.some((name) => /\.zip$/i.test(name)) &&
+    ((pin.revision === project.revision &&
+      pin.release.tag === project.release) ||
+      Math.max(
+        releaseTime(pin.release),
+        attempt ? Date.parse(attempt.attemptedAt) : 0,
+      ) >= Date.parse(project.observedAt))
+  );
+}
+
 // A successful replay may describe a historical release. Compare observations,
 // not build time, so the same inputs always publish the same set of cards.
 export function publicGroundedIds(snapshot, discovery, inventory, assessments) {
@@ -10,8 +38,16 @@ export function publicGroundedIds(snapshot, discovery, inventory, assessments) {
   );
   const pins = new Map(snapshot.entries.map((e) => [e.addonId, e]));
   const ids = new Set();
-  for (const { addonId, tier, revision } of assessments) {
+  for (const { addonId, tier, revision, compatibility } of assessments) {
     if (tier !== "assessed") continue;
+    if (!projects.has(addonId) && compatibility.status === "declared") {
+      const extra = supplemental.find((item) => item.id === addonId);
+      if (
+        extra &&
+        matchesSupplemental(extra, pins.get(addonId), attempts.get(addonId))
+      )
+        projects.set(addonId, extra);
+    }
     const project = projects.get(addonId);
     const known = revisions.get(addonId);
     if (known ? known !== revision : !project) continue;

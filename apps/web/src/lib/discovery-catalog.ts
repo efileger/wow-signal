@@ -46,7 +46,7 @@ export function loadDiscoveryCatalog(
   groundedSnapshot: GroundedSnapshot = activeSnapshot(),
 ) {
   const catalog = loadCatalog();
-  const behavior = loadBehavior(catalog);
+  const behavior = loadBehavior(catalog, groundedSnapshot.entries);
   const inventory = new Map(
     catalog.assessments.map((entry) => [entry.addonId, entry]),
   );
@@ -91,18 +91,6 @@ export function loadDiscoveryCatalog(
       inventoryComparison: entry.score !== null,
     });
   }
-  // A simulation can add evidence to a listing, never create one.
-  for (const project of behaviorProjects) {
-    const existing = projects.get(project.id);
-    if (!existing || !behavior[project.id]?.runs.length) continue;
-    existing.categories = [
-      ...new Set([...existing.categories, project.category]),
-    ];
-    if (existing.project !== project.repository)
-      existing.aliases = [
-        ...new Set([...existing.aliases, project.repository]),
-      ];
-  }
   const grounded = loadGroundedCatalog(
     new Map(
       catalog.assessments.map((entry) => [
@@ -119,6 +107,37 @@ export function loadDiscoveryCatalog(
     catalog,
     grounded.values(),
   );
+  // A simulation can add evidence to a listing, never create one.
+  for (const project of behaviorProjects) {
+    const existing = projects.get(project.id);
+    if (!existing) {
+      const pin = grounded.get(project.id);
+      if (pin && eligible.has(project.id))
+        projects.set(project.id, {
+          id: project.id,
+          project: pin.repository,
+          name: pin.name,
+          link: sourceUrl(`https://github.com/${pin.repository}`),
+          categories: [project.category],
+          topics: [],
+          aliases: [],
+          availability: "curated",
+          sources: [],
+          latestRelease: undefined,
+          client: pin.compatibility.status,
+          inventoryComparison: false,
+        });
+      continue;
+    }
+    if (!behavior[project.id]?.runs.length) continue;
+    existing.categories = [
+      ...new Set([...existing.categories, project.category]),
+    ];
+    if (existing.project !== project.repository)
+      existing.aliases = [
+        ...new Set([...existing.aliases, project.repository]),
+      ];
+  }
   const entries = [...projects.values()]
     .filter((entry) => entry.inventoryComparison || eligible.has(entry.id))
     .map((entry) => {

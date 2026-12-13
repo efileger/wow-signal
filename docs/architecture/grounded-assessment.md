@@ -225,6 +225,14 @@ trigger an early recheck even if the tag is unchanged. Ordinary inventory
 refresh continues to check for releases on projects without a ZIP. Grounded
 evidence never restores an expired manual score.
 
+For [supplemental projects](../../evidence/behavior-projects.json) outside
+both cohorts, the reviewed ID and category also seed the queue. Each check
+confirms the public repository name by ID. A listing requires a stable ZIP
+release, a pinned TOC declaring Forever and a documented task match. A newer
+observation of a different release or a failed availability check withholds
+the listing until a successful recheck. Compare simulations with the assessed
+revision, even when the separate manual release observation is older.
+
 A candidate records each selected
 identity's latest dated attempt and outcome, including expected source
 absence or ambiguity. Previous snapshot bytes remain available for replay.
