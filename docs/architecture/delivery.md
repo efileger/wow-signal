@@ -16,6 +16,15 @@ For an authorized delivery goal, the coordinator advances the reviewed candidate
 
 The local artifact acceptance tests decide what is releasable. Public verification checks the full twelve-project inventory replay internally, then matches the deployed comparison to current scores and the catalog and search to the assessed set. Rollback uses the version-agnostic health and revision contract so older healthy releases remain recoverable. Inspect production job failures in GitHub Actions. A confirmed serving regression is grounds to roll back.
 
+## Review repository protections
+
+Review quarterly and after changes to rules, publishers or permissions. Record the date, evidence and any inaccessible settings in [#19](https://github.com/efileger/wow-signal/issues/19), starting with the November 24, 2026 audit.
+
+1. Inspect the active default-branch ruleset and `gh api repos/{owner}/{repo}/rules/branches/main`. Require a PR, resolved threads and the strict, up-to-date GitHub Actions `verify` check (app 15368). Confirm there are no bypass actors, deletions or force pushes. Keep independent review evidence in the PR even with zero mandatory approvals.
+2. Check that a fresh PR is blocked while verification is pending and inspect the same head after success. Confirm auto-merge stays off, merged branches are cleaned up and enabled merge methods match the intended workflow.
+3. Check read-only default workflow permissions, restricted PR creation and approval, production restricted to `main`, and the scoped [publisher identity](refresh.md). Review secret scanning, push protection, dependency graph and Dependabot alerts. Flag controls you cannot inspect.
+4. Both scheduled publishers use [the same gate](../../scripts/merge-verified-evidence). It waits for all required checks and demands a successful Actions `verify` on the exact candidate. A missing or unsuccessful check leaves the PR open. Inspect the run and current head before retrying. Run `python3 -B -m unittest scripts.test_publication` to exercise failure cases without publishing.
+
 ## Roll back on demand
 
 1. Pause merges and check the Actions queue for pending production deliveries. Locate the deployment ID of the last healthy **production** revision in a successful delivery run or the Pages dashboard.
