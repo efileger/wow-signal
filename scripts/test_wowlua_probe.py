@@ -3,12 +3,51 @@ import copy
 import importlib.util
 import json
 import pathlib
+import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("probe", pathlib.Path(__file__).with_name("probe-wowlua.py"))
 probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
+
+
+class ResourceLimitTests(unittest.TestCase):
+    supported = {
+        "CgroupDriver": "systemd",
+        "MemoryLimit": True,
+        "CpuCfsPeriod": True,
+        "CpuCfsQuota": True,
+        "PidsLimit": True,
+    }
+
+    def test_supported_docker_drivers(self):
+        for driver in ("systemd", "cgroupfs"):
+            info = dict(self.supported, CgroupDriver=driver)
+            with self.subTest(driver=driver), patch.object(subprocess, "check_output", return_value=json.dumps(info)):
+                probe.require_resource_limits()
+
+    def test_missing_disabled_and_indeterminate_controls_stop_cold_collection(self):
+        for field in self.supported:
+            for value in (None, False, 1, "true", "none"):
+                info = dict(self.supported)
+                if value is None:
+                    del info[field]
+                else:
+                    info[field] = value
+                with self.subTest(field=field, value=value), patch.object(
+                        subprocess, "check_output", return_value=json.dumps(info)):
+                    with self.assertRaisesRegex(RuntimeError, "docker info"):
+                        probe.collect_probe(pathlib.Path("missing-inputs"), "action-bars", ("Tidy",))
+
+    def test_unavailable_or_malformed_docker_info_stops_collection(self):
+        for result in ("", "invalid", "[]", "null", FileNotFoundError(), subprocess.CalledProcessError(1, "docker"),
+                       subprocess.TimeoutExpired("docker", 10)):
+            with self.subTest(result=result), patch.object(subprocess, "check_output", side_effect=[result]):
+                with self.assertRaisesRegex(RuntimeError, "docker info"):
+                    probe.require_resource_limits()
 
 
 class CacheTests(unittest.TestCase):
@@ -51,6 +90,18 @@ class CacheTests(unittest.TestCase):
             self.assertEqual(before, probe.content_key(probe.cache_inputs("action-bars", ("Tidy",))))
         finally:
             probe.PACKAGES["BagsForever"] = original
+
+    def test_exact_cli_replay_needs_no_docker_or_probe_inputs(self):
+        with tempfile.TemporaryDirectory() as root:
+            cache = pathlib.Path(root)
+            transcript = cache / "transcript.jsonl"
+            probe.cached_probe(cache, self.inputs, lambda: self.payload)
+            output = subprocess.check_output([
+                sys.executable, probe.__file__, root, transcript,
+                "--profile", "action-bars", "--addon", "Tidy", "--cache-dir", root,
+            ], env={"PATH": ""})
+            self.assertEqual(json.loads(output)["observedAt"], self.payload["record"]["observedAt"])
+            self.assertEqual(transcript.read_text(), self.payload["transcript"])
 
     def test_unchanged_reuses_observation_changed_runs_again(self):
         calls = []
