@@ -87,22 +87,56 @@ describe("public assessments", () => {
     ).toBe("assessed");
   });
 
-  it("requires the exact inventory revision for unscored bags, even outside topic discovery", () => {
-    const { addonId, revision } = groundedPilot.entries[0];
+  it("requires the current packaged inventory release even at the same commit", () => {
+    const { addonId, revision: sha, release } = groundedPilot.entries[0];
     const assessments = assessGroundedEvidence(groundedPilot).assessments;
-    function included(sha: string) {
-      const inventory = {
-        assessments: [{ addonId, score: null, revision: { value: { sha } } }],
+    const revision = { kind: "release-tag", ref: release.tag, sha };
+    const packaged = {
+      tag: release.tag,
+      assets: release.assetNames.map((name) => ({ name })),
+    };
+    function included(
+      value = revision,
+      current: typeof packaged | null = packaged,
+      observedAt = "2026-12-04T00:00:00Z",
+      assessmentAttempts: AssessmentAttempt[] = [],
+    ) {
+      const bag = {
+        addonId,
+        score: null,
+        revision: { value },
+        compatibility: { release: { value: current, source: { observedAt } } },
       };
       return publicGroundedIds(
-        groundedPilot,
+        { ...groundedPilot, assessmentAttempts },
         { projects: [] },
-        inventory,
+        { assessments: [bag] },
         assessments,
       ).has(addonId);
     }
-    expect(included(revision)).toBe(true);
-    expect(included("b".repeat(40))).toBe(false);
+    expect(included({ ...revision, sha: "b".repeat(40) })).toBe(false);
+    const branch = { kind: "default-branch", ref: "main", sha };
+    expect(included(branch, null)).toBe(false);
+    expect(included(branch, null, "2026-11-28T00:00:00Z")).toBe(true);
+    const rechecked = attempt(addonId, "unchanged");
+    rechecked.source.url = `https://api.github.com/repositories/${addonId.slice(7)}/commits/${release.tag}`;
+    expect(included(branch, null, "2026-12-04T00:00:00Z", [rechecked])).toBe(
+      true,
+    );
+    expect(() => included(branch, null, "unknown")).toThrow(
+      "Invalid release observation",
+    );
+    expect(included(revision, { ...packaged, assets: [] })).toBe(false);
+    expect(
+      included(revision, { ...packaged, assets: [{ name: "notes.txt" }] }),
+    ).toBe(false);
+    expect(
+      included(revision, { ...packaged, assets: [{ name: "other.zip" }] }),
+    ).toBe(false);
+    expect(
+      included({ ...revision, ref: "v-next" }, { ...packaged, tag: "v-next" }),
+    ).toBe(false);
+    expect(included()).toBe(true);
   });
 
   it("withholds a superseded pin until a newer assessment check", () => {

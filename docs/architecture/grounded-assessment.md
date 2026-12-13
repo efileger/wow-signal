@@ -121,6 +121,9 @@ also include release assessments with at least one documented task criterion.
 `scripts/public-assessments.mjs` joins releases by stable ID. A mismatched
 inventory revision, newer observation of a different stable release tag or
 subsequent unavailable attempt withholds that pin until a successful recheck.
+Even at the same commit, a newer inventory check withholds a release pin if
+it finds only a source branch, a different tag or a missing pinned ZIP.
+A newer successful release check takes precedence over older package metadata.
 A current manual score qualifies independently. Only these cards link to
 the bag comparison. Source dates, documented topics and limitations stay
 visible. Simulations alone do not qualify a project.
