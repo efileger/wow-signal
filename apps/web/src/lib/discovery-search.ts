@@ -33,9 +33,14 @@ export function filterDiscovery(
   category: string,
 ) {
   const term = searchText(query);
+  // A player may know a dotted title for a hyphenated package. Keep
+  // repository and alias punctuation literal.
+  const packageTerm = term.replaceAll(/\b\.\b/g, "-");
   return entries.filter(
     (entry) =>
-      searchText(entry.terms).includes(term) &&
+      (searchText(entry.terms).includes(term) ||
+        (packageTerm !== term &&
+          searchText(entry.name).includes(packageTerm))) &&
       (category === "all" || entry.categories.includes(category)),
   );
 }

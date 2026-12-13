@@ -46,6 +46,25 @@ describe("bounded discovery search", () => {
     ]);
   });
 
+  it("finds a hyphenated package by dotted title, repository and aliases", () => {
+    const addon = {
+      ...entries[0],
+      name: "thott-bot-chat",
+      terms: "thott-bot-chat thott-bot/addon former-owner/addon",
+      categories: ["economy"],
+    };
+    for (const query of [
+      "thott-bot-chat",
+      "Thott.Bot",
+      "thott-bot/addon",
+      "former-owner/addon",
+    ]) {
+      expect(filterDiscovery([addon], query, "economy")).toEqual([addon]);
+    }
+    expect(filterDiscovery([addon], "thott.bot", "inventory")).toEqual([]);
+    expect(filterDiscovery([addon], "former.owner", "all")).toEqual([]);
+  });
+
   it("bounds rendered results, including a partial final page and no results", () => {
     expect(resultRange(101, 1)).toEqual({ start: 0, end: 40, totalPages: 3 });
     expect(resultRange(101, 3)).toEqual({ start: 80, end: 101, totalPages: 3 });

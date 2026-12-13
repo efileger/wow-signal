@@ -123,6 +123,13 @@ export function loadGroundedCatalog(
     result.assessments.map((assessment) => {
       const entry = metadata.get(assessment.addonId);
       if (!entry) throw new Error("Missing grounded identity metadata");
+      // A generic repository name can hide the actual add-on. Use the
+      // pinned manifest, since release archives can include desktop apps.
+      const packageName =
+        assessment.name.toLowerCase() === "addon" &&
+        assessment.compatibility.status === "declared"
+          ? entry.manifestPath.match(/(?:^|\/)([a-z0-9][\w.-]*)\.toc$/i)?.[1]
+          : undefined;
       const current = knownRevisions.get(assessment.addonId);
       const relation: ReleaseRelation = current
         ? current === assessment.revision
@@ -133,6 +140,7 @@ export function loadGroundedCatalog(
         assessment.addonId,
         {
           ...assessment,
+          name: packageName ?? assessment.name,
           documentationMethod:
             entry.documentation?.methodVersion ?? "grounded-facts-v1",
           repository: entry.repository,
