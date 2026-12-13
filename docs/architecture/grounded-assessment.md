@@ -227,7 +227,12 @@ evidence never restores an expired manual score.
 
 A candidate records each selected
 identity's latest dated attempt and outcome, including expected source
-absence or ambiguity. Previous snapshot bytes remain available for replay.
+absence or ambiguity. Before publication, every new collected or unchanged
+attempt must link to the exact repository ID and encoded release tag checked.
+Replay checks this binding while the dedicated collector's manifest tree
+proof remains. A manual pin change removes that proof and retains the
+historical attempt with its original link. Previous snapshot bytes remain
+available for replay.
 A same-day rerun makes no requests after publication unless the limit
 increases. One additional batch may use just the added slots. It skips all
 identities already attempted that UTC day, including unavailable results.

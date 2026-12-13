@@ -632,6 +632,68 @@ it.each(["fail", "malformed", "malformed-commit"])(
   },
 );
 
+it("binds collected and later unchanged attempt links to the exact encoded release", async () => {
+  const state = await prepare([project(501)], { ...pilot, entries: [] });
+  const tag = "v1&2'3/rc+4";
+  const url =
+    "https://api.github.com/repositories/501/commits/v1%262'3%2Frc%2B4";
+  for (const [time, status] of [
+    [due, "collected"],
+    [due + 7 * 86_400_000, "unchanged"],
+  ]) {
+    const { request } = provider(time);
+    const result = await assessDiscoveredPublished({
+      ...state,
+      now: () => time,
+      request: async (path, optional) => {
+        const response = await request(path, optional);
+        if (path.endsWith("/releases/latest")) response.value.tag_name = tag;
+        return response;
+      },
+    });
+    const next = await json(join(state.directory, result.snapshot));
+    const [attempt] = next.assessmentAttempts;
+    expect(attempt).toMatchObject({ status, source: { url } });
+    expect(assessGroundedEvidence(next).assessments).toHaveLength(1);
+    attempt.source.url = url + "-wrong";
+    expect(() => assessGroundedEvidence(next)).toThrow(/attempt source/);
+  }
+});
+
+it.each(["collected", "unchanged"])(
+  "preserves the last good pointer on %s attempt link corruption",
+  async (status) => {
+    const previous = globalThis.structuredClone(pilot);
+    // The unchanged case rechecks earlier pins without a manifest tree.
+    if (status === "unchanged")
+      for (const entry of previous.entries)
+        entry.documentation.methodVersion = methodVersion;
+    const state = await prepare([], previous);
+    const now = due + 7 * 86_400_000;
+    const { request } = provider(now);
+    let revision;
+    await expect(
+      assessDiscoveredPublished({
+        ...state,
+        now: () => now,
+        request: async (path, optional) => {
+          const response = await request(path, optional);
+          // Corrupt only the tag after the original request URL was checked.
+          if (revision) {
+            revision.url += "-wrong";
+            revision = undefined;
+          }
+          if (/\/commits\/[^/]+$/.test(path)) revision = response.source;
+          return response;
+        },
+      }),
+    ).rejects.toThrow(/attempt source/);
+    expect(await json(state.pointer)).toEqual(state.published);
+    expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+    expect(await readdir(state.directory)).toHaveLength(2);
+  },
+);
+
 it("preserves historical replay and lets a manual refresh update a new stable-path pin without carrying old tree metadata", async () => {
   const state = await prepare([project(501)]);
   const { request } = provider(due);
@@ -668,6 +730,7 @@ it("preserves historical replay and lets a manual refresh update a new stable-pa
   const entry = refreshed.snapshot.entries.at(-1);
   expect(entry).toMatchObject({
     revision: updatedSha,
+    release: { tag: "v-next" },
     stableRepositoryPaths: true,
     manifest: {
       source: {

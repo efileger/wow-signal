@@ -521,7 +521,7 @@ export async function assessDiscoveredPublished({
       a.addonId.localeCompare(b.addonId),
     ),
   };
-  const replay = assessGroundedEvidence(next, priorAssessment);
+  const replay = assessGroundedEvidence(next, priorAssessment, batch);
   const lastBatchAt = new Date(now()).toISOString();
   // A batch belongs to the UTC day on which it began. Record its completion
   // and refuse publishing across midnight to avoid double-counting daily work.
