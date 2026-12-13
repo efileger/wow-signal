@@ -92,10 +92,4 @@ jobs:
           gh auth setup-git
           git push origin "$branch"
           pr=$(gh pr create --base main --head "$branch" --title 'chore: refresh catalog evidence' --body 'Automated provider-only refresh; original judgments and method retained. Required verify check must pass. Tracks #40 and #41.')
-          # A legitimate publisher identity must trigger the normal PR checks.
-          for _ in {1..12}; do
-            if gh pr checks "$pr" --required --json name --jq '.[].name' | grep -qx verify; then break; fi
-            sleep 10
-          done
-          gh pr checks "$pr" --required --watch --interval 15
-          gh pr merge "$pr" --merge --delete-branch --match-head-commit "$(git rev-parse HEAD)"
+          bash scripts/merge-verified-evidence "$pr"
