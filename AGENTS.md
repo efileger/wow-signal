@@ -18,6 +18,8 @@ Concentrate engineering effort on the evidence and assessment that help players 
 
 Prefer one independently deliverable change per issue and short-lived branch. Aim for 50–250 lines of code changed per issue and plan for roughly 500 or fewer. Treat these as sizing guides. If a change is larger, look for a coherent, independently verifiable slice first. Keep a larger batch together when splitting would make delivery or verification harder, and record why in the issue. Merge small changes to `main` frequently and pause feature merges while `main` is red.
 
+Use [Conventional Commits](docs/architecture/delivery.md#commit-messages) for each new non-merge commit. When authorized to merge, use a merge commit to preserve the checked messages.
+
 ## Autonomous delivery
 
 An outcome-sized goal, implementation request, or accepted backlog batch starts the normal end-to-end workflow. The owner need only specify the desired outcome and any exceptional constraints, not the procedural steps below. Unless expressly limited to planning, research, local work, or a PR, own the work through reviewed delivery and verified production. This authorizes routine issue/PR updates, implementation, tests, review, merge through required checks, and existing deployment for that scope; it is not authorization for unrelated work, new schedules, permission changes, or destructive operations.
