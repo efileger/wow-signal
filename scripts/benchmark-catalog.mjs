@@ -16,6 +16,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { assessEvidence } from "./assess-evidence.mjs";
+import { assessGroundedEvidence } from "./grounded-assessment.mjs";
+import { publicGroundedIds } from "./public-assessments.mjs";
 import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
 import { compareRefresh } from "./refresh-evidence.mjs";
 
@@ -73,18 +75,25 @@ export function expandFixtures(snapshot, observations, behavior, size) {
   };
 }
 
+// The grounded contract requires numeric repository IDs. Use a distinct range
+// and synthetic repository paths only in the non-deployable scratch build.
+const syntheticPrefix = "github:9000000000";
+const pilotPath = "evidence/grounded/pilot-2026-11-29.json";
+const pilot = read(pilotPath);
+const matchingPin = ({ categories }) =>
+  pilot.entries.find((entry) => categories.includes(entry.categories[0]));
+
 export function expandDiscoveryFixtures(discovery, size) {
   assert.ok(Number.isSafeInteger(size) && size >= discovery.projects.length);
+  const supported = discovery.projects.filter(matchingPin);
   return {
     ...synthetic(discovery),
     projects: Array.from({ length: size }, (_, index) => {
-      const template = synthetic(
-        discovery.projects[index % discovery.projects.length],
-      );
+      const template = synthetic(supported[index % supported.length]);
       const serial = String(index + 1).padStart(5, "0");
       return {
         ...template,
-        id: `synthetic:discovery:${serial}`,
+        id: `${syntheticPrefix}${serial}`,
         project: `benchmark-synthetic/benchmark-${serial}-${template.project.split("/")[1]}`,
         aliases: template.aliases.map(
           (_, i) => `benchmark-synthetic/alias-${serial}-${i}`,
@@ -97,7 +106,21 @@ export function expandDiscoveryFixtures(discovery, size) {
 // Replace the active discovery pointer as well as its target in the scratch
 // checkout; a later production refresh must not change benchmark input.
 export function discoveryScratchInputs(fixture) {
+  const entries = fixture.projects.map((project) => {
+    const template = matchingPin(project);
+    const pin = JSON.parse(
+      JSON.stringify(template).replaceAll(template.repository, project.project),
+    );
+    return {
+      ...pin,
+      addonId: project.id,
+      name: project.project.split("/")[1],
+      categories: project.categories,
+    };
+  });
   return [
+    ["evidence/grounded/published.json", { snapshot: "pilot-2026-11-29.json" }],
+    [pilotPath, { ...pilot, entries }],
     [
       discoveryPointerPath,
       { snapshot: "github-topics-pilot.json", refreshDays: 1 },
@@ -114,7 +137,7 @@ function discoveryRowIds(page) {
 
 export function assertSyntheticDiscoveryRows(page, fixture) {
   const ids = discoveryRowIds(page).filter((id) =>
-    id?.startsWith("synthetic:discovery:"),
+    id?.startsWith(syntheticPrefix),
   );
   assert.deepEqual(
     ids.toSorted(),
@@ -124,22 +147,15 @@ export function assertSyntheticDiscoveryRows(page, fixture) {
   return ids.length;
 }
 
-// Validate both static cards and the index against the exact active provider
-// and curated identities. Overlapping project IDs count once, not twice.
+// Validate both static cards and the index against the assessed subset.
+// Keep discovery and overlap metrics for the entire input population.
 export function publishedCoverage(
-  snapshot,
-  discovery,
+  { snapshot, discovery, supplemental, publicIds },
   pages,
   index,
-  supplemental = [],
 ) {
-  const ids = [
-    ...new Set(
-      [...snapshot.addons, ...discovery.projects, ...supplemental].map(
-        ({ id }) => id,
-      ),
-    ),
-  ].sort();
+  const inputs = [...snapshot.addons, ...discovery.projects, ...supplemental];
+  const ids = [...publicIds].sort();
   assert.deepEqual(
     discoveryRowIds(globalThis.Buffer.concat(pages)).sort(),
     ids,
@@ -162,11 +178,7 @@ export function publishedCoverage(
     ).length,
     curatedInventoryEntries: snapshot.addons.length,
     supplementalBehaviorProjects: supplemental.length,
-    overlap:
-      snapshot.addons.length +
-      discovery.projects.length +
-      supplemental.length -
-      ids.length,
+    overlap: inputs.length - new Set(inputs.map(({ id }) => id)).size,
     evidenceTiers,
   };
 }
@@ -310,7 +322,7 @@ function build(fixture, withBrowser, discoveryMode = false, published = false) {
     if (discoveryMode && !published) {
       assert.deepEqual(
         JSON.parse(index)
-          .filter(({ id }) => id.startsWith("synthetic:discovery:"))
+          .filter(({ id }) => id.startsWith(syntheticPrefix))
           .map(({ id }) => id)
           .toSorted(),
         fixture.projects.map(({ id }) => id).toSorted(),
@@ -327,13 +339,7 @@ function build(fixture, withBrowser, discoveryMode = false, published = false) {
       ...(discoveryMode
         ? {
             ...(published
-              ? publishedCoverage(
-                  fixture.snapshot,
-                  fixture.discovery,
-                  allCatalogPages,
-                  JSON.parse(index),
-                  fixture.supplemental,
-                )
+              ? publishedCoverage(fixture, allCatalogPages, JSON.parse(index))
               : { syntheticRows }),
             staticPages: allCatalogPages.length,
             largestCatalogPageBytes: Math.max(
@@ -439,6 +445,16 @@ function benchmarkPublished(withBrowser) {
     supplemental: read(paths.supplemental),
   };
   const assessment = assessEvidence(fixture.snapshot, fixture.observations);
+  const pins = read(paths.grounded);
+  fixture.publicIds = publicGroundedIds(
+    pins,
+    fixture.discovery,
+    assessment,
+    assessGroundedEvidence(pins).assessments,
+  );
+  for (const { score, addonId } of assessment.assessments) {
+    if (score !== null) fixture.publicIds.add(addonId);
+  }
   return {
     synthetic: false,
     providerRequestsPerformed: 0,
@@ -458,7 +474,7 @@ function benchmarkPublished(withBrowser) {
     rankableInventory: assessment.assessments.filter(
       ({ score }) => score !== null,
     ).length,
-    pinnedGroundedInputs: read(paths.grounded).entries.length,
+    pinnedGroundedInputs: pins.entries.length,
     inventoryAssessment: time(() =>
       assessEvidence(fixture.snapshot, fixture.observations),
     ),
@@ -499,6 +515,7 @@ if (import.meta.main) {
       provenance: discoveryMode
         ? {
             discoveryPath,
+            pilotPath,
             actualEntries: discovery.projects.length,
             retainedRealInventoryEntries: snapshot.addons.length,
             synthetic: true,

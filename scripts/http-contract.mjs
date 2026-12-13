@@ -55,26 +55,31 @@ if (mode !== "--health") {
     compatibility: row.match(/\bdata-compatibility="([^"]+)"/)?.[1],
     rank: Number(row.match(/\bdata-rank="([^"]+)"/)?.[1]),
   }));
-  const rankable = expected.assessments.filter(
-    ({ score, compatibility }) =>
-      score !== null && compatibility.recommendation !== "ineligible",
+  const scored = expected.assessments.filter(({ score }) => score !== null);
+  const rankable = scored.filter(
+    ({ compatibility }) => compatibility.recommendation !== "ineligible",
   );
   assert.deepEqual(
     actual,
-    expected.assessments.map((addon) => ({
+    scored.map((addon) => ({
       addonId: addon.addonId,
-      score: addon.score === null ? undefined : String(addon.score),
+      score: String(addon.score),
       compatibility: addon.compatibility.status,
       rank: rankable.indexOf(addon) + 1,
     })),
-    "Rendered inventory rows match replayed engine results and order",
+    "Only current scores appear in the comparison, in engine order",
   );
-  const intro = body.slice(0, rows[0].index).replace(/\s+/g, " ");
+  const intro = body.slice(0, rows[0]?.index).replace(/\s+/g, " ");
   assert.ok(
     intro.includes(
-      `${rankable.length} of ${expected.assessments.length} add-ons ranked`,
+      `${scored.length} assessed ${scored.length === 1 ? "add-on" : "add-ons"}`,
     ),
-    "Visible rank coverage matches the full cohort",
+    "Comparison count only includes scored add-ons",
+  );
+  assert.equal(
+    body.includes("No current bag assessments are available."),
+    scored.length === 0,
+    "Static comparison empty state matches the scored set",
   );
   for (const [label, date] of [
     ["Manual reviews", expected.observationsAsOf],
@@ -91,10 +96,8 @@ if (mode !== "--health") {
       row.index,
       rows[index + 1]?.index ?? body.length,
     );
-    assertBehaviorContent(
-      content,
-      behavior[expected.assessments[index].addonId],
-    );
+    const addon = scored[index];
+    assertBehaviorContent(content, behavior[addon.addonId]);
     assert.ok(
       row[0].includes(` id="${actual[index].addonId}"`),
       "Catalog links can land on this inventory assessment",
@@ -103,7 +106,7 @@ if (mode !== "--health") {
     assert.ok(detailsStart > 0, "Assessment details are disclosed on demand");
     assert.match(content.slice(0, detailsStart), /View add-on project/);
     assert.match(content.slice(0, detailsStart), /Estimated score/);
-    const status = expected.assessments[index].compatibility.status;
+    const status = addon.compatibility.status;
     const statusLabels = {
       verified: "In-game tested · worked",
       declared: "Marked for Forever · not tested in game",
@@ -122,19 +125,17 @@ if (mode !== "--health") {
     const style = row[0].match(/data-style="([^"]+)"/)[1];
     const variant = style === "unknown" ? "inventory" : style;
     const summary = content.slice(0, detailsStart);
-    const addon = expected.assessments[index];
-    if (addon.score !== null && addon.coverage.overall < 100) {
+    assert.doesNotMatch(
+      summary,
+      /Review out of date|Not scored|Not enough current evidence/,
+    );
+    if (addon.coverage.overall < 100) {
       const range = addon.range.map((n) => Number(n.toFixed(1))).join("–");
       assert.ok(
         summary.replace(/\s+/g, " ").includes(`Possible range ${range}`),
         `Visible uncertainty for ${addon.name}`,
       );
     }
-    assert.equal(
-      summary.includes("Review out of date"),
-      addon.dimensions.every(({ status }) => status === "stale"),
-      `Only label fully stale reviews for ${addon.name}`,
-    );
     assert.ok(
       summary.includes(`data-art-variant="${variant}"`),
       "Art reflects the current bag profile or generic inventory",

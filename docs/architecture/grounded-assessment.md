@@ -101,14 +101,19 @@ Forever sample records successful jobs and a failed visual-proof job.
 Both document all five profession topics, which is useful for finding
 candidates but does not prove equivalent functionality or optimal routes.
 
-The `/catalog/` discovery view joins the currently published pinned assessments by stable
-numeric repository ID. It displays the release tag, evidence date, documented
-topics, watch-for indicators and attributed source details, without promoting
-historical manifest claims to current compatibility or inventing a quality
-score. Discovery does not establish the current release; where the inventory
-snapshot has a known revision, the view states whether the pinned evidence
-matches that snapshot. The inventory score and independent test labels remain
-separate.
+## Which assessments appear on the site
+
+The bag comparison includes current inventory scores. The catalog and search
+also include release assessments with at least one documented task criterion.
+`scripts/public-assessments.mjs` joins releases by stable ID. A mismatched
+inventory revision, newer observation of a different stable release tag or
+subsequent unavailable attempt withholds that pin until a successful recheck.
+A current manual score qualifies independently. Only scored cards link to
+the bag comparison. Source dates, documented topics and limitations stay
+visible. Simulations alone do not qualify a project.
+
+Discovery and failed checks stay in the evidence snapshots for replay and
+retry. A failed collection leaves the last complete deployment intact.
 
 Run `npm run test:unit` to exercise the pinned samples, selective replay,
 missing/stale/conflicting evidence, collection failure behavior and release

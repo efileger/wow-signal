@@ -41,13 +41,24 @@ Compression is optimistic: repeated fixture text compresses far better than inde
 
 ## Compact discovery route: integrated follow-up
 
-After [#41's compact discovery route](https://github.com/efileger/wow-signal/pull/51) merged at `b982a633`, repeat the actual `/catalog/` build and browser journey rather than estimating its markup:
+Measure the assessed catalog and search journey with synthetic data.
 
 ```sh
 node scripts/benchmark-catalog.mjs --discovery --browser
 ```
 
-`--discovery` always builds; omit `--browser` to measure sizes and build only. The benchmark repeats the 14 public pilot discovery shapes under distinct synthetic IDs, synthetic project names and invalid example-domain evidence links, retaining the 12 actual inventory entries and their genuine behavior inputs. The real pilot union was 26 distinct projects, not 100. This exercise makes no new provider requests, ratings or simulated behavior claims. It measures discoverable, unassessed rows plus the existing inventory cohort, not the cost of richer future assessments. The synthetic page is never deployed and is removed after measurement. The benchmark pins the scratch discovery pointer to the synthetic fixture and verifies every intended synthetic row appears exactly once before reporting measurements, even after production refresh rotates the active snapshot.
+`--discovery` always builds. Omit `--browser` to measure sizes and build only.
+The scratch build repeats pilot projects with supported tasks and pairs each
+synthetic identity with matching pilot release evidence. The replay uses
+synthetic repository names and numeric IDs under the same validation rules
+as production. It retains the real inventory inputs. The benchmark makes
+no provider requests and checks that every intended synthetic row appears
+exactly once in the pages and index. The scratch files are never deployed.
+
+The historical results below used [#41's discovery route](https://github.com/efileger/wow-signal/pull/51)
+at `b982a633`, with unassessed rows from 14 pilot project shapes and the 12
+inventory entries. The real pilot union was 26 distinct projects. These figures
+predate the assessed-only catalog and exclude the cost of richer evidence.
 
 Measured on the same cloud machine/Chromium mobile viewport as the baseline. Each browser repetition (seven completed at 100 and 1,000 rows) selects Professions and Gathering from all categories, waits for the expected matching count, then enters a unique name and waits for one matching project; measurements include two animation frames and automation overhead. The source disclosure is opened for the remaining project, not an in-game or independently tested feature-probe.
 
@@ -71,8 +82,8 @@ The catalog emits static pages of up to 40 full cards, with previous and next li
 
 The release includes both the pages and the index. The HTTP contract checks every identity, page bound, link target, category and evidence tier.
 
-The same scratch benchmark command above now validates all paginated static
-rows and search-index identities. On a four-thread Linux AMD EPYC 7763 cloud
+The November 30 benchmark checked all paginated static rows and search-index
+identities before release assessments became a publication requirement. On a four-thread Linux AMD EPYC 7763 cloud
 machine (Node 24.22.3, Chromium 156.0.8078.79), the November 30 rerun gave:
 
 | Synthetic discovery rows (+12 real inventory) | 100           | 1,000         | 10,000        |
@@ -110,9 +121,10 @@ node scripts/benchmark-catalog.mjs --published --browser
 ```
 
 Omit `--browser` for data, build and raw/gzip artifact measurements alone.
-The benchmark verifies that every distinct active discovery/curated identity
-appears exactly once in static cards and in the index; it reports the actual
-input paths, evidence tiers and file sizes. Use `--published` without
+The benchmark checks the exact set of assessed identities in both static
+cards and the search index. It reports input populations, overlap and file
+sizes separately from public entries and their evidence tiers. The browser
+check exercises pagination when multiple pages exist. Use `--published` without
 `--size` or `--discovery`, which intentionally generate synthetic records.
 
 On December 10, from exact evidence at main `3a442993`

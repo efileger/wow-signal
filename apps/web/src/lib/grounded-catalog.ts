@@ -80,7 +80,7 @@ export const assessmentAttemptLabels = {
   unavailable: "Assessment attempt unavailable",
 };
 
-function activeSnapshot() {
+export function activeSnapshot() {
   const snapshot =
     snapshots[`../../../../evidence/grounded/${published.snapshot}`]?.default;
   if (!snapshot) throw new Error("Missing published grounded snapshot");

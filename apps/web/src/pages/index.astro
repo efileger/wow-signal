@@ -41,14 +41,14 @@ const labels: Record<string, string> = {
   maintenance: "Maintenance",
   documentation: "Documentation",
 };
-const ranked = catalog.assessments.filter(
-  (addon) =>
-    addon.score !== null && addon.compatibility.recommendation !== "ineligible",
+const scored = catalog.assessments.filter(
+  (addon): addon is typeof addon & { score: number } => addon.score !== null,
+);
+const ranked = scored.filter(
+  (addon) => addon.compatibility.recommendation !== "ineligible",
 );
 const availableStyles = new Set(
-  catalog.assessments
-    .map((addon) => playerProfile(addon)?.style)
-    .filter(Boolean),
+  scored.map((addon) => playerProfile(addon)?.style).filter(Boolean),
 );
 const filters = [
   { value: "all", label: "All styles", Icon: LayoutGrid },
@@ -79,7 +79,7 @@ const filters = [
         <BrowseTools
           label="Search inventory add-ons"
           context="Ranking guide"
-          count={`${ranked.length} of ${catalog.assessments.length} add-ons ranked`}
+          count={`${scored.length} assessed ${scored.length === 1 ? "add-on" : "add-ons"}`}
         >
           {availableStyles.size > 1 && (
             <div class="styles" role="group" aria-label="Bag style">
@@ -123,11 +123,19 @@ const filters = [
             {freshnessText(catalog.evidenceCollectedAt)}
           </p>
           <a slot="empty" class="catalog-link" href="/catalog/">
-            Search the full catalog
+            Search all assessed add-ons
           </a>
         </BrowseTools>
+        {scored.length === 0 && (
+          <p>
+            No current bag assessments are available.{" "}
+            <a class="catalog-link" href="/catalog/">
+              Browse assessed add-ons
+            </a>
+          </p>
+        )}
         <ol class="comparison-list">
-          {catalog.assessments.map((addon) => {
+          {scored.map((addon) => {
             const rank = ranked.indexOf(addon) + 1;
             const profile = playerProfile(addon);
             return (
@@ -141,7 +149,7 @@ const filters = [
                 data-style={profile?.style ?? "unknown"}
                 data-compatibility={addon.compatibility.status}
                 data-rank={rank}
-                data-score={addon.score ?? ""}
+                data-score={addon.score}
               >
                 <article>
                   <div class="addon-summary">
@@ -181,7 +189,7 @@ const filters = [
                         </>
                       ) : (
                         <p>
-                          Bag layout and defaults need review for this version.
+                          Open the evidence below to see what the score covers.
                         </p>
                       )}
                       <div class="support">
@@ -202,31 +210,20 @@ const filters = [
                     </div>
                     <div class="estimate">
                       <span class="metric-label">Estimated score</span>
-                      {addon.score === null ? (
-                        <strong>Not scored</strong>
-                      ) : (
-                        <>
-                          <div class="score">
-                            {formatNumber(addon.score)}
-                            <small>/100</small>
-                          </div>
-                          <div class="range-track" aria-hidden="true">
-                            <span
-                              style={`left:${addon.range[0]}%;width:${addon.range[1] - addon.range[0]}%`}
-                            ></span>
-                            <i style={`left:${addon.score}%`}></i>
-                          </div>
-                        </>
-                      )}
+                      <div class="score">
+                        {formatNumber(addon.score)}
+                        <small>/100</small>
+                      </div>
+                      <div class="range-track" aria-hidden="true">
+                        <span
+                          style={`left:${addon.range[0]}%;width:${addon.range[1] - addon.range[0]}%`}
+                        ></span>
+                        <i style={`left:${addon.score}%`}></i>
+                      </div>
                       {addon.coverage.overall < 100 && (
                         <p class="metric-label">
-                          {addon.score !== null
-                            ? `Possible range ${formatNumber(addon.range[0])}–${formatNumber(addon.range[1])}`
-                            : addon.dimensions.every(
-                                  ({ status }) => status === "stale",
-                                )
-                              ? "Review out of date"
-                              : "Not enough current evidence"}
+                          Possible range {formatNumber(addon.range[0])}–
+                          {formatNumber(addon.range[1])}
                         </p>
                       )}
                     </div>
@@ -427,8 +424,8 @@ const filters = [
           </li>
           <li>
             <strong>Order:</strong> equal estimates are ordered by stable add-on
-            ID for repeatability, not as evidence of better quality. Add-ons
-            with no estimate or established incompatibility are not ranked.
+            ID for repeatability. Only add-ons with a current estimate appear
+            here. Incompatible add-ons appear without a rank.
           </li>
           <li>
             <strong>Compatibility:</strong> a declared client is provisional,
@@ -508,8 +505,10 @@ const filters = [
         filter();
         search.focus();
       });
-      document.querySelector<HTMLElement>("[data-controls]")!.hidden = false;
-      filter();
+      if (rows.length) {
+        document.querySelector<HTMLElement>("[data-controls]")!.hidden = false;
+        filter();
+      }
     </script>
   </body>
 </html>

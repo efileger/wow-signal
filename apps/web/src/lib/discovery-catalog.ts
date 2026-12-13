@@ -1,9 +1,11 @@
 import discoveryPointer from "../../../../evidence/discovery/published.json";
 import type discoveryShape from "../../../../evidence/discovery/github-topics-pilot.json";
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
+import { publicGroundedIds } from "../../../../scripts/public-assessments.mjs";
 import { loadCatalog, sourceUrl } from "./catalog";
 import { behaviorProjects, loadBehavior } from "./behavior";
 import {
+  activeSnapshot,
   loadGroundedCatalog,
   loadGroundedAttempts,
   type GroundedSnapshot,
@@ -40,7 +42,7 @@ if (!discovery) throw new Error("Missing published discovery snapshot");
 
 export function loadDiscoveryCatalog(
   snapshot = discovery!,
-  groundedSnapshot?: GroundedSnapshot,
+  groundedSnapshot: GroundedSnapshot = activeSnapshot(),
 ) {
   const catalog = loadCatalog();
   const behavior = loadBehavior(catalog);
@@ -56,8 +58,6 @@ export function loadDiscoveryCatalog(
         aliases: project.aliases,
         name: project.project.split("/")[1],
         link: sourceUrl(`https://github.com/${project.project}`),
-        assessment: "Discovered · not assessed",
-        test: "No independent test recorded",
         inventoryComparison: false,
       },
     ]),
@@ -84,48 +84,20 @@ export function loadDiscoveryCatalog(
       sources: existing?.sources ?? [],
       latestRelease: existing?.latestRelease,
       client: entry.compatibility.status,
-      assessment:
-        entry.score === null
-          ? "Inventory assessment incomplete or stale"
-          : "Assessed for simple bags and search",
-      test: behavior[entry.addonId]?.label ?? "No independent test recorded",
-      inventoryComparison: true,
+      inventoryComparison: entry.score !== null,
     });
   }
-  // Some independently evaluated projects have no discovery topics. Keep
-  // their observed identity separate from the topic sample and never rank them.
+  // A simulation can add evidence to a listing, never create one.
   for (const project of behaviorProjects) {
-    if (!behavior[project.id]?.runs.length) continue;
     const existing = projects.get(project.id);
-    projects.set(project.id, {
-      ...existing,
-      id: project.id,
-      project: existing?.project ?? project.repository,
-      name: existing?.name ?? project.repository.split("/")[1],
-      link:
-        existing?.link ?? sourceUrl(`https://github.com/${project.repository}`),
-      categories: [
-        ...new Set([...(existing?.categories ?? []), project.category]),
-      ],
-      topics: existing?.topics ?? [],
-      aliases: [
-        ...new Set([
-          ...(existing?.aliases ?? []),
-          ...(existing && existing.project !== project.repository
-            ? [project.repository]
-            : []),
-        ]),
-      ],
-      availability: existing?.availability ?? "curated",
-      sources: existing?.sources ?? [],
-      latestRelease: existing?.latestRelease,
-      client: existing?.client ?? "unknown",
-      assessment: existing?.inventoryComparison
-        ? existing.assessment
-        : "Independent simulation · not ranked",
-      test: behavior[project.id].label,
-      inventoryComparison: existing?.inventoryComparison ?? false,
-    });
+    if (!existing || !behavior[project.id]?.runs.length) continue;
+    existing.categories = [
+      ...new Set([...existing.categories, project.category]),
+    ];
+    if (existing.project !== project.repository)
+      existing.aliases = [
+        ...new Set([...existing.aliases, project.repository]),
+      ];
   }
   const grounded = loadGroundedCatalog(
     new Map(
@@ -137,35 +109,39 @@ export function loadDiscoveryCatalog(
     groundedSnapshot,
   );
   const attempts = loadGroundedAttempts(groundedSnapshot);
+  const eligible = publicGroundedIds(
+    groundedSnapshot,
+    snapshot,
+    catalog,
+    grounded.values(),
+  );
   const entries = [...projects.values()]
+    .filter((entry) => entry.inventoryComparison || eligible.has(entry.id))
     .map((entry) => {
-      const evidence = grounded.get(entry.id);
-      const attempt = attempts.get(entry.id);
-      // Never replace the owner's manual inventory judgment or independent
-      // simulation label with a collection attempt or a documentation signal.
-      const assessment =
-        entry.inventoryComparison || behavior[entry.id]?.runs.length
-          ? entry.assessment
-          : evidence?.tier === "assessed"
-            ? attempt?.status === "unavailable"
-              ? "Pinned release facts assessed · refresh unavailable · not ranked"
-              : "Pinned release facts assessed · not ranked"
-            : evidence
-              ? "Reviewed release · assessment incomplete"
-              : attempt
-                ? "Assessment attempted · evidence unavailable"
-                : entry.assessment;
+      const evidence = eligible.has(entry.id)
+        ? grounded.get(entry.id)
+        : undefined;
+      const attempt = evidence && attempts.get(entry.id);
+      const topics = evidence?.tasks.flatMap((task) =>
+        task.criteria
+          .filter((criterion) => criterion.status === "mentioned")
+          .map((criterion) => criterion.label),
+      );
       return {
         ...entry,
         name: entry.inventoryComparison
           ? entry.name
           : (evidence?.name ?? entry.name),
-        assessment,
+        assessment: entry.inventoryComparison
+          ? "Assessed for simple bags and search"
+          : "Pinned release facts assessed · not ranked",
+        summary: entry.inventoryComparison
+          ? profiles.get(entry.id)?.fit
+          : topics && `Release documentation mentions ${topics.join(", ")}.`,
         grounded: evidence,
-        assessmentAttempt: attempt,
-        test: behavior[entry.id]?.runs.length
-          ? behavior[entry.id].label
-          : entry.test,
+        assessmentAttempt:
+          attempt?.status === "unavailable" ? undefined : attempt,
+        test: behavior[entry.id]?.label ?? "No independent test recorded",
         behavior:
           !entry.inventoryComparison && behavior[entry.id]?.runs.length
             ? behavior[entry.id]
