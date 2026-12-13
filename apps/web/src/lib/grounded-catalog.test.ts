@@ -49,6 +49,32 @@ describe("release-specific catalog evidence", () => {
     expect(results.get("github:0")).toBeUndefined();
   });
 
+  it("uses the declared manifest stem for a generic name, independent of ZIP names", () => {
+    const snapshot = structuredClone(pilot);
+    const entry = snapshot.entries.find(
+      (item) => item.addonId === craftLadder,
+    )!;
+    const view = () =>
+      loadGroundedCatalog(new Map(), snapshot).get(craftLadder)!;
+    expect(view().name).toBe("Craft Ladder");
+    entry.name = "Addon";
+    entry.release.assetNames = ["desktop-Windows.zip", "app-macOS.zip"];
+    expect(view()).toMatchObject({
+      addonId: craftLadder,
+      name: "CraftLadder",
+      revision: entry.revision,
+      repository: entry.repository,
+    });
+    expect(entry.name).toBe("Addon");
+
+    entry.manifest.revision = "b".repeat(40);
+    entry.manifest.source.url = entry.manifest.source.url.replace(
+      entry.revision,
+      entry.manifest.revision,
+    );
+    expect(view().name).toBe("Addon");
+  });
+
   it("lists every task criterion without repeating the same source line", () => {
     const criteria = loadGroundedCatalog(new Map(), pilot).get(craftLadder)!
       .tasks[0].criteria;
