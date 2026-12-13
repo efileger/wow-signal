@@ -21,7 +21,7 @@ interface Props {
 }
 const { model, page } = Astro.props;
 const { entries, categories, labels, compatibility, profiles } = model;
-const pageCount = Math.ceil(entries.length / catalogPageSize);
+const pageCount = Math.max(1, Math.ceil(entries.length / catalogPageSize));
 const offset = (page - 1) * catalogPageSize;
 const pageEntries = entries.slice(offset, offset + catalogPageSize);
 ---
@@ -36,7 +36,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   </head>
   <body>
     <SiteHeader active="catalog" client={model.client}>
-      Explore {entries.length} projects by name or category.
+      Find assessed add-ons by name or category.
     </SiteHeader>
     <svg
       class="icon-definitions"
@@ -55,9 +55,15 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     </svg>
     <main class="shell">
       <BrowseTools
-        label="Search all projects"
+        label="Search assessed add-ons"
         context="Catalog guide"
-        count={`${offset + 1}–${offset + pageEntries.length} of ${entries.length} projects`}
+        count={
+          entries.length
+            ? pageCount > 1
+              ? `${offset + 1}–${offset + pageEntries.length} of ${entries.length} assessed add-ons`
+              : `${entries.length} assessed add-on${entries.length === 1 ? "" : "s"}`
+            : "No assessed add-ons available yet."
+        }
       >
         <label for="category">
           <ListFilter size={19} aria-hidden="true" />
@@ -71,20 +77,18 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
         </label>
         <div slot="context">
           <p>
-            This is a sample of public GitHub projects, not the whole add-on
-            ecosystem or a ranking. Categories reflect author topics and manual
-            reviews. Projects can belong to several categories.
+            Every listing has a bag score or a release assessment based on
+            documented player tasks. Categories reflect author topics and manual
+            reviews. Only scored add-ons appear in Compare bags.
           </p>
           <p>
-            Discovered projects have no release assessment yet. We check some
-            inventory, profession and quest releases. Missing evidence can leave
-            a review incomplete. Release facts apply to the version checked.
-            Neither a GitHub release, a Forever tag nor a simulation confirms an
-            add-on works in the game.
+            A README can mention a feature or a limitation. Open the evidence to
+            see the exact wording and version. A support declaration or a
+            simulation cannot confirm that an add-on works in the game.
           </p>
           <p>
-            Latest discovery: {evidenceDate(model.discoveryCollectedAt)} ·
-            Inventory evidence: {evidenceDate(model.inventoryCollectedAt)}
+            Project metadata as of {evidenceDate(model.discoveryCollectedAt)} ·
+            Inventory evidence as of {evidenceDate(model.inventoryCollectedAt)}
           </p>
         </div>
       </BrowseTools>
@@ -134,6 +138,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
               </div>
             </div>
             <p class="assessment">{entry.assessment}</p>
+            {entry.summary && <p>{entry.summary}</p>}
             <p>
               {compatibility[entry.client]} · {entry.test}
             </p>
@@ -235,15 +240,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
                       <time datetime={entry.assessmentAttempt.attemptedAt}>
                         {evidenceDate(entry.assessmentAttempt.attemptedAt)}
                       </time>
-                      .
-                      {entry.assessmentAttempt.reason && (
-                        <>
-                          {" "}
-                          <span data-assessment-attempt-reason>
-                            {entry.assessmentAttempt.reason}
-                          </span>
-                        </>
-                      )}{" "}
+                      .{" "}
                       <a href={sourceUrl(entry.assessmentAttempt.source.url)}>
                         Attempt source · observed{" "}
                         {evidenceDate(
@@ -294,6 +291,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
           </h2>
           <p class="categories"></p>
           <p class="assessment"></p>
+          <p class="summary"></p>
           <p class="support"></p>
           <p class="availability" hidden></p>
           <div class="actions">
@@ -378,6 +376,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       card.querySelector(".categories")!.textContent =
         entry.categoryLabels.join(" · ");
       card.querySelector(".assessment")!.textContent = entry.assessment;
+      card.querySelector(".summary")!.textContent = entry.summary ?? "";
       card.querySelector(".support")!.textContent = entry.support;
       const notice = card.querySelector<HTMLElement>(".availability")!;
       notice.textContent = entry.notice ?? "";
@@ -404,6 +403,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     const response = await fetch("/catalog/search.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Catalog search unavailable");
     const entries: SearchEntry[] = await response.json();
+    if (!entries.length) return;
     // The search has its own URL. Project links open the unfiltered page
     // even for a same-page match, and Back restores the player's shortlist.
     const url = new URL(location.href);

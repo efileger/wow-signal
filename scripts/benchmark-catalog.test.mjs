@@ -8,6 +8,7 @@ import {
   assertSyntheticDiscoveryRows,
   publishedCoverage,
 } from "./benchmark-catalog.mjs";
+import { assessGroundedEvidence } from "./grounded-assessment.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
 import { summarizeBehaviorEvidence } from "./behavior-evidence.mjs";
 
@@ -60,7 +61,7 @@ it("makes exactly the deterministic subset of revised fixtures stale without mod
   expect(fixture.snapshot.addons[3]).toEqual(revised.addons[3]);
 });
 
-it("expands discovery shapes into distinct synthetic projects with the real category mix", () => {
+it("expands discovery shapes into distinct synthetic projects with assessable task categories", () => {
   const pilot = read("discovery/github-topics-pilot.json");
   const fixture = expandDiscoveryFixtures(pilot, 100);
   expect(fixture).toEqual(expandDiscoveryFixtures(pilot, 100));
@@ -71,7 +72,7 @@ it("expands discovery shapes into distinct synthetic projects with the real cate
   expect(
     fixture.projects.every(
       ({ id, project, sources }) =>
-        id.startsWith("synthetic:discovery:") &&
+        /^github:[1-9]\d+$/.test(id) &&
         project.startsWith("benchmark-synthetic/") &&
         sources.every(({ url }) => url.startsWith("https://example.invalid/")),
     ),
@@ -93,6 +94,13 @@ it("pins scratch discovery inputs after pointer rotation and refuses a build mis
     refreshDays: 1,
   });
   expect(targets["evidence/discovery/github-topics-pilot.json"]).toBe(fixture);
+  const pins = targets["evidence/grounded/pilot-2026-11-29.json"];
+  const { assessments } = assessGroundedEvidence(pins);
+  expect(
+    assessments
+      .filter(({ tier }) => tier === "assessed")
+      .map(({ addonId }) => addonId),
+  ).toEqual(fixture.projects.map(({ id }) => id));
   const html = fixture.projects
     .map(
       ({ id }) =>
@@ -116,60 +124,43 @@ it("pins scratch discovery inputs after pointer rotation and refuses a build mis
   );
 });
 
-it("counts the real published union once and rejects missing or duplicated rows or index entries", () => {
-  const snapshot = { addons: [{ id: "github:1" }] };
-  const discovery = {
-    projects: [
-      { id: "github:1" },
-      { id: "github:2", availability: "not-seen" },
-    ],
+it("checks only public IDs against both cards and index, while retaining input counts", () => {
+  const fixture = {
+    snapshot: { addons: [{ id: "github:1" }] },
+    discovery: {
+      projects: [
+        { id: "github:1" },
+        { id: "github:2", availability: "not-seen" },
+      ],
+    },
+    supplemental: [{ id: "github:3" }],
+    publicIds: new Set(["github:1"]),
   };
   const page = (id) =>
     globalThis.Buffer.from(`<li data-discovery-row data-id="${id}"></li>`);
-  const pages = [page("github:1"), page("github:2")];
-  const index = [
-    { id: "github:1", assessment: "Assessed" },
-    { id: "github:2", assessment: "Discovered" },
-  ];
-  expect(publishedCoverage(snapshot, discovery, pages, index)).toEqual({
-    catalogEntries: 2,
+  const pages = [page("github:1")];
+  const index = [{ id: "github:1", assessment: "Assessed" }];
+  expect(publishedCoverage(fixture, pages, index)).toEqual({
+    catalogEntries: 1,
     discoveryProjects: 2,
     curatedInventoryEntries: 1,
-    supplementalBehaviorProjects: 0,
+    supplementalBehaviorProjects: 1,
     overlap: 1,
     notSeen: 1,
-    evidenceTiers: { Assessed: 1, Discovered: 1 },
+    evidenceTiers: { Assessed: 1 },
   });
-  const supplemental = [{ id: "github:2" }, { id: "github:3" }];
-  const withSupplemental = [...pages, page("github:3")];
-  const fullIndex = [...index, { id: "github:3", assessment: "Simulated" }];
-  expect(
-    publishedCoverage(
-      snapshot,
-      discovery,
-      withSupplemental,
-      fullIndex,
-      supplemental,
-    ),
-  ).toEqual({
-    catalogEntries: 3,
-    discoveryProjects: 2,
-    curatedInventoryEntries: 1,
-    supplementalBehaviorProjects: 2,
-    overlap: 2,
-    notSeen: 1,
-    evidenceTiers: { Assessed: 1, Discovered: 1, Simulated: 1 },
-  });
-  expect(() =>
-    publishedCoverage(snapshot, discovery, pages, index, supplemental),
-  ).toThrow(/render every actual/);
-  expect(() =>
-    publishedCoverage(snapshot, discovery, pages.slice(1), index),
-  ).toThrow(/render every actual/);
-  expect(() =>
-    publishedCoverage(snapshot, discovery, [...pages, pages[0]], index),
-  ).toThrow(/render every actual/);
-  expect(() =>
-    publishedCoverage(snapshot, discovery, pages, [index[0], index[0]]),
-  ).toThrow(/index every actual/);
+  for (const id of ["github:1", "github:2", "github:3"]) {
+    expect(() =>
+      publishedCoverage(fixture, [...pages, page(id)], index),
+    ).toThrow(/render every actual/);
+    expect(() => publishedCoverage(fixture, pages, [...index, { id }])).toThrow(
+      /index every actual/,
+    );
+  }
+  expect(() => publishedCoverage(fixture, [], index)).toThrow(
+    /render every actual/,
+  );
+  expect(() => publishedCoverage(fixture, pages, [])).toThrow(
+    /index every actual/,
+  );
 });

@@ -14,6 +14,7 @@ export interface SearchEntry {
   categoryLabels: string[];
   href: string;
   assessment: string;
+  summary?: string;
   support: string;
   notice?: string;
   inventoryComparison?: boolean;

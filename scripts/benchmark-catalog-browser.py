@@ -28,15 +28,14 @@ def summary(samples):
 def measure_discovery(page, search, published=False):
     category = page.locator("#category")
     rows = page.locator("[data-discovery-row]")
-    count, target = page.evaluate("""async published => {
+    total, count, target = page.evaluate("""async published => {
       const entries = await (await fetch('/catalog/search.json')).json();
       const matching = entries.filter(row => row.categories.includes('professions'));
       const target = matching.findLast(row =>
-        (published ? !row.id.startsWith('synthetic:') : row.id.startsWith('synthetic:discovery:')) &&
-        matching.filter(other => other.terms.includes(row.name.toLowerCase())).length === 1 &&
-        (!published || (!row.notice && row.href.includes('/page/'))));
-      if (!target) throw new Error('No distinct profession project on a later catalog page');
-      return [matching.length, target.name];
+        (published ? !row.notice : row.terms.includes("benchmark-synthetic/")) &&
+        matching.filter(other => other.terms.includes(row.name.toLowerCase())).length === 1);
+      if (!target) throw new Error('No distinct profession project');
+      return [entries.length, matching.length, target.name];
     }""", published)
     assert rows.count() <= 40
     category_samples, query_samples = [], []
@@ -51,7 +50,7 @@ def measure_discovery(page, search, published=False):
             stage = "select professions category"
             started = time.perf_counter()
             category.select_option("professions")
-            page.wait_for_function("count => document.querySelector('#results').textContent.includes(count > 40 ? `of ${count} matching projects` : `${count} projects shown`)", arg=count)
+            page.wait_for_function("count => document.querySelector('#results').textContent.includes(count > 40 ? `of ${count} matching projects` : `${count} project${count === 1 ? '' : 's'} shown`)", arg=count)
             assert page.locator("#search-results li").count() <= 40
             painted(page)
             category_samples.append((time.perf_counter() - started) * 1000)
@@ -77,9 +76,10 @@ def measure_discovery(page, search, published=False):
         stage = "open matching evidence card"
         page.get_by_role("link", name="View project and evidence").click()
         card = rows.filter(has=page.get_by_role("heading", name=target, exact=True))
-        detail = card.locator("details").filter(has=page.get_by_text("Discovery source and author topics", exact=True))
+        detail = card.locator("details").filter(has=page.locator("[data-grounded-revision]"))
         detail.get_by_text("Evidence & sources", exact=True).click()
         assert detail.get_attribute("open") is not None
+        assert detail.locator("[data-grounded-revision]").is_visible()
         assert detail.get_by_text("GitHub search").first.is_visible()
         page.go_back()
         search.wait_for(state="visible")
@@ -93,12 +93,16 @@ def measure_discovery(page, search, published=False):
         no_js = page.context.browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 800})
         try:
             no_js.goto(page.url.split("/catalog/")[0] + "/catalog/")
-            assert no_js.locator("[data-discovery-row]").count() <= 40
-            no_js.get_by_role("link", name="Next page").click()
-            assert no_js.url.endswith("/catalog/page/2/")
-            assert no_js.locator("[data-discovery-row]").count() <= 40
-            no_js.get_by_role("link", name="Previous page").click()
-            assert no_js.url.endswith("/catalog/")
+            assert no_js.locator("[data-discovery-row]").count() == min(40, total)
+            next_link = no_js.get_by_role("link", name="Next page")
+            if total > 40:
+                next_link.click()
+                assert no_js.url.endswith("/catalog/page/2/")
+                assert no_js.locator("[data-discovery-row]").count() == min(40, total - 40)
+                no_js.get_by_role("link", name="Previous page").click()
+                assert no_js.url.endswith("/catalog/")
+            else:
+                assert next_link.count() == 0
             assert not no_js.evaluate("document.documentElement.scrollWidth > innerWidth")
         finally:
             no_js.close()

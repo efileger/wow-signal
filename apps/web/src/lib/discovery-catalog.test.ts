@@ -1,98 +1,57 @@
 import { describe, expect, it } from "vitest";
 import pilot from "../../../../evidence/discovery/github-topics-pilot.json";
+import { publicGroundedIds } from "../../../../scripts/public-assessments.mjs";
+import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.mjs";
 import { loadDiscoveryCatalog } from "./discovery-catalog";
 import groundedPilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
 import type { AssessmentAttempt, GroundedSnapshot } from "./grounded-catalog";
 
-describe("supplemental behavior catalog", () => {
-  it("joins later topic discovery to independent test evidence without duplicating or replacing provider facts", () => {
-    const observed = pilot.projects[0];
-    const project = {
-      ...observed,
-      id: "github:1454614865",
-      project: "renamed/Tidy",
-      aliases: ["former/Tidy"],
-      categories: ["utility"],
-      topics: ["wow-forever", "wow-addon", "utility"],
-      client: "declared",
-      availability: "seen",
-      latestRelease: {
-        status: "observed" as const,
-        id: 123,
-        tag: "v0.5.0",
-        publishedAt: "2026-12-10T00:00:00Z",
-        permalink: "https://github.com/renamed/Tidy/releases/tag/v0.5.0",
-        source: {
-          url: "https://api.github.com/repositories/1454614865/releases/latest",
-          observedAt: "2026-12-10T00:00:00Z",
-        },
-      },
-    };
-    const result = loadDiscoveryCatalog({
-      ...pilot,
-      projects: [...pilot.projects, project],
-    });
-    const entries = result.entries.filter(({ id }) => id === project.id);
-    expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({
-      project: project.project,
-      aliases: ["former/Tidy", "franlol/Tidy"],
-      categories: ["utility", "action-bars"],
-      topics: project.topics,
-      client: "declared",
-      availability: "seen",
-      sources: project.sources,
-      latestRelease: project.latestRelease,
-      assessment: "Independent simulation · not ranked",
-      inventoryComparison: false,
-      behavior: { status: "stale" },
-    });
-  });
-});
-
-describe("assessment attempt states", () => {
-  const craft = "github:1416961253";
-  const skill = "github:1379474234";
-  const polestar = "github:1417882268";
-  const adventure = "github:1383966873";
-  const untouched = "github:1450236257";
-  const better = "github:716469792";
-  const tidy = "github:1454614865";
-  const recent = "2026-12-10T19:55:27.789Z";
-  const attempt = (
-    addonId: string,
-    status: AssessmentAttempt["status"],
-    reason: string | null = null,
-  ): AssessmentAttempt => ({
+const craft = "github:1416961253";
+const skill = "github:1379474234";
+const polestar = "github:1417882268";
+const adventure = "github:1383966873";
+const recent = "2026-12-10T19:55:27.789Z";
+function attempt(
+  addonId: string,
+  status: AssessmentAttempt["status"],
+): AssessmentAttempt {
+  return {
     addonId,
     status,
     attemptedAt: recent,
-    reason,
+    reason: status === "unavailable" ? "No eligible release" : null,
     source: {
       url: `https://api.github.com/repositories/${addonId.slice(7)}${status === "unavailable" ? "/releases/latest" : "/commits/v1"}`,
       observedAt: recent,
     },
-  });
+  };
+}
 
-  it("retains the legacy pin and unattempted labels without manufacturing attempt data", () => {
-    const entries = loadDiscoveryCatalog(pilot, groundedPilot).entries;
-    const byId = new Map(entries.map((entry) => [entry.id, entry]));
-    expect(byId.get(craft)?.assessment).toBe(
-      "Pinned release facts assessed · not ranked",
+describe("public assessments", () => {
+  it("omits discoveries, simulation-only projects and their unique filters", () => {
+    const result = loadDiscoveryCatalog(
+      {
+        ...pilot,
+        projects: [
+          { ...pilot.projects[0], id: adventure, categories: ["action-bars"] },
+        ],
+      },
+      groundedPilot,
     );
-    expect(byId.get(adventure)).toMatchObject({
-      assessment: "Discovered · not assessed",
-      assessmentAttempt: undefined,
-      grounded: undefined,
-    });
-    expect(entries.every((entry) => !entry.assessmentAttempt)).toBe(true);
+    expect(result.entries.map(({ id }) => id)).not.toContain(adventure);
+    expect(result.entries.map(({ id }) => id)).not.toContain(
+      "github:1454614865",
+    );
+    expect(result.categories.map(([id]) => id)).not.toContain("action-bars");
+    expect(
+      result.entries.every(
+        (entry) =>
+          entry.inventoryComparison || entry.grounded?.tier === "assessed",
+      ),
+    ).toBe(true);
   });
 
-  it("joins stable attempt identities, distinguishes incomplete and unavailable, preserves pins and stronger evidence", () => {
-    const historical = groundedPilot.entries.find(
-      ({ addonId }) => addonId === craft,
-    )!;
-    const unavailable = 'No eligible release <for this client> & "reviewed"';
+  it("withdraws unavailable and incomplete assessments and restores a successful recheck", () => {
     const snapshot: GroundedSnapshot = {
       ...groundedPilot,
       entries: groundedPilot.entries.map((entry) =>
@@ -101,51 +60,84 @@ describe("assessment attempt states", () => {
           : entry,
       ),
       assessmentAttempts: [
-        attempt(craft, "unavailable", unavailable),
+        attempt(craft, "unavailable"),
         attempt(skill, "unchanged"),
         attempt(polestar, "collected"),
-        attempt(adventure, "unavailable", unavailable),
-        attempt(better, "unavailable", unavailable),
-        attempt(tidy, "unavailable", unavailable),
+        attempt(adventure, "unavailable"),
       ],
     };
-    const baseline = loadDiscoveryCatalog(pilot, groundedPilot).entries;
     const entries = loadDiscoveryCatalog(pilot, snapshot).entries;
     const byId = new Map(entries.map((entry) => [entry.id, entry]));
-    expect(new Set(entries.map(({ id }) => id)).size).toBe(entries.length);
-    expect(byId.get(craft)).toMatchObject({
-      assessment:
-        "Pinned release facts assessed · refresh unavailable · not ranked",
-      assessmentAttempt: snapshot.assessmentAttempts![0],
-      grounded: {
-        revision: historical.revision,
-        score: null,
-        relation: "current-release-unknown",
-      },
-    });
+    expect(byId.size).toBe(entries.length);
+    for (const id of [craft, polestar, adventure])
+      expect(byId.has(id)).toBe(false);
     expect(byId.get(skill)).toMatchObject({
       assessment: "Pinned release facts assessed · not ranked",
       assessmentAttempt: { status: "unchanged" },
+      grounded: { tier: "assessed", score: null },
     });
-    expect(byId.get(polestar)).toMatchObject({
-      assessment: "Reviewed release · assessment incomplete",
-      assessmentAttempt: { status: "collected" },
-      grounded: { tier: "discovered", score: null },
-    });
-    expect(byId.get(adventure)).toMatchObject({
-      assessment: "Assessment attempted · evidence unavailable",
-      grounded: undefined,
-      assessmentAttempt: { status: "unavailable", reason: unavailable },
-    });
-    expect(byId.get(untouched)?.assessment).toBe("Discovered · not assessed");
-    for (const id of [better, tidy]) {
-      expect(byId.get(id)?.assessment).toBe(
-        baseline.find((entry) => entry.id === id)?.assessment,
-      );
-      expect(byId.get(id)?.test).toBe(
-        baseline.find((entry) => entry.id === id)?.test,
-      );
-      expect(byId.get(id)?.assessmentAttempt?.status).toBe("unavailable");
+    snapshot.assessmentAttempts = [attempt(craft, "unchanged")];
+    expect(
+      loadDiscoveryCatalog(pilot, snapshot).entries.find(
+        (entry) => entry.id === craft,
+      )?.grounded?.tier,
+    ).toBe("assessed");
+  });
+
+  it("requires the exact inventory revision for unscored bags, even outside topic discovery", () => {
+    const { addonId, revision } = groundedPilot.entries[0];
+    const assessments = assessGroundedEvidence(groundedPilot).assessments;
+    function included(sha: string) {
+      const inventory = {
+        assessments: [{ addonId, score: null, revision: { value: { sha } } }],
+      };
+      return publicGroundedIds(
+        groundedPilot,
+        { projects: [] },
+        inventory,
+        assessments,
+      ).has(addonId);
     }
+    expect(included(revision)).toBe(true);
+    expect(included("b".repeat(40))).toBe(false);
+  });
+
+  it("withholds a superseded pin until a newer assessment check", () => {
+    const discovery = {
+      ...pilot,
+      projects: pilot.projects.map((project) =>
+        project.id === craft
+          ? {
+              ...project,
+              latestRelease: {
+                status: "observed" as const,
+                id: 123,
+                tag: "v2",
+                publishedAt: "2026-12-02T00:00:00Z",
+                permalink:
+                  "https://github.com/saintmodx/craft-ladder/releases/tag/v2",
+                source: {
+                  url: "https://api.github.com/repositories/1416961253/releases/latest",
+                  observedAt: "2026-12-03T00:00:00Z",
+                },
+              },
+            }
+          : project,
+      ),
+    };
+    expect(
+      loadDiscoveryCatalog(discovery, groundedPilot).entries.some(
+        (entry) => entry.id === craft,
+      ),
+    ).toBe(false);
+    const rechecked = {
+      ...groundedPilot,
+      assessmentAttempts: [attempt(craft, "unchanged")],
+    };
+    expect(
+      loadDiscoveryCatalog(discovery, rechecked).entries.some(
+        (entry) => entry.id === craft,
+      ),
+    ).toBe(true);
   });
 });
