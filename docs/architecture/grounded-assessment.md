@@ -32,10 +32,18 @@ present and replays each entry using its own version. Missing versions use
 the original three v1 profiles.
 
 V3 recognizes “search and sort your bags” as both item search and bag
-organization. V2 already retained that line for organization. On the next
-due check at an unchanged release, the daily collector rechecks v1 pins
-and v2 inventory pins with that phrase in their saved prose. Other current
-pins keep their evidence and dates. The quote and sample limits are unchanged.
+organization. V2 already retained that line for organization. V3 also
+excludes checklist entries starting with a version such as `[x] **v0.4.5**`.
+These can describe removed features, even in quoted lists. The rule looks
+for a number prefixed by `v` or `Version`, or a three-part number like
+`1.2.3`. A bare decimal like `1.5` may be a price. Ordinary completed
+checklist items and independent instructions remain eligible. The rule
+cannot resolve contradictions in general prose.
+
+At the next due check for an unchanged release, the daily collector
+recollects v1 pins and v2 pins whose saved quotes match either change.
+Other current pins keep their evidence and dates. The quote and sample
+limits are unchanged.
 
 | Category    | Player task                                | Evidence topics                                                                               |
 | ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |

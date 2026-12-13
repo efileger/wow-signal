@@ -126,6 +126,51 @@ describe("grounded fact assessments", () => {
     ]);
   });
 
+  it("keeps historical plan entries out of current Short Royalty citations", () => {
+    const pin = read(
+      "../evidence/grounded/refresh-2026-12-13T18-37-42-185Z.json",
+    ).entries.find((e) => e.addonId === "github:1441619021");
+    const citations = () => {
+      const [item] = assessGroundedEvidence({
+        ...pilot,
+        entries: [pin],
+      }).assessments;
+      return Object.fromEntries(
+        item.tasks[0].criteria
+          .filter((c) => c.evidence)
+          .map((c) => [c.id, c.evidence.line]),
+      );
+    };
+    const current = { recipes: 305, prices: 753, crafting: 49 };
+    expect(citations()).toEqual({ ...current, route: 645, materials: 642 });
+    expect(pin.documentation.value.find((q) => q.line === 647).quote).toContain(
+      "removed for now",
+    );
+    pin.documentation.methodVersion = "grounded-facts-v3";
+    expect(citations()).toEqual(current);
+  });
+
+  it("skips version-prefixed task history but keeps checklists and independent prose", () => {
+    const markdown = [
+      "- [x] **v0.4.5**: **Shopping list**",
+      "* [X] __V0.4.8__: cheapest levelling route",
+      "+ [x] `Version 1.2`: shopping list",
+      "1. [X] [1.0.3](changes): shopping list",
+      "2. [ ] v1.0.4: shopping list",
+      "- [x] **Version: 1.2**: Shopping list",
+      "> - [x] **v1.2.3**: Shopping list",
+      "> > 3) [X] **Version:** v1.3: shopping list",
+      "- [x] 1.5 gold per item on the shopping list.",
+      "- [x] Add a recipe to your shopping list in v0.7.",
+      "Hold Shift to see where to learn a recipe (v0.6.0).",
+    ];
+    expect(extractDocumentation(markdown.join("\n"), ["professions"])).toEqual([
+      { line: 9, quote: markdown[8] },
+      { line: 10, quote: markdown[9] },
+      { line: 11, quote: markdown[10] },
+    ]);
+  });
+
   it("does not treat generic labels, badges, placeholders or unrelated search as task evidence", () => {
     const categories = [
       "action-bars",

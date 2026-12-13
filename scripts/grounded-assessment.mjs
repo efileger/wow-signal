@@ -242,9 +242,22 @@ export const taskProfiles = {
   },
 };
 
+// Reject version-prefixed task history, including quoted Markdown lists.
+// Require an explicit marker or three numbers to avoid mistaking a price
+// like "1.5 gold" for a version.
+function versionedChecklist(line) {
+  const item = /^(?:>\s*)*(?:[-+*]|\d+[.)])?\s*\[\s*(?:x\s*)?\]\s*(.*)$/i.exec(
+    line.trim(),
+  );
+  if (!item) return false;
+  const text = item[1].replace(/[*_`]/g, "").trim();
+  return /^\[?(?:(?:v|version\s*:?\s*v?)\s*\d+|\d+\.\d+\.\d+)\b/i.test(text);
+}
+
 // Match prose without treating links, badges or placeholder headings as evidence.
 // The original complete line is retained for attribution.
-function topicText(line) {
+function topicText(line, method = methodVersion) {
+  if (method === methodVersion && versionedChecklist(line)) return "";
   const plain = line.replace(/[*_]/g, "").trim();
   if (
     /^[-+|\s]*(?:topics?|tags?|categor(?:y|ies)|keywords?|title|downloads?|version|release|author)\s*[:|]/i.test(
@@ -261,16 +274,17 @@ function topicText(line) {
   );
 }
 
-// V2 already retained "sort your bags" under organization. With the same
-// sample and excerpt limits, only those v2 quotes can gain the v3 match.
+// V2 already saved "sort your bags" under organization. At the same SHA,
+// only saved search or history lines can change the result. Recollect to
+// let later matches fill any slots freed by removing historical excerpts.
 export function canReuseDocumentation({ documentation, categories }) {
   if (documentation?.methodVersion !== v2Method)
     return documentation?.methodVersion === methodVersion;
-  return (
-    !categories.includes("inventory") ||
-    !documentation.value?.some(({ quote }) =>
-      coordinatedBagSearch.test(topicText(quote)),
-    )
+  return !documentation.value?.some(
+    ({ quote }) =>
+      versionedChecklist(quote) ||
+      (categories.includes("inventory") &&
+        coordinatedBagSearch.test(topicText(quote))),
   );
 }
 
@@ -513,7 +527,7 @@ function assessEntry(entry, clientInterface) {
         const match =
           docsStatus === "current"
             ? documentation.value.find(({ quote }) => {
-                const text = legacy ? quote : topicText(quote);
+                const text = legacy ? quote : topicText(quote, method);
                 return (
                   pattern.test(text) ||
                   (method === methodVersion &&
