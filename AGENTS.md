@@ -8,6 +8,7 @@
 - When implementing an accepted issue, changing runtime behavior, tests, or build tooling, use [implement-and-verify](.agents/skills/implement-and-verify/SKILL.md) before marking work complete.
 - When documentation changes or a substantive change is ready for handoff, use [docs-review](.agents/skills/docs-review/SKILL.md) on changed and affected docs.
 - When a substantive change is ready for a PR or its behavior changes after review, use [review-change](.agents/skills/review-change/SKILL.md) on the current diff and record the reviewer and revision.
+- Before handoff and after delivery, use [kaizen](.agents/skills/kaizen/SKILL.md) to act on demonstrated gaps and record the outcome.
 
 ## Working agreements
 
@@ -23,8 +24,7 @@ An outcome-sized goal, implementation request, or accepted backlog batch starts 
 
 - Inspect the current trunk, production state, relevant issues and product direction before planning. Reuse existing issues; derive observable acceptance criteria from the requested outcome, including relevant user journeys, data/evidence integrity, regression risks, and delivery. Record scope and dependencies in GitHub.
 - For multi-slice goals, act as coordinator. Select or create the smallest independently deliverable issues needed to reach the outcome and delegate independent work where capacity permits. Manage dependencies, reviews, integration and delivery rather than handing a plan back to the owner. A single small change can be handled directly.
-- Apply feedback received during an active goal to its acceptance criteria and work; resolve in-scope regressions and review findings before completion. Keep going through recoverable failures. For genuine new scope, record a bounded, deduplicated follow-on with an outcome and verification criteria; do not silently expand the goal.
-- At handoff, inspect actual friction and missed expectations. Fix a demonstrated gap in checks, orchestration, skills, templates or documentation at its source when it is a small in-scope improvement. Track larger improvements separately. Do not add process merely because an agent had to make a routine decision.
+- Apply feedback received during an active goal to its acceptance criteria and work; resolve in-scope regressions and review findings before completion. Keep going through recoverable failures.
 
 ## Batch orchestration
 
