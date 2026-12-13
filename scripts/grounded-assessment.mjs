@@ -5,7 +5,10 @@ import { readFile } from "node:fs/promises";
 // Fact and documentation signals, not a new scoring method. The v0.2
 // purpose/engineering weights and independently observed behavior stay separate.
 const legacyMethod = "grounded-facts-v1";
-export const methodVersion = "grounded-facts-v2";
+const v2Method = "grounded-facts-v2";
+export const methodVersion = "grounded-facts-v3";
+const methods = [methodVersion, v2Method, legacyMethod];
+const coordinatedBagSearch = /\bsearch and sort your bags\b/i;
 const legacyProfiles = {
   inventory: {
     task: "Find needed items in bags",
@@ -239,9 +242,22 @@ export const taskProfiles = {
   },
 };
 
+// Reject version-prefixed task history, including quoted Markdown lists.
+// Require an explicit marker or three numbers to avoid mistaking a price
+// like "1.5 gold" for a version.
+function versionedChecklist(line) {
+  const item = /^(?:>\s*)*(?:[-+*]|\d+[.)])?\s*\[\s*(?:x\s*)?\]\s*(.*)$/i.exec(
+    line.trim(),
+  );
+  if (!item) return false;
+  const text = item[1].replace(/[*_`]/g, "").trim();
+  return /^\[?(?:(?:v|version\s*:?\s*v?)\s*\d+|\d+\.\d+\.\d+)\b/i.test(text);
+}
+
 // Match prose without treating links, badges or placeholder headings as evidence.
 // The original complete line is retained for attribution.
-function topicText(line) {
+function topicText(line, method = methodVersion) {
+  if (method === methodVersion && versionedChecklist(line)) return "";
   const plain = line.replace(/[*_]/g, "").trim();
   if (
     /^[-+|\s]*(?:topics?|tags?|categor(?:y|ies)|keywords?|title|downloads?|version|release|author)\s*[:|]/i.test(
@@ -255,6 +271,20 @@ function topicText(line) {
   return plain.replace(
     /!?\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|https?:\/\/\S+|<[^>]+>/gi,
     " ",
+  );
+}
+
+// V2 already saved "sort your bags" under organization. At the same SHA,
+// only saved search or history lines can change the result. Recollect to
+// let later matches fill any slots freed by removing historical excerpts.
+export function canReuseDocumentation({ documentation, categories }) {
+  if (documentation?.methodVersion !== v2Method)
+    return documentation?.methodVersion === methodVersion;
+  return !documentation.value?.some(
+    ({ quote }) =>
+      versionedChecklist(quote) ||
+      (categories.includes("inventory") &&
+        coordinatedBagSearch.test(topicText(quote))),
   );
 }
 
@@ -417,9 +447,7 @@ export function validateGroundedEntry(entry) {
   const manifest = entry.manifest?.value;
   const docs = entry.documentation?.value;
   assert.ok(
-    [undefined, legacyMethod, methodVersion].includes(
-      entry.documentation?.methodVersion,
-    ),
+    [undefined, ...methods].includes(entry.documentation?.methodVersion),
     "Unknown README extraction method",
   );
   const checks = entry.checks?.value;
@@ -488,7 +516,8 @@ function assessEntry(entry, clientInterface) {
   const docsStatus = sourceStatus(documentation, entry, "documentation");
   // A bounded set of v1 quotes cannot establish what a v2 search would find.
   // Keep its original interpretation until we retrieve the pinned README.
-  const legacy = documentation?.methodVersion !== methodVersion;
+  const method = documentation?.methodVersion ?? legacyMethod;
+  const legacy = method === legacyMethod;
   const profiles = legacy ? legacyProfiles : taskProfiles;
   const tasks = [...new Set(categories)].flatMap((category) => {
     if (!Object.hasOwn(profiles, category)) return [];
@@ -497,9 +526,16 @@ function assessEntry(entry, clientInterface) {
       ([id, [label, pattern]]) => {
         const match =
           docsStatus === "current"
-            ? documentation.value.find(({ quote }) =>
-                pattern.test(legacy ? quote : topicText(quote)),
-              )
+            ? documentation.value.find(({ quote }) => {
+                const text = legacy ? quote : topicText(quote, method);
+                return (
+                  pattern.test(text) ||
+                  (method === methodVersion &&
+                    category === "inventory" &&
+                    id === "search" &&
+                    coordinatedBagSearch.test(text))
+                );
+              })
             : null;
         return {
           id,
@@ -691,7 +727,7 @@ export function assessGroundedEvidence(input, previous = null, batch) {
   validateAssessmentAttempts(input, batch);
   const seen = new Set();
   const prior = new Map(
-    [legacyMethod, methodVersion].includes(previous?.methodVersion) &&
+    methods.includes(previous?.methodVersion) &&
       Array.isArray(previous.assessments)
       ? previous.assessments.map((record) => [record.addonId, record])
       : [],
@@ -729,11 +765,12 @@ export function assessGroundedEvidence(input, previous = null, batch) {
   });
   return {
     schemaVersion: 1,
-    methodVersion: input.entries.some(
-      (entry) => entry.documentation?.methodVersion === methodVersion,
-    )
-      ? methodVersion
-      : legacyMethod,
+    methodVersion:
+      methods.find((method) =>
+        input.entries.some(
+          (entry) => entry.documentation?.methodVersion === method,
+        ),
+      ) ?? legacyMethod,
     assessments,
     reused,
     assessed: assessments.length - reused,

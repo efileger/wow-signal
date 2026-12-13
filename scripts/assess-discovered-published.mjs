@@ -10,8 +10,8 @@ import { githubRequests, inventoryManifestPaths } from "./collect-evidence.mjs";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
 import {
   assessGroundedEvidence,
+  canReuseDocumentation,
   evidencePaths,
-  methodVersion,
   taskProfiles,
   validateAssessmentAttempts,
 } from "./grounded-assessment.mjs";
@@ -338,7 +338,7 @@ async function collectCandidate(candidate, get, currentProject) {
     prior.release.publishedAt === publishedAt &&
     isDeepStrictEqual([...prior.release.assetNames].sort(), assetNames) &&
     isDeepStrictEqual(prior.categories, categories) &&
-    prior.documentation?.methodVersion === methodVersion &&
+    canReuseDocumentation(prior) &&
     prior.manifest?.value != null &&
     ["manifest", "documentation", "checks"].every(
       (field) =>

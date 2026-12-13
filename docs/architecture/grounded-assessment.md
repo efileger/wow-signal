@@ -1,6 +1,6 @@
 # Replay grounded catalog signals
 
-The `grounded-facts-v2` assessment is an offline, deterministic method separate
+The `grounded-facts-v3` assessment is an offline, deterministic method separate
 from the manually calibrated v0.1/v0.2 inventory score. It identifies documented
 player-task topics and shared engineering facts, not feature implementation,
 default behavior, compatibility observed in the client, or an overall quality
@@ -27,11 +27,23 @@ requires a new method version and collection of appropriate README excerpts.
 ## Interpret a release assessment
 
 The daily collector records `documentation.methodVersion` with each README
-sample, even for empty results. Missing versions use the original three
-v1 profiles for historical replay. At the next due check, a v1 pin goes
-through collection again even at the same commit. A mixed snapshot reports
-v2 and replays each entry using its own version. A current unchanged v2 pin
-keeps its evidence and assessment dates.
+sample, even for empty results. A mixed snapshot reports the newest version
+present and replays each entry using its own version. Missing versions use
+the original three v1 profiles.
+
+V3 recognizes “search and sort your bags” as both item search and bag
+organization. V2 already retained that line for organization. V3 also
+excludes checklist entries starting with a version such as `[x] **v0.4.5**`.
+These can describe removed features, even in quoted lists. The rule looks
+for a number prefixed by `v` or `Version`, or a three-part number like
+`1.2.3`. A bare decimal like `1.5` may be a price. Ordinary completed
+checklist items and independent instructions remain eligible. The rule
+cannot resolve contradictions in general prose.
+
+At the next due check for an unchanged release, the daily collector
+recollects v1 pins and v2 pins whose saved quotes match either change.
+Other current pins keep their evidence and dates. The quote and sample
+limits are unchanged.
 
 | Category    | Player task                                | Evidence topics                                                                               |
 | ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -65,7 +77,7 @@ checks generate an exception.
 
 A document signal is an attributed, bounded README line that mentions a
 category-specific topic (even a stated limitation can mention a topic).
-The v2 extractor skips Markdown headings, common placeholders and link
+The v2 and v3 extractors skip Markdown headings, common placeholders and link
 destinations. A missing match leaves the criterion unknown. The generated
 summary and watch-for text are derived from these signals. Inspect the quote
 and linked revision before drawing conclusions. The profession task does not
@@ -142,9 +154,9 @@ revision, relation and visible evidence. Further task-profile coverage, scoring 
 ## Documented fit scores
 
 At build time [catalog-scores.ts](../../apps/web/src/lib/catalog-scores.ts)
-uses the extraction version of each eligible README. Original pins use
-`documented-fit-v1`, and `grounded-facts-v2` pins use `documented-fit-v2`.
-Versions use different criterion lists and can coexist in one snapshot.
+uses the extraction version of each eligible README. For example, a
+`grounded-facts-v3` pin uses `documented-fit-v3`. The three versions can
+coexist in one snapshot.
 Each task receives 100 times the number of its criteria with a current,
 attributed README mention divided by the full number of criteria for that
 task, rounded to one decimal. Each criterion counts once. For example,
