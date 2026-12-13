@@ -12,7 +12,7 @@
     "build": "cd apps/web && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "typecheck": "cd apps/web && ASTRO_TELEMETRY_DISABLED=1 astro check",
     "task": ".cache/bin/task",
-    "test:unit": "vitest run",
+    "test:unit": "vitest run --exclude '.cache/scale-*/**'",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint apps scripts"

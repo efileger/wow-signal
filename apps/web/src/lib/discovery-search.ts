@@ -16,6 +16,12 @@ export interface SearchEntry {
   assessment: string;
   support: string;
   notice?: string;
+  inventoryComparison?: boolean;
+}
+
+// Players may type a straight apostrophe in a displayed name like Bleakfiber’s.
+export function searchText(value: string) {
+  return value.trim().toLowerCase().replaceAll("’", "'");
 }
 
 export function filterDiscovery(
@@ -23,10 +29,10 @@ export function filterDiscovery(
   query: string,
   category: string,
 ) {
-  const term = query.trim().toLowerCase();
+  const term = searchText(query);
   return entries.filter(
     (entry) =>
-      entry.terms.includes(term) &&
+      searchText(entry.terms).includes(term) &&
       (category === "all" || entry.categories.includes(category)),
   );
 }

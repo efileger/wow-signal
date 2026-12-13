@@ -95,6 +95,10 @@ if (mode !== "--health") {
       content,
       behavior[expected.assessments[index].addonId],
     );
+    assert.ok(
+      row[0].includes(` id="${actual[index].addonId}"`),
+      "Catalog links can land on this inventory assessment",
+    );
     const detailsStart = content.indexOf("<details");
     assert.ok(detailsStart > 0, "Assessment details are disclosed on demand");
     assert.match(content.slice(0, detailsStart), /View add-on project/);

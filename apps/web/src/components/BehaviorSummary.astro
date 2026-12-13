@@ -1,4 +1,5 @@
 ---
+import { FlaskConical } from "@lucide/astro";
 import type { BehaviorEvidenceView } from "../lib/behavior";
 interface Props {
   evidence: BehaviorEvidenceView;
@@ -6,13 +7,17 @@ interface Props {
 const { evidence } = Astro.props;
 ---
 
-<p class="behavior-summary" data-behavior-status={evidence.status}>
-  {evidence.label}
+<p class="behavior-summary">
+  <FlaskConical aria-hidden="true" size={15} /> {evidence.label}
 </p>
 <style>
   .behavior-summary {
-    color: var(--secondary);
-    font-size: 0.875rem;
-    margin: 0 0 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+  svg {
+    flex: none;
   }
 </style>

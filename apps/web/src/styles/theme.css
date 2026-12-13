@@ -1,22 +1,18 @@
 :root {
   color-scheme: dark;
-  --canvas: #101820;
-  --surface: #17232d;
-  --surface-hover: #20313c;
-  --border: #304652;
-  --border-strong: #647789;
-  --text: #eaf1f2;
-  --muted: #b3c4cc;
-  --secondary: #c8d5da;
-  --accent: #99e5c8;
-  --accent-surface: #213c3b;
-  --accent-border: #36594e;
-  --info: #a9d5ef;
-  --info-surface: #243d50;
-  --caution: #d3c69d;
-  --caution-surface: #373026;
-  --danger: #f5b7ba;
-  --danger-surface: #492e34;
+  --canvas: #0a1018;
+  --surface: #121d29;
+  --surface-hover: #1b2a39;
+  --border: #293645;
+  --border-strong: #60758b;
+  --text: #f5f8fc;
+  --muted: #a6b6c8;
+  --secondary: #d0dbe5;
+  --accent: #76e4c3;
+  --accent-surface: #183933;
+  --info: #a6cff2;
+  --caution: #f5c47a;
+  --danger: #ffabb3;
 }
 * {
   box-sizing: border-box;
@@ -26,7 +22,7 @@ body {
   background: var(--canvas);
   color: var(--text);
   font:
-    1rem/1.55 system-ui,
+    1rem/1.5 system-ui,
     sans-serif;
 }
 [hidden] {
@@ -41,12 +37,16 @@ a:hover {
 }
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 3px;
+}
+:is(li, section):target {
+  outline: 2px solid var(--accent);
+  scroll-margin-block: 1rem;
 }
 .shell {
-  width: min(75rem, 100%);
+  width: min(76rem, 100%);
   margin-inline: auto;
-  padding-inline: clamp(1rem, 3vw, 2rem);
+  padding-inline: clamp(1rem, 4vw, 2rem);
 }
 .icon-label {
   display: inline-flex;
@@ -56,19 +56,31 @@ a:hover {
 .icon-label svg {
   flex: none;
 }
-.icon-tile {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.75rem;
-  background: var(--accent-surface);
+.eyebrow {
+  margin: 0;
   color: var(--accent);
-  border: 1px solid var(--accent-border);
+  font-size: clamp(0.67rem, 1.3vw, 0.77rem);
+  letter-spacing: 0.13em;
+  font-weight: 700;
+  text-transform: uppercase;
 }
-.section-heading {
-  display: flex;
-  align-items: start;
-  gap: 0.85rem;
+summary,
+button,
+select {
+  cursor: pointer;
+}
+summary {
+  color: var(--accent);
+}
+summary:hover {
+  color: var(--text);
+}
+summary::marker {
+  font-size: 0.8em;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
 }

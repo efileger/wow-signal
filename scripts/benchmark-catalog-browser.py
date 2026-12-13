@@ -78,9 +78,17 @@ def measure_discovery(page, search, published=False):
         page.get_by_role("link", name="View project and evidence").click()
         card = rows.filter(has=page.get_by_role("heading", name=target, exact=True))
         detail = card.locator("details").filter(has=page.get_by_text("Discovery source and author topics", exact=True))
-        detail.locator("summary").click()
+        detail.get_by_text("Evidence & sources", exact=True).click()
         assert detail.get_attribute("open") is not None
         assert detail.get_by_text("GitHub search").first.is_visible()
+        page.go_back()
+        search.wait_for(state="visible")
+        assert search.input_value() == target
+        assert category.input_value() == "professions"
+        assert page.locator("#search-results li").count() == 1
+        page.get_by_role("button", name="Clear filters").click()
+        assert search.input_value() == "" and category.input_value() == "all"
+        assert rows.first.is_visible()
         # Static browse remains usable without JS, unlike the search enhancement.
         no_js = page.context.browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 800})
         try:
@@ -179,7 +187,7 @@ def measure(directory, discovery=False, published=False):
                         painted(page)
                         samples.append((time.perf_counter() - started) * 1000)
                     detail = rows.filter(visible=True).locator("details.evidence")
-                    detail.locator("summary").click()
+                    detail.get_by_text("Evidence & sources", exact=True).click()
                     assert detail.get_attribute("open") is not None
                     assert detail.locator(".dimensions").is_visible()
                     return {

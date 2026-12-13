@@ -2,18 +2,11 @@
 import "../styles/theme.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import AddonArtwork from "../components/AddonArtwork.astro";
-import {
-  LayoutGrid,
-  Search,
-  ListFilter,
-  Clock,
-  Info,
-  ExternalLink,
-} from "@lucide/astro";
+import BrowseTools from "./BrowseTools.astro";
+import { ListFilter, ChevronDown, ExternalLink } from "@lucide/astro";
 import { evidenceDate, sourceUrl } from "../lib/catalog";
 import GroundedReleaseEvidence from "./GroundedReleaseEvidence.astro";
 import { assessmentAttemptLabels } from "../lib/grounded-catalog";
-import BehaviorSummary from "./BehaviorSummary.astro";
 import BehaviorEvidence from "./BehaviorEvidence.astro";
 import type { DiscoveryCatalog } from "../lib/discovery-catalog";
 import {
@@ -37,11 +30,14 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/signal.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>WoW Signal · Explore Forever add-ons</title>
+    <title>WoW Signal · Forever add-on catalog{page > 1 ? ` · Page ${page}` : ""}</title>
   </head>
   <body>
-    <SiteHeader active="catalog" />
+    <SiteHeader active="catalog" client={model.client}>
+      Explore {entries.length} projects by name or category.
+    </SiteHeader>
     <svg
       class="icon-definitions"
       width="0"
@@ -58,69 +54,43 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       </defs>
     </svg>
     <main class="shell">
-      <div class="section-heading">
-        <span class="icon-tile">
-          <LayoutGrid size={24} aria-hidden="true" focusable="false" />
-        </span>
-        <h1>Explore Forever add-ons</h1>
-      </div>
-      <p>
-        Find projects by category. The discovery pilot covers a limited sample
-        of public GitHub repositories and a few manually evaluated projects, not
-        the whole add-on ecosystem or a ranking. Discovery categories come from
-        author-selected topics; a project may help with several different tasks.
-      </p>
-      <p class="evidence-note">
-        <Info size={18} aria-hidden="true" focusable="false" />{" "}
-        <span>
-          Automated assessment initially covers inventory, professions and
-          quests. Projects marked discovered only have no release assessment
-          yet. Attempted or incomplete assessments distinguish missing evidence
-          from work not yet assessed. A Forever topic is an author declaration,
-          not proof that the add-on works. Pinned release facts describe a
-          specific revision, not a current quality rating. A sampled GitHub
-          release is not a pinned revision or verified installation. Simulated
-          test results are not in-game observations.
-        </span>
-      </p>
-      <p class="freshness icon-label">
-        <Clock size={16} aria-hidden="true" focusable="false" />{" "}
-        <span>
-          Latest discovery: {evidenceDate(model.discoveryCollectedAt)} ·
-          Inventory evidence: {evidenceDate(model.inventoryCollectedAt)}
-        </span>
-      </p>
-      <div class="controls" hidden>
-        <label for="search">
-          <span class="icon-label">
-            <Search size={16} aria-hidden="true" focusable="false" /> Search
-            projects
-          </span>
-          <input
-            id="search"
-            type="search"
-            placeholder="Add-on name…"
-            autocomplete="off"
-          />
-        </label>
+      <BrowseTools
+        label="Search all projects"
+        context="Catalog guide"
+        count={`${offset + 1}–${offset + pageEntries.length} of ${entries.length} projects`}
+      >
         <label for="category">
-          <span class="icon-label">
-            <ListFilter size={16} aria-hidden="true" focusable="false" />{" "}
-            Category
-          </span>
-          <select id="category">
+          <ListFilter size={19} aria-hidden="true" />
+          <select id="category" aria-label="Category">
             <option value="all">All categories</option>
             {categories.map(([id, label]) => (
               <option value={id}>{label}</option>
             ))}
           </select>
+          <ChevronDown size={17} aria-hidden="true" />
         </label>
-      </div>
-      <p id="results" aria-live="polite">
-        {offset + 1}–{offset + pageEntries.length} of {entries.length} projects
-      </p>
-      <p id="empty" hidden>
-        No matching projects. Try another search or category.
+        <div slot="context">
+          <p>
+            This is a sample of public GitHub projects, not the whole add-on
+            ecosystem or a ranking. Categories reflect author topics and manual
+            reviews. Projects can belong to several categories.
+          </p>
+          <p>
+            Discovered projects have no release assessment yet. We check some
+            inventory, profession and quest releases. Missing evidence can leave
+            a review incomplete. Release facts apply to the version checked.
+            Neither a GitHub release, a Forever tag nor a simulation confirms an
+            add-on works in the game.
+          </p>
+          <p>
+            Latest discovery: {evidenceDate(model.discoveryCollectedAt)} ·
+            Inventory evidence: {evidenceDate(model.inventoryCollectedAt)}
+          </p>
+        </div>
+      </BrowseTools>
+      <p id="search-error" role="status" hidden>
+        Search is unavailable. Browse the pages below or{" "}
+        <a href={catalogPagePath(page)}>try again</a>.
       </p>
       <ul id="browse-results">
         {pageEntries.map((entry) => (
@@ -134,141 +104,173 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
               .toLowerCase()}
             data-categories={entry.categories.join(" ")}
           >
-            <AddonArtwork
-              categories={entry.categories}
-              style={profiles.get(entry.id)?.style}
-            />
-            <h2>
-              <a href={entry.link}>
-                {entry.name}{" "}
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <use href="#catalog-project-link" />
-                </svg>
-              </a>
-            </h2>
-            <p class="categories">
-              {entry.categories.map((category) => (
-                <>
-                  <span class="category-chip">{labels[category]}</span>{" "}
-                </>
-              ))}
-            </p>
+            <div class="profile">
+              <AddonArtwork
+                categories={entry.categories}
+                style={profiles.get(entry.id)?.style}
+              />
+              <div>
+                <h2>
+                  <a href={entry.link}>
+                    {entry.name}{" "}
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <use href="#catalog-project-link" />
+                    </svg>
+                  </a>
+                </h2>
+                <p class="categories">
+                  {entry.categories.map((category) => (
+                    <>
+                      <span class="category-chip">{labels[category]}</span>{" "}
+                    </>
+                  ))}
+                </p>
+              </div>
+            </div>
             <p class="assessment">{entry.assessment}</p>
             <p>
               {compatibility[entry.client]} · {entry.test}
             </p>
-            {entry.latestRelease ? (
-              <p
-                data-release-status={entry.latestRelease.status}
-                data-release-id={
-                  entry.latestRelease.status === "observed"
-                    ? entry.latestRelease.id
-                    : undefined
-                }
-              >
-                {entry.latestRelease.status === "observed" ? (
-                  <>
-                    Stable GitHub release when checked:{" "}
-                    <a href={sourceUrl(entry.latestRelease.permalink)}>
-                      {entry.latestRelease.tag}
-                    </a>{" "}
-                    · Published {evidenceDate(entry.latestRelease.publishedAt)}
-                  </>
-                ) : (
-                  <>
-                    Stable GitHub release unavailable (not proof of no release)
-                  </>
-                )}{" "}
-                ·{" "}
-                <a href={sourceUrl(entry.latestRelease.source.url)}>
-                  Checked {evidenceDate(entry.latestRelease.source.observedAt)}
-                </a>{" "}
-                · Package and client not verified.
-              </p>
-            ) : (
-              entry.sources.length > 0 && (
-                <p data-release-status="unchecked">
-                  Stable GitHub release not checked in this sample.
-                </p>
-              )
+            {entry.availability === "not-seen" && (
+              <p class="availability">{notSeenNotice}</p>
             )}
-            {entry.availability === "not-seen" && <p>{notSeenNotice}</p>}
-            {entry.inventoryComparison && (
-              <a href="/">
-                See the inventory comparison and supporting evidence
-              </a>
-            )}
-            {entry.behaviorProject && (
-              <p>
+            <div class="actions">
+              {entry.inventoryComparison && (
                 <a
-                  href={sourceUrl(
-                    `https://github.com/${entry.behaviorProject.repository}/releases/tag/${encodeURIComponent(entry.behaviorProject.release)}`,
-                  )}
+                  class="comparison"
+                  href={`/#${encodeURIComponent(entry.id)}`}
                 >
-                  Release {entry.behaviorProject.release}
-                </a>{" "}
-                observed {evidenceDate(entry.behaviorProject.observedAt)}.
-                Current release and compatibility may differ.
-              </p>
-            )}
-            {entry.behavior && (
-              <details>
-                <summary>Independent simulation evidence</summary>
-                <BehaviorSummary evidence={entry.behavior} />
-                <BehaviorEvidence evidence={entry.behavior} />
-              </details>
-            )}
-            {entry.assessmentAttempt && (
-              <p
-                data-assessment-attempt-id={entry.id}
-                data-assessment-attempt-status={entry.assessmentAttempt.status}
-                data-assessment-attempt-at={entry.assessmentAttempt.attemptedAt}
-              >
-                <strong>
-                  {assessmentAttemptLabels[entry.assessmentAttempt.status]}
-                </strong>{" "}
-                ·{" "}
-                <time datetime={entry.assessmentAttempt.attemptedAt}>
-                  {evidenceDate(entry.assessmentAttempt.attemptedAt)}
-                </time>
-                .
-                {entry.assessmentAttempt.reason && (
-                  <>
-                    {" "}
-                    <span data-assessment-attempt-reason>
-                      {entry.assessmentAttempt.reason}
-                    </span>
-                    .
-                  </>
-                )}{" "}
-                <a href={sourceUrl(entry.assessmentAttempt.source.url)}>
-                  Attempt source · observed{" "}
-                  {evidenceDate(entry.assessmentAttempt.source.observedAt)}
+                  Compare bags
                 </a>
-                . Not an in-game validation.
-              </p>
-            )}
-            {entry.grounded && (
-              <GroundedReleaseEvidence evidence={entry.grounded} />
-            )}
-            {entry.sources.length > 0 && (
-              <details>
-                <summary>Discovery source and author topics</summary>
-                <p>{entry.topics.join(", ")}</p>
-                {entry.sources.map((source) => (
-                  <p>
-                    <a href={sourceUrl(source.url)}>GitHub search</a> ·{" "}
-                    {evidenceDate(source.observedAt)}
-                  </p>
-                ))}
-              </details>
-            )}
+              )}
+              {entry.sources.length ||
+              entry.grounded ||
+              entry.behavior ||
+              entry.assessmentAttempt ||
+              entry.latestRelease ||
+              entry.behaviorProject ? (
+                <details>
+                  <summary>Evidence &amp; sources</summary>
+                  {entry.latestRelease ? (
+                    <p
+                      data-release-status={entry.latestRelease.status}
+                      data-release-id={
+                        entry.latestRelease.status === "observed"
+                          ? entry.latestRelease.id
+                          : undefined
+                      }
+                    >
+                      {entry.latestRelease.status === "observed" ? (
+                        <>
+                          Stable GitHub release when checked:{" "}
+                          <a href={sourceUrl(entry.latestRelease.permalink)}>
+                            {entry.latestRelease.tag}
+                          </a>{" "}
+                          · Published{" "}
+                          {evidenceDate(entry.latestRelease.publishedAt)}
+                        </>
+                      ) : (
+                        <>
+                          Stable GitHub release unavailable (not proof of no
+                          release)
+                        </>
+                      )}{" "}
+                      ·{" "}
+                      <a href={sourceUrl(entry.latestRelease.source.url)}>
+                        Checked{" "}
+                        {evidenceDate(entry.latestRelease.source.observedAt)}
+                      </a>{" "}
+                      · Package and client not verified.
+                    </p>
+                  ) : (
+                    entry.sources.length > 0 && (
+                      <p data-release-status="unchecked">
+                        Stable GitHub release not checked in this sample.
+                      </p>
+                    )
+                  )}
+                  {entry.behaviorProject && (
+                    <p>
+                      <a
+                        href={sourceUrl(
+                          `https://github.com/${entry.behaviorProject.repository}/releases/tag/${encodeURIComponent(entry.behaviorProject.release)}`,
+                        )}
+                      >
+                        Release {entry.behaviorProject.release}
+                      </a>{" "}
+                      observed {evidenceDate(entry.behaviorProject.observedAt)}.
+                      Current release and compatibility may differ.
+                    </p>
+                  )}
+                  {entry.behavior && (
+                    <details>
+                      <summary>Independent simulation evidence</summary>
+                      <BehaviorEvidence evidence={entry.behavior} />
+                    </details>
+                  )}
+                  {entry.assessmentAttempt && (
+                    <p
+                      data-assessment-attempt-id={entry.id}
+                      data-assessment-attempt-status={
+                        entry.assessmentAttempt.status
+                      }
+                      data-assessment-attempt-at={
+                        entry.assessmentAttempt.attemptedAt
+                      }
+                    >
+                      <strong>
+                        {
+                          assessmentAttemptLabels[
+                            entry.assessmentAttempt.status
+                          ]
+                        }
+                      </strong>{" "}
+                      ·{" "}
+                      <time datetime={entry.assessmentAttempt.attemptedAt}>
+                        {evidenceDate(entry.assessmentAttempt.attemptedAt)}
+                      </time>
+                      .
+                      {entry.assessmentAttempt.reason && (
+                        <>
+                          {" "}
+                          <span data-assessment-attempt-reason>
+                            {entry.assessmentAttempt.reason}
+                          </span>
+                        </>
+                      )}{" "}
+                      <a href={sourceUrl(entry.assessmentAttempt.source.url)}>
+                        Attempt source · observed{" "}
+                        {evidenceDate(
+                          entry.assessmentAttempt.source.observedAt,
+                        )}
+                      </a>
+                      . Not an in-game validation.
+                    </p>
+                  )}
+                  {entry.grounded && (
+                    <GroundedReleaseEvidence evidence={entry.grounded} />
+                  )}
+                  {entry.sources.length > 0 && (
+                    <div>
+                      <strong>Discovery source and author topics</strong>
+                      <p>{entry.topics.join(", ")}</p>
+                      {entry.sources.map((source) => (
+                        <p>
+                          <a href={sourceUrl(source.url)}>GitHub search</a> ·{" "}
+                          {evidenceDate(source.observedAt)}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </details>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>
@@ -294,7 +296,12 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
           <p class="assessment"></p>
           <p class="support"></p>
           <p class="availability" hidden></p>
-          <a class="evidence-link">View project and evidence</a>
+          <div class="actions">
+            <a class="comparison" hidden>
+              Compare bags
+            </a>
+            <a class="evidence-link">View project and evidence</a>
+          </div>
         </li>
       </template>
       <nav
@@ -337,12 +344,14 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     document.querySelector<HTMLButtonElement>("#previous-results")!;
   const next = document.querySelector<HTMLButtonElement>("#next-results")!;
   const pageLabel = document.querySelector<HTMLElement>("#search-page-label")!;
+  const reset = document.querySelector<HTMLButtonElement>("#reset")!;
   const initialCount = results.textContent!;
   const initiallyPaged = !browsePages.hidden;
   let matches: SearchEntry[] = [];
   let page = 1;
 
   function showBrowse() {
+    reset.hidden = true;
     browse.hidden = false;
     browsePages.hidden = !initiallyPaged;
     list.hidden = true;
@@ -358,6 +367,11 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       const card = template.content.cloneNode(true) as DocumentFragment;
       const name = card.querySelector<HTMLAnchorElement>("h2 a")!;
       const evidence = card.querySelector<HTMLAnchorElement>(".evidence-link")!;
+      const comparison = card.querySelector<HTMLAnchorElement>(".comparison")!;
+      if (entry.inventoryComparison) {
+        comparison.hidden = false;
+        comparison.href = `/#${encodeURIComponent(entry.id)}`;
+      }
       name.textContent = entry.name;
       name.href = entry.href;
       evidence.href = entry.href;
@@ -370,6 +384,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       notice.hidden = !entry.notice;
       return card;
     });
+    reset.hidden = false;
     browse.hidden = true;
     browsePages.hidden = true;
     list.hidden = false;
@@ -387,43 +402,68 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
 
   async function enableSearch() {
     const response = await fetch("/catalog/search.json", { cache: "no-store" });
-    if (!response.ok) return; // Static pagination remains usable.
+    if (!response.ok) throw new Error("Catalog search unavailable");
     const entries: SearchEntry[] = await response.json();
-    function filter() {
-      if (!search.value.trim() && category.value === "all") {
-        showBrowse();
-        return;
+    // The search has its own URL. Project links open the unfiltered page
+    // even for a same-page match, and Back restores the player's shortlist.
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    search.value = params.get("q") ?? "";
+    category.value = params.get("category") ?? "all";
+    if (!category.value) category.value = "all";
+    function saveSearch() {
+      url.hash = "";
+      for (const [key, value] of [
+        ["q", search.value.trim()],
+        ["category", category.value === "all" ? "" : category.value],
+        ["results", page > 1 ? String(page) : ""],
+      ]) {
+        if (value) params.set(key, value);
+        else params.delete(key);
       }
-      matches = filterDiscovery(entries, search.value, category.value);
-      page = 1;
-      render();
+      history.replaceState(null, "", url);
     }
-    search.addEventListener("input", filter);
-    category.addEventListener("change", filter);
-    previous.addEventListener("click", () => {
-      page--;
+    function filter(requestedPage = 1) {
+      matches = filterDiscovery(entries, search.value, category.value);
+      page =
+        requestedPage > 0 &&
+        requestedPage <= Math.ceil(matches.length / catalogPageSize) &&
+        Number.isInteger(requestedPage)
+          ? requestedPage
+          : 1;
+      if (!search.value.trim() && category.value === "all") showBrowse();
+      else render();
+    }
+    function update() {
+      filter();
+      saveSearch();
+    }
+    search.addEventListener("input", update);
+    category.addEventListener("change", update);
+    reset.addEventListener("click", () => {
+      search.value = "";
+      category.value = "all";
+      update();
+      search.focus();
+    });
+    function changePage(delta: number) {
+      page += delta;
       render();
-    });
-    next.addEventListener("click", () => {
-      page++;
-      render();
-    });
-    list.addEventListener("click", (event) => {
-      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
-        "a",
-      );
-      if (link?.pathname === location.pathname) {
-        // A same-page fragment does not reload: reveal the target card first.
-        search.value = "";
-        category.value = "all";
-        showBrowse();
-      }
-    });
+      saveSearch();
+      list
+        .querySelector<HTMLAnchorElement>("h2 a")
+        ?.focus({ preventScroll: true });
+      results.scrollIntoView();
+    }
+    previous.addEventListener("click", () => changePage(-1));
+    next.addEventListener("click", () => changePage(1));
+
     controls.hidden = false;
-    filter();
+    filter(Number(params.get("results")));
   }
   enableSearch().catch(() => {
     controls.hidden = true;
+    document.querySelector<HTMLElement>("#search-error")!.hidden = false;
   });
 </script>
 <style>
@@ -431,112 +471,196 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     position: absolute;
   }
   main {
-    padding-block: 1.5rem 2rem;
-  }
-  .section-heading {
-    align-items: center;
-  }
-  .evidence-note {
-    display: flex;
-    gap: 0.65rem;
-    align-items: start;
-    font-size: 0.94rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 0.6rem;
-    padding: 0.8rem;
-  }
-  .evidence-note svg {
-    flex: none;
-    margin-top: 0.2rem;
-    color: var(--info);
-  }
-  .freshness {
-    font-size: 0.875rem;
-  }
-  h1 {
-    margin: 0;
-    text-wrap: balance;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    font-size: clamp(1.75rem, 3.5vw, 2.65rem);
-  }
-  p {
-    margin: 0.4rem 0;
-    color: var(--muted);
-  }
-  .controls {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: 1rem;
-    margin-top: 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 0.7rem;
-    padding: 0.8rem;
+    padding-bottom: 2rem;
   }
   label {
-    font-weight: 600;
-    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(100%, 23rem);
+    color: var(--muted);
   }
-  input,
-  select {
-    display: block;
-    min-width: 0;
-    width: 100%;
-    background: var(--surface);
+  label svg {
+    position: absolute;
+    left: 1rem;
+    pointer-events: none;
+  }
+  label svg:last-child {
+    left: auto;
+    right: 0.85rem;
+  }
+  label select {
+    padding-right: 2rem;
     color: var(--text);
-    border: 1px solid var(--border-strong);
-    border-radius: 0.35rem;
-    padding: 0.55rem;
-    font: inherit;
+    text-overflow: ellipsis;
+  }
+  p {
+    margin: 0.45rem 0;
+    color: var(--muted);
   }
   ul {
     list-style: none;
     padding: 0;
+    margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-    gap: 0.8rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
   li {
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--border);
     background: var(--surface);
-    border-radius: 0.55rem;
-    padding: 1rem;
+    border-radius: 0.9rem;
+    padding: 1.25rem 1.25rem 0;
     min-width: 0;
+    font-size: 0.9rem;
     overflow-wrap: anywhere;
   }
+  .profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+    gap: 1rem;
+    align-items: center;
+  }
+  .profile :global(figure) {
+    order: 1;
+  }
   h2 {
-    margin: 0.65rem 0 0;
-    font-size: 1.15rem;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 0;
+  }
+  h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  h2 a:hover {
+    color: var(--accent);
   }
   h2 a svg {
-    vertical-align: -0.12em;
+    vertical-align: -0.05em;
     color: var(--muted);
   }
   .categories {
-    font-size: 0.875rem;
+    font-size: 0.82rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.4rem;
+    color: var(--info);
+    margin: 0.6rem 0 0;
   }
   .category-chip {
-    padding: 0.15rem 0.5rem;
-    border: 1px solid var(--border);
-    background: var(--canvas);
-    color: var(--secondary);
-    border-radius: 0.3rem;
+    padding: 0.2rem 0.55rem;
+    background: #23364b;
+    border-radius: 0.35rem;
+  }
+  li > p:last-of-type {
+    margin-bottom: 1rem;
+  }
+  #search-results .support {
+    margin-bottom: 1rem;
   }
   .assessment {
-    color: var(--text);
+    margin: 0.95rem 0 0;
+    color: var(--secondary);
     font-weight: 600;
   }
-  details {
-    margin-top: 0.8rem;
-    font-size: 0.9rem;
+  .availability {
+    color: var(--caution);
   }
-  summary {
-    cursor: pointer;
+  .actions {
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+    font-weight: 600;
+    font-size: 0.86rem;
+  }
+  .actions > a {
+    text-decoration: none;
+  }
+  .actions > a,
+  .actions > details > summary {
+    display: inline-block;
+    padding-block: 0.85rem;
+    min-height: 2.9rem;
+  }
+  .actions > details > summary {
+    display: list-item;
+    width: fit-content;
+    font-weight: 600;
+  }
+  .actions > details {
+    font-weight: 400;
+  }
+  .actions > details[open] {
+    padding-bottom: 1rem;
+  }
+  .comparison {
+    float: right;
+    margin-left: 0.7rem;
+  }
+  .comparison:only-child {
+    float: none;
+    margin-left: 0;
+  }
+  .actions:has(.comparison + details) .comparison {
+    color: var(--secondary);
+  }
+  .actions:has(.comparison + details) .comparison:hover {
+    color: var(--accent);
+  }
+  .actions > details > div {
+    margin-top: 0.9rem;
+  }
+  .actions > details > details > summary {
+    padding-block: 0.6rem;
+  }
+  @media (max-width: 960px) {
+    .profile {
+      grid-template-columns: minmax(0, 1fr) 8rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+    }
+  }
+  @media (max-width: 760px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    li {
+      padding: 1rem 1rem 0;
+    }
+    label {
+      width: 100%;
+    }
+    label select {
+      font-size: 0.91rem;
+    }
+    .profile {
+      grid-template-columns: minmax(0, 1fr) 7.4rem;
+    }
+    .actions {
+      font-size: 0.82rem;
+    }
+  }
+  @media (max-width: 385px) {
+    .profile {
+      gap: 0.6rem;
+      grid-template-columns: minmax(0, 1fr) 6.25rem;
+    }
+    h2 {
+      font-size: 1.05rem;
+    }
+    .comparison {
+      float: none;
+      display: block;
+      margin-left: 0;
+      margin-right: 0.5rem;
+    }
+  }
+  .actions > details > summary:hover {
+    color: var(--text);
   }
   .pagination {
     display: flex;
@@ -557,9 +681,5 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   }
   .pagination button:disabled {
     opacity: 0.55;
-  }
-  li:target {
-    outline: 2px solid var(--info);
-    scroll-margin-top: 1rem;
   }
 </style>
