@@ -342,7 +342,7 @@ it("assesses released bags after scores lapse and rechecks a moved pin only once
   });
 });
 
-it("collects at most ten and 70 requests, preserves the four prior pins, records attempt sources and skips same-day repeat", async () => {
+it("supports rollback to ten and 70 requests, preserves the four prior pins, records attempt sources and skips same-day repeat", async () => {
   const state = await prepare(
     Array.from({ length: 14 }, (_, i) => project(201 + i)),
   );
@@ -385,6 +385,8 @@ it("collects at most ten and 70 requests, preserves the four prior pins, records
     ...state.published,
     snapshot: result.snapshot,
     lastBatchAt: new Date(due).toISOString(),
+    lastBatchLimit: 10,
+    lastBatchWasTopUp: false,
   });
   expect(await run()).toMatchObject({
     updated: false,
@@ -393,6 +395,96 @@ it("collects at most ten and 70 requests, preserves the four prior pins, records
   });
   expect(paths).toHaveLength(70);
   expect(await readdir(state.directory)).toHaveLength(3);
+});
+
+it("tops up a legacy ten-attempt day without repeating even newly changed releases", async () => {
+  const projects = Array.from({ length: 55 }, (_, i) => project(601 + i));
+  const state = await prepare(projects);
+  const first = await assessDiscoveredPublished({
+    ...state,
+    now: () => due,
+    request: provider(due, { 602: "missing-release" }).request,
+  });
+  expect(first).toMatchObject({ attempted: 10, unavailable: 1 });
+  const later = due + 1000;
+  projects[0].latestRelease = {
+    status: "observed",
+    tag: "v-next",
+    source: { observedAt: new Date(later).toISOString() },
+  };
+  await writeFile(
+    join(state.discoveryDirectory, "github-topics-test.json"),
+    JSON.stringify(discoveryOf(projects)),
+  );
+  const legacy = {
+    ...state.published,
+    snapshot: first.snapshot,
+    lastBatchAt: first.lastBatchAt,
+    dailyLimit: 50,
+  };
+  await writeFile(state.pointer, JSON.stringify(legacy));
+  const { request, paths } = provider(later);
+  const run = () =>
+    assessDiscoveredPublished({ ...state, now: () => later, request });
+  const topUp = await run();
+  expect(topUp).toMatchObject({
+    attempted: 40,
+    requests: 280,
+    alreadyAttempted: 10,
+    deferred: 5,
+  });
+  const ids = [...first.batch, ...topUp.batch].map((a) => a.addonId);
+  expect(new Set(ids).size).toBe(50);
+  expect(await run()).toMatchObject({
+    updated: false,
+    requests: 0,
+    alreadyAttempted: 50,
+  });
+  expect(paths).toHaveLength(280);
+  expect(await json(join(state.directory, topUp.snapshot))).toMatchObject({
+    assessmentAttempts: expect.arrayContaining(first.batch),
+  });
+});
+
+it("enforces a single increase even when a batch underfills, and resets on the next UTC day", async () => {
+  const state = await prepare([project(801)]);
+  const run = (limit, time) =>
+    assessDiscoveredPublished({
+      ...state,
+      limit,
+      now: () => time,
+      request: provider(time).request,
+    });
+  await run(10, due);
+  await writeFile(
+    join(state.discoveryDirectory, "github-topics-test.json"),
+    JSON.stringify(
+      discoveryOf(Array.from({ length: 80 }, (_, i) => project(802 + i))),
+    ),
+  );
+  expect(await run(10, due + 1)).toMatchObject({ requests: 0 });
+  expect(await run(20, due + 2)).toMatchObject({ attempted: 10 });
+  expect(await run(50, due + 3)).toMatchObject({ requests: 0 });
+  expect(await run(10, due + 4)).toMatchObject({ requests: 0 });
+  expect(await run(50, due + 86_400_000)).toMatchObject({
+    attempted: 50,
+    requests: 350,
+  });
+});
+
+it("rejects invalid configured limits before requesting evidence", async () => {
+  const state = await prepare([project(801)]);
+  const { paths, request } = provider(due);
+  for (const dailyLimit of [0, 1.5, 51, "50"]) {
+    await writeFile(
+      state.pointer,
+      JSON.stringify({ ...state.published, dailyLimit }),
+    );
+    await expect(
+      assessDiscoveredPublished({ ...state, request, now: () => due }),
+    ).rejects.toThrow(/limit/);
+  }
+  expect(paths).toHaveLength(0);
 });
 
 it("retains attributed availability exceptions, stops before content for private/current/absent targets, and does not invent assessments", async () => {

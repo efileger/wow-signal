@@ -2,5 +2,6 @@
   "snapshot": "refresh-2026-12-13T01-37-27-129Z.json",
   "checkedAt": "2026-12-10T19:55:27.789Z",
   "refreshDays": 1,
+  "dailyLimit": 50,
   "lastBatchAt": "2026-12-13T01:37:27.129Z"
 }

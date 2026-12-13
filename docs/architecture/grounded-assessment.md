@@ -166,7 +166,10 @@ Both workflows serialize publication and use the existing scoped publisher
 identity, required verification, and production delivery; no new service or
 credential is required.
 
-The initial budget is up to ten distinct repository identities per UTC day.
+The budget is up to 50 distinct repository identities per UTC day.
+Set `dailyLimit` in `evidence/grounded/published.json` through a reviewed change
+to adjust the budget (1–50). Set it to 10 to restore the previous budget.
+Older pointers without a limit use 10.
 Selection takes turns among new projects, changed releases observed
 since the last check, and regular rechecks due after seven UTC
 days (including unavailable attempts). The first turn rotates by UTC day.
@@ -185,17 +188,20 @@ evidence never restores an expired manual score.
 A candidate records each selected
 identity's latest dated attempt and outcome, including expected source
 absence or ambiguity. Previous snapshot bytes remain available for replay.
-The same-day repeat does not request provider data, change assessment dates
-or publish a second batch. Review the reported counts of attempts, new or
-changed pins, reuse, exceptions, requests and duration rather than treating
-each attempted identity as a new score.
+A same-day rerun makes no requests after publication unless the limit
+increases. One additional batch may use just the added slots. It skips all
+identities already attempted that UTC day, including unavailable results.
+The pointer records the published batch limit and whether this was a top-up.
+Review `limit`, `alreadyAttempted`, new attempts, due projects deferred by
+the cap (`deferred`), changed pins, reuse, exceptions, requests and duration.
+An attempt alone does not establish a usable assessment.
 
 The batch resolves public stable repository identity, current stable
 release metadata and exact commit, and selects a pinned source manifest
 only when it can do so unambiguously: preserve a prior reviewed regular
 manifest path, otherwise select a single regular TOC or unique explicit
 Forever/Camelot variant in a complete bounded tree. At most seven serial
-provider requests per selected identity (70 per full batch). This does not
+provider requests per selected identity (350 per full batch). This does not
 install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
 scores remain separate; the current v0.2 manual score is unchanged. A
 missing release or unambiguous manifest is an assessment exception, while
@@ -205,8 +211,7 @@ publication and preserve the last complete snapshot.
 Check the hosted **Grounded assessment** run, candidate artifact, data-only
 PR and resulting main Delivery run. The artifact contains the pointer,
 immutable snapshot and run metrics. Recovery uses the existing protected
-publication and rollback procedure. A manual run on the same UTC day
-after successful publication is a no-op; retry a failed collection after
+publication and rollback procedure. Retry a failed collection after
 the reported provider reset. To exercise the full batch in a disposable
 checkout with read-only repository access:
 
@@ -216,6 +221,5 @@ node --use-env-proxy scripts/assess-discovered-published.mjs
 
 This command edits the active grounded pointer and writes a new snapshot on
 success. Do not use it to alter a production working tree outside the reviewed
-publication path. Increase the ten-project budget only after measuring
-successful hosted batches, provider capacity, exceptions, independent
-assessment quality and publication time. See [#80](https://github.com/efileger/wow-signal/issues/80).
+publication path. Monitor the [capacity trial](https://github.com/efileger/wow-signal/issues/83)
+for provider headroom, exception rates, usable assessments and publication time.
