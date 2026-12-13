@@ -100,7 +100,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
         Search is unavailable. Browse the pages below or{" "}
         <a href={catalogPagePath(page)}>try again</a>.
       </p>
-      <ul id="browse-results">
+      <ul id="browse-results" data-total={entries.length}>
         {pageEntries.map((entry) => (
           <li
             data-discovery-row
@@ -334,6 +334,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   import {
     catalogPageSize,
     filterDiscovery,
+    movedProject,
     resultRange,
     type SearchEntry,
   } from "../lib/discovery-search";
@@ -418,14 +419,20 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   }
 
   async function enableSearch() {
+    // Bound recovery to one hop even if pages and index change mid-visit.
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    const arrived = params.get("catalog-move") === "1";
+    if (arrived) {
+      params.delete("catalog-move");
+      history.replaceState(history.state, "", url);
+    }
     const response = await fetch("/catalog/search.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Catalog search unavailable");
     const entries: SearchEntry[] = await response.json();
     if (!entries.length) return;
     // The search has its own URL. Project links open the unfiltered page
     // even for a same-page match, and Back restores the player's shortlist.
-    const url = new URL(location.href);
-    const params = url.searchParams;
     search.value = params.get("q") ?? "";
     category.value = params.get("category") ?? "all";
     if (!category.value) category.value = "all";
@@ -478,6 +485,18 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
 
     controls.hidden = false;
     filter(Number(params.get("results")));
+    function followBookmark() {
+      if (browse.hidden || entries.length !== Number(browse.dataset.total))
+        return;
+      const target = movedProject(entries, location.hash, location.pathname);
+      if (!target || document.getElementById(target.id)) return;
+      const destination = new URL(target.href, location.origin);
+      destination.search = location.search;
+      destination.searchParams.set("catalog-move", "1");
+      location.replace(destination);
+    }
+    if (!arrived) followBookmark();
+    window.addEventListener("hashchange", followBookmark);
   }
   enableSearch().catch(() => {
     controls.hidden = true;
