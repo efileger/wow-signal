@@ -2,120 +2,208 @@
 import { Backpack, LayoutGrid, BookOpen } from "@lucide/astro";
 interface Props {
   active: "comparison" | "catalog";
+  client: string;
 }
-const { active } = Astro.props;
+const { active, client } = Astro.props;
+const comparison = active === "comparison";
 ---
 
-<header class="site-header">
+<header>
   <div class="shell brand">
-    <div class="wordmark">
-      <span class="brand-mark" aria-hidden="true">
-        <i></i>
-        <i></i>
-        <i></i>
-      </span>
-      {active === "comparison" ? (
-        <h1>WoW Signal</h1>
-      ) : (
-        <strong>WoW Signal</strong>
-      )}
-    </div>
+    <a class="wordmark" href="/">
+      <img src="/signal.svg" width="32" height="32" alt="" />
+      {comparison ? <h1>WoW Signal</h1> : <strong>WoW Signal</strong>}
+    </a>
     <nav aria-label="Main navigation">
-      <a
-        href="/"
-        aria-current={active === "comparison" ? "page" : undefined}
-        class="icon-label"
-      >
-        <Backpack size={18} aria-hidden="true" focusable="false" /> Inventory
-        comparison
+      <a href="/" aria-current={comparison ? "page" : undefined}>
+        <Backpack size={18} aria-hidden="true" /> Compare bags
       </a>
-      <a
-        href="/catalog/"
-        aria-current={active === "catalog" ? "page" : undefined}
-        class="icon-label"
-      >
-        <LayoutGrid size={18} aria-hidden="true" focusable="false" /> Explore
-        catalog
+      <a href="/catalog/" aria-current={!comparison ? "page" : undefined}>
+        <LayoutGrid size={18} aria-hidden="true" /> Add-on catalog
       </a>
-      {active === "comparison" && (
-        <a href="#methodology" class="icon-label">
-          <BookOpen size={18} aria-hidden="true" focusable="false" /> How we
-          score
-        </a>
-      )}
     </nav>
+    <a href="/#methodology" class="method">
+      <BookOpen size={17} aria-hidden="true" /> How we score
+    </a>
+  </div>
+  <div class="landscape">
+    <div class="shell intro">
+      <p class="eyebrow">{client}</p>
+      {comparison ? (
+        <h2 id="comparison-title">Inventory add-ons</h2>
+      ) : (
+        <h1>Add-on catalog</h1>
+      )}
+      <p class="lede">
+        <slot />
+      </p>
+    </div>
   </div>
 </header>
 <style>
-  .site-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+  header {
+    background: #0d141e;
+  }
+  .brand,
+  nav,
+  a {
+    display: flex;
+    align-items: center;
   }
   .brand {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.7rem 1.25rem;
-    padding-block: 0.65rem;
+    gap: clamp(1.5rem, 5vw, 4.5rem);
   }
-  .wordmark {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  h1,
-  strong {
-    margin: 0;
-    font-size: 1.35rem;
-    font-weight: 750;
-    letter-spacing: -0.035em;
-  }
-  .brand-mark {
-    display: flex;
-    align-items: end;
-    gap: 0.18rem;
-  }
-  .brand-mark i {
-    width: 0.34rem;
-    height: 0.6rem;
-    background: var(--accent);
-    border-radius: 2px;
-  }
-  .brand-mark i:nth-child(2) {
-    height: 1rem;
-  }
-  .brand-mark i:nth-child(3) {
-    height: 1.4rem;
-  }
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-  nav a {
+  a {
+    gap: 0.55rem;
     min-height: 2.75rem;
-    padding: 0.4rem 0.65rem;
     color: var(--muted);
     text-decoration: none;
-    border-radius: 0.45rem;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 0.92rem;
+    font-weight: 560;
   }
-  nav a:hover {
-    background: var(--surface-hover);
+  .wordmark {
     color: var(--text);
+    gap: 0.55rem;
   }
-  nav a[aria-current="page"] {
+  .wordmark h1,
+  strong {
+    margin: 0;
+    font-size: 1.38rem;
+    font-weight: 750;
+    letter-spacing: -0.045em;
+  }
+  nav {
+    gap: 2rem;
+  }
+  nav a {
+    min-height: 4.25rem;
+    position: relative;
+  }
+  nav a[aria-current],
+  a:hover {
     color: var(--accent);
-    background: var(--accent-surface);
   }
-  @media (max-width: 600px) {
+  nav a[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    border-bottom: 3px solid currentColor;
+    border-radius: 2px;
+  }
+  .method {
+    margin-left: auto;
+    font-size: 0.875rem;
+  }
+  .landscape {
+    position: relative;
+    isolation: isolate;
+    border-top: 1px solid var(--border);
+    background: linear-gradient(100deg, #101f2b, var(--canvas) 85%);
+  }
+  .landscape::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url(/forever.webp) right 48% / cover;
+    width: min(77%, 56rem);
+    margin-left: auto;
+    margin-right: max(0px, (100% - 96rem) / 2);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #0004 22%,
+      black 53%,
+      black 94%,
+      transparent
+    );
+  }
+  .landscape::after {
+    position: absolute;
+    z-index: -1;
+    content: "";
+    inset: 0;
+    background: linear-gradient(0deg, var(--canvas), transparent 27%);
+  }
+  .intro {
+    padding-block: clamp(2rem, 3.5vw, 3rem) clamp(2.2rem, 4vw, 3.5rem);
+  }
+  .intro :is(h1, h2) {
+    font-size: clamp(2rem, 4.2vw, 3.5rem);
+    font-weight: 730;
+    margin: 0.45rem 0 0.65rem;
+    line-height: 1.12;
+    letter-spacing: -0.05em;
+  }
+  .lede {
+    margin: 0;
+    color: var(--secondary);
+    font-size: 1.06rem;
+    max-width: 53%;
+    text-wrap: pretty;
+  }
+  @media (max-width: 800px) {
+    .brand {
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      padding-top: 0.25rem;
+    }
+    .wordmark h1,
+    strong {
+      font-size: 1.16rem;
+    }
     nav {
       width: 100%;
+      order: 3;
+      gap: 1rem;
     }
     nav a {
-      padding-inline: 0.45rem;
+      flex: 1;
+      justify-content: center;
+      min-height: 2.85rem;
+      font-size: 0.875rem;
+      gap: 0.35rem;
+    }
+    .method {
+      font-size: 0.8rem;
+    }
+    .intro {
+      padding-block: 1.5rem 2rem;
+    }
+    .lede {
+      font-size: 0.94rem;
+      max-width: 64%;
+    }
+    .landscape::before {
+      width: 100%;
+      background-position: 66% 40%;
+      mask-image: linear-gradient(90deg, transparent 26%, #0004 53%, black 84%);
+    }
+  }
+  @media (max-width: 520px) {
+    .intro :is(h1, h2) {
+      font-size: clamp(1.65rem, 7.5vw, 2rem);
+    }
+    .landscape::before {
+      background-position: 53% 50%;
+      mask-image: linear-gradient(90deg, transparent 36%, #0004 65%, black 80%);
+    }
+    .lede {
+      max-width: 68%;
+      font-size: 0.875rem;
+    }
+  }
+  @media (max-width: 370px) {
+    nav a,
+    .method {
+      font-size: 0.8rem;
+    }
+    .brand {
+      column-gap: 0.35rem;
+    }
+    .method svg,
+    nav svg {
+      display: none;
     }
   }
 </style>

@@ -14,9 +14,10 @@ const outcomeLabels = {
 
 <section class="behavior-evidence" aria-label="Independent behavior evidence">
   <h4>Independent behavior evidence</h4>
+  <p data-behavior-status={evidence.status}>{evidence.label}</p>
   <p>
-    {evidence.label}. A simulation does not establish that an add-on works in
-    the game. Unavailable tests are not incompatibility.
+    A simulation does not establish that an add-on works in the game.
+    Unavailable tests are not incompatibility.
   </p>
   {evidence.runs.map((run) => (
     <div

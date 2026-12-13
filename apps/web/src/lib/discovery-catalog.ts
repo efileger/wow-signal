@@ -185,6 +185,7 @@ export function loadDiscoveryCatalog(
     incompatible: "In-game issue · incompatible",
   };
   return {
+    client: catalog.client.name,
     entries,
     categories,
     labels,

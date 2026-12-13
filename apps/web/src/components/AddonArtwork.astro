@@ -29,13 +29,12 @@ const art =
   style ?? (illustratedCategories.includes(category) ? category : "unmapped");
 ---
 
-<figure class="addon-art" data-art-variant={art}>
+<figure aria-label={label} class="addon-art" data-art-variant={art}>
   <svg viewBox="0 0 240 108" aria-hidden="true" focusable="false">
     <use href={`/addon-art.svg#${art}`} />
   </svg>
-  <figcaption>
-    <span>{label}</span>
-    <small>Illustration · not a screenshot</small>
+  <figcaption title="Illustration · not a screenshot">
+    {style ? "Layout" : "Category"} illustration
   </figcaption>
 </figure>
 <style>
@@ -54,19 +53,9 @@ const art =
     background: var(--canvas);
   }
   figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.45rem;
     line-height: 1.25;
     color: var(--muted);
-    font-size: 0.78rem;
-  }
-  figcaption span {
-    color: var(--secondary);
-    font-weight: 650;
-  }
-  small {
-    font-size: inherit;
+    font-size: 0.75rem;
+    text-align: center;
   }
 </style>

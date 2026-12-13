@@ -372,7 +372,16 @@ for (const [position, id] of ids.entries()) {
     assert.ok(details.includes("Not an in-game validation."));
   } else assert.equal(attr, null, "No fabricated assessment attempt");
   const manual = manualById.get(id);
+  assert.equal(
+    searchById.get(id).inventoryComparison ?? false,
+    Boolean(manual),
+    "Filtered projects link to exactly the inventory cohort",
+  );
   if (manual) {
+    assert.ok(
+      content.includes(`href="/#${encodeURIComponent(id)}"`),
+      "Inventory comparison opens the matching add-on",
+    );
     assert.equal(
       searchById.get(id).assessment,
       manual.score === null

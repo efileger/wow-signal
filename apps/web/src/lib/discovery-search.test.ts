@@ -29,6 +29,13 @@ describe("bounded discovery search", () => {
     expect(filterDiscovery(entries, "", "professions")).toHaveLength(51);
   });
 
+  it("matches typed apostrophes in display names without changing results", () => {
+    const addon = { ...entries[0], terms: "bleakfiber’s bags" };
+    expect(filterDiscovery([addon], "Bleakfiber's", "inventory")).toEqual([
+      addon,
+    ]);
+  });
+
   it("bounds rendered results, including a partial final page and no results", () => {
     expect(resultRange(101, 1)).toEqual({ start: 0, end: 40, totalPages: 3 });
     expect(resultRange(101, 3)).toEqual({ start: 80, end: 101, totalPages: 3 });

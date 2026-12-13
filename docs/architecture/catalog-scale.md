@@ -67,18 +67,9 @@ The compact route materially reduces the current full-evidence HTML footprint an
 
 ## Bounded static browsing and search
 
-The catalog now emits ordinary static pages of at most 40 full cards, with
-previous/next links that work without JavaScript. The search enhancement loads a static `/catalog/search.json` index once
-when a page initializes. The search and category controls filter names,
-repository aliases and categories, displays at most 40 concise result cards,
-and links to the exact full evidence card on a static page. The index includes
-assessment tier, support limitations and not-seen warnings, not hidden
-evidence disclosures.
-There is no backend service; the pre-expansion 26-project pilot fits a
-single page. Larger catalogs paginate. A failed index request leaves static browsing available.
-The same verified release artifact contains the static pages and the index;
-the HTTP contract checks every intended identity, page bound, result target,
-category and evidence tier, rather than just checking the first page.
+The catalog emits static pages of up to 40 full cards, with previous and next links that work without JavaScript. Search loads `/catalog/search.json` once per page and filters names, repository aliases and categories in the browser. Each results page shows up to 40 summaries with assessment tier, support limitations and any discovery warnings. Links target the exact project card or inventory comparison by repository ID. The URL keeps the query, category and results page so Back restores the search. If the index is unavailable, static browsing still works.
+
+The release includes both the pages and the index. The HTTP contract checks every identity, page bound, link target, category and evidence tier.
 
 The same scratch benchmark command above now validates all paginated static
 rows and search-index identities. On a four-thread Linux AMD EPYC 7763 cloud
