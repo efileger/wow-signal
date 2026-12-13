@@ -80,6 +80,52 @@ describe("grounded fact assessments", () => {
     ).toHaveLength(1);
   });
 
+  it("counts Rummage's coordinated bag search once on v3 without rewriting v2", () => {
+    const input = read(
+      "../evidence/grounded/refresh-2026-12-13T18-37-42-185Z.json",
+    );
+    const pin = input.entries.find((e) => e.addonId === "github:1432516620");
+    const quote =
+      "Search and sort your bags and bank in a single list in WoW: Forever.";
+    expect(pin.documentation.value[0]).toEqual({ line: 3, quote });
+    const prior = assessGroundedEvidence(input);
+    const mentions = (result) =>
+      result.assessments
+        .find((a) => a.addonId === pin.addonId)
+        .tasks[0].criteria.filter((c) => c.status === "mentioned");
+    expect(prior.methodVersion).toBe("grounded-facts-v2");
+    expect(mentions(prior).map((c) => c.id)).toEqual(["unified", "categories"]);
+
+    pin.documentation.methodVersion = "grounded-facts-v3";
+    const updated = assessGroundedEvidence(input, prior);
+    expect(updated).toMatchObject({
+      methodVersion: "grounded-facts-v3",
+      assessed: 1,
+      reused: input.entries.length - 1,
+    });
+    expect(mentions(updated).map((c) => c.id)).toEqual([
+      "unified",
+      "search",
+      "categories",
+    ]);
+    expect(mentions(updated)[1].evidence).toEqual({
+      line: 3,
+      quote,
+      source: pin.documentation.source,
+    });
+    expect(assessGroundedEvidence(input, updated).assessed).toBe(0);
+
+    pin.documentation.value.push({ line: 60, quote });
+    expect(mentions(assessGroundedEvidence(input))).toEqual(mentions(updated));
+    pin.documentation.value = extractDocumentation(
+      "A complete item search also records its book.\nAdds a search box to the macro icon picker.\nSearch the auction house and sort your bags.",
+      ["inventory"],
+    );
+    expect(mentions(assessGroundedEvidence(input)).map((c) => c.id)).toEqual([
+      "unified",
+    ]);
+  });
+
   it("does not treat generic labels, badges, placeholders or unrelated search as task evidence", () => {
     const categories = [
       "action-bars",

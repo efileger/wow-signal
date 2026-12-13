@@ -380,9 +380,9 @@ for (const [position, id] of ids.entries()) {
     item.assessment,
     scored.has(id)
       ? "Manual estimate"
-      : documentationMethods.get(id) === "grounded-facts-v2"
-        ? "Documented fit · v2"
-        : "Documented fit · v1",
+      : documentationMethods
+          .get(id)
+          .replace("grounded-facts-", "Documented fit · "),
   );
   const expected = catalogScores(
     manualAssessment.assessments.find((entry) => entry.addonId === id),

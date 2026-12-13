@@ -25,10 +25,10 @@ export function catalogScores(
     ];
   if (release?.tier !== "assessed") return [];
   // The active snapshot may contain multiple generations of extraction.
-  const method =
-    release.documentationMethod === "grounded-facts-v2"
-      ? "documented-fit-v2"
-      : "documented-fit-v1";
+  const method = release.documentationMethod.replace(
+    "grounded-facts-",
+    "documented-fit-",
+  );
   return release.tasks.flatMap(({ task, criteria }) => {
     const total = criteria.length;
     const matched = criteria.filter(

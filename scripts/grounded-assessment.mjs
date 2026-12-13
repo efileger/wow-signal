@@ -5,7 +5,10 @@ import { readFile } from "node:fs/promises";
 // Fact and documentation signals, not a new scoring method. The v0.2
 // purpose/engineering weights and independently observed behavior stay separate.
 const legacyMethod = "grounded-facts-v1";
-export const methodVersion = "grounded-facts-v2";
+const v2Method = "grounded-facts-v2";
+export const methodVersion = "grounded-facts-v3";
+const methods = [methodVersion, v2Method, legacyMethod];
+const coordinatedBagSearch = /\bsearch and sort your bags\b/i;
 const legacyProfiles = {
   inventory: {
     task: "Find needed items in bags",
@@ -258,6 +261,19 @@ function topicText(line) {
   );
 }
 
+// V2 already retained "sort your bags" under organization. With the same
+// sample and excerpt limits, only those v2 quotes can gain the v3 match.
+export function canReuseDocumentation({ documentation, categories }) {
+  if (documentation?.methodVersion !== v2Method)
+    return documentation?.methodVersion === methodVersion;
+  return (
+    !categories.includes("inventory") ||
+    !documentation.value?.some(({ quote }) =>
+      coordinatedBagSearch.test(topicText(quote)),
+    )
+  );
+}
+
 // Keep only exact, bounded, attributed lines from the README. The match proves
 // that a topic is documented, not that the add-on implements it or defaults to it.
 export function extractDocumentation(markdown, categories) {
@@ -417,9 +433,7 @@ export function validateGroundedEntry(entry) {
   const manifest = entry.manifest?.value;
   const docs = entry.documentation?.value;
   assert.ok(
-    [undefined, legacyMethod, methodVersion].includes(
-      entry.documentation?.methodVersion,
-    ),
+    [undefined, ...methods].includes(entry.documentation?.methodVersion),
     "Unknown README extraction method",
   );
   const checks = entry.checks?.value;
@@ -488,7 +502,8 @@ function assessEntry(entry, clientInterface) {
   const docsStatus = sourceStatus(documentation, entry, "documentation");
   // A bounded set of v1 quotes cannot establish what a v2 search would find.
   // Keep its original interpretation until we retrieve the pinned README.
-  const legacy = documentation?.methodVersion !== methodVersion;
+  const method = documentation?.methodVersion ?? legacyMethod;
+  const legacy = method === legacyMethod;
   const profiles = legacy ? legacyProfiles : taskProfiles;
   const tasks = [...new Set(categories)].flatMap((category) => {
     if (!Object.hasOwn(profiles, category)) return [];
@@ -497,9 +512,16 @@ function assessEntry(entry, clientInterface) {
       ([id, [label, pattern]]) => {
         const match =
           docsStatus === "current"
-            ? documentation.value.find(({ quote }) =>
-                pattern.test(legacy ? quote : topicText(quote)),
-              )
+            ? documentation.value.find(({ quote }) => {
+                const text = legacy ? quote : topicText(quote);
+                return (
+                  pattern.test(text) ||
+                  (method === methodVersion &&
+                    category === "inventory" &&
+                    id === "search" &&
+                    coordinatedBagSearch.test(text))
+                );
+              })
             : null;
         return {
           id,
@@ -674,7 +696,7 @@ export function assessGroundedEvidence(input, previous = null) {
   validateAssessmentAttempts(input);
   const seen = new Set();
   const prior = new Map(
-    [legacyMethod, methodVersion].includes(previous?.methodVersion) &&
+    methods.includes(previous?.methodVersion) &&
       Array.isArray(previous.assessments)
       ? previous.assessments.map((record) => [record.addonId, record])
       : [],
@@ -712,11 +734,12 @@ export function assessGroundedEvidence(input, previous = null) {
   });
   return {
     schemaVersion: 1,
-    methodVersion: input.entries.some(
-      (entry) => entry.documentation?.methodVersion === methodVersion,
-    )
-      ? methodVersion
-      : legacyMethod,
+    methodVersion:
+      methods.find((method) =>
+        input.entries.some(
+          (entry) => entry.documentation?.methodVersion === method,
+        ),
+      ) ?? legacyMethod,
     assessments,
     reused,
     assessed: assessments.length - reused,

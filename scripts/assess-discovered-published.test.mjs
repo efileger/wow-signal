@@ -580,7 +580,7 @@ it("re-extracts empty legacy excerpts at the same SHA exactly once when due", as
   const next = await json(join(state.directory, first.snapshot));
   expect(next.entries[0]).toMatchObject({
     revision: original.revision,
-    documentation: { methodVersion: "grounded-facts-v2" },
+    documentation: { methodVersion },
   });
   expect(assessGroundedEvidence(next).assessments[0].tier).toBe("assessed");
   expect(await run(now + 7 * 86_400_000)).toMatchObject({
@@ -588,6 +588,31 @@ it("re-extracts empty legacy excerpts at the same SHA exactly once when due", as
     requests: 3,
   });
   expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+});
+
+it("rechecks only v2 pins affected by coordinated bag search when due", async () => {
+  const previous = globalThis.structuredClone(pilot);
+  for (const entry of previous.entries)
+    entry.documentation.methodVersion = "grounded-facts-v2";
+  previous.entries[1].categories.push("inventory");
+  const bags = previous.entries[0];
+  bags.documentation.value = [{ line: 3, quote: "Search and sort your bags." }];
+  const state = await prepare([], previous);
+  const now = due + 7 * 86_400_000;
+  const result = await assessDiscoveredPublished({
+    ...state,
+    now: () => now,
+    request: provider(now, {}, previous).request,
+  });
+  expect(result).toMatchObject({
+    collected: 1,
+    unchanged: 3,
+    requests: 16,
+    reused: 3,
+  });
+  const next = await json(join(state.directory, result.snapshot));
+  expect(next.entries[0].documentation.methodVersion).toBe("grounded-facts-v3");
+  expect(next.entries.slice(1)).toEqual(previous.entries.slice(1));
 });
 
 it("reuses unchanged evidence without new dates and replaces only changed revision while retaining old checkpoint", async () => {
