@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
-  mkdtempSync,
+  mkdtempDisposableSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -226,9 +226,10 @@ function bytes(value) {
 // Scratch-only actual Astro build. Never overwrite evidence files or build
 // output in the working checkout. Mark every benchmark build non-deployable.
 function build(fixture, withBrowser, discoveryMode = false, published = false) {
-  mkdirSync(join(root, ".cache"), { recursive: true });
-  const scratch = mkdtempSync(join(root, ".cache/scale-"));
   try {
+    mkdirSync(join(root, ".cache"), { recursive: true });
+    using directoryHandle = mkdtempDisposableSync(join(root, ".cache/scale-"));
+    const scratch = directoryHandle.path;
     for (const path of [
       "apps/web/src",
       "apps/web/public",
@@ -360,8 +361,9 @@ function build(fixture, withBrowser, discoveryMode = false, published = false) {
           }
         : {}),
     };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
+  } catch (error) {
+    // Report failures from setup, build and cleanup without losing later samples.
+    return { error: error.message };
   }
 }
 
@@ -378,9 +380,32 @@ function browserBenchmark(directory, pageBytes, discoveryMode, published) {
     ],
     { encoding: "utf8", timeout: discoveryMode ? 120_000 : 60_000 },
   );
-  return result.status === 0
-    ? JSON.parse(result.stdout)
-    : { error: result.error?.message ?? result.stderr.slice(-1500) };
+  if (result.status !== 0)
+    return {
+      error:
+        result.error?.message ??
+        (result.stderr.slice(-1500) ||
+          `Browser exited ${result.status} (${result.signal})`),
+    };
+  try {
+    return JSON.parse(result.stdout);
+  } catch {
+    return { error: "Missing or invalid browser JSON" };
+  }
+}
+
+export function buildSucceeded(result, withBrowser) {
+  if (!Number.isFinite(result?.artifactBytes) || result.error !== undefined)
+    return false;
+  if (!withBrowser) return true;
+  const { browser } = result;
+  return (
+    browser?.detailOpened === true &&
+    browser.horizontalOverflow === false &&
+    browser.error === undefined &&
+    browser.skipped === undefined &&
+    browser.failure === undefined
+  );
 }
 
 function benchmark(fixture, withBuild, withBrowser) {
@@ -482,12 +507,22 @@ function benchmarkPublished(withBrowser) {
   };
 }
 
-if (import.meta.main) {
+function main() {
   const sizeOption = process.argv.find((arg) => arg.startsWith("--size="));
   const sizes = sizeOption ? [Number(sizeOption.slice(7))] : [100, 1000, 10000];
   const discoveryMode = process.argv.includes("--discovery");
   const withBrowser = process.argv.includes("--browser");
   const published = process.argv.includes("--published");
+  const withBuild =
+    published ||
+    discoveryMode ||
+    withBrowser ||
+    process.argv.includes("--build");
+  function report(sample) {
+    console.log(JSON.stringify(sample));
+    if (withBuild && !buildSucceeded(sample.build, withBrowser))
+      process.exitCode = 1;
+  }
   assert.ok(
     !published || (!sizeOption && !discoveryMode),
     "--published uses unmodified active evidence, not a synthetic size",
@@ -500,10 +535,8 @@ if (import.meta.main) {
     node: process.version,
   };
   if (published) {
-    console.log(
-      JSON.stringify({ machine, ...benchmarkPublished(withBrowser) }),
-    );
-    process.exit(0);
+    report({ machine, ...benchmarkPublished(withBrowser) });
+    return;
   }
   const snapshot = read(snapshotPath);
   const observations = read(observationsPath);
@@ -535,26 +568,17 @@ if (import.meta.main) {
   for (const size of sizes) {
     if (discoveryMode) {
       const fixture = expandDiscoveryFixtures(discovery, size);
-      console.log(
-        JSON.stringify({
-          size,
-          discoveryInput: bytes(fixture),
-          realInventoryEntries: snapshot.addons.length,
-          build: build(fixture, withBrowser, true),
-        }),
-      );
+      report({
+        size,
+        discoveryInput: bytes(fixture),
+        realInventoryEntries: snapshot.addons.length,
+        build: build(fixture, withBrowser, true),
+      });
       continue;
     }
     const fixture = expandFixtures(snapshot, observations, behavior, size);
-    console.log(
-      JSON.stringify(
-        benchmark(
-          fixture,
-          process.argv.includes("--build") ||
-            process.argv.includes("--browser"),
-          process.argv.includes("--browser"),
-        ),
-      ),
-    );
+    report(benchmark(fixture, withBuild, withBrowser));
   }
 }
+
+if (import.meta.main) main();
