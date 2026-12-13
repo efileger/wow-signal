@@ -2,6 +2,7 @@ import discoveryPointer from "../../../../evidence/discovery/published.json";
 import type discoveryShape from "../../../../evidence/discovery/github-topics-pilot.json";
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
 import { publicGroundedIds } from "../../../../scripts/public-assessments.mjs";
+import { catalogScores } from "./catalog-scores";
 import { loadCatalog, sourceUrl } from "./catalog";
 import { behaviorProjects, loadBehavior } from "./behavior";
 import {
@@ -46,6 +47,9 @@ export function loadDiscoveryCatalog(
 ) {
   const catalog = loadCatalog();
   const behavior = loadBehavior(catalog);
+  const inventory = new Map(
+    catalog.assessments.map((entry) => [entry.addonId, entry]),
+  );
   const profiles = new Map(
     catalog.assessments.map((entry) => [entry.addonId, playerProfile(entry)]),
   );
@@ -122,6 +126,13 @@ export function loadDiscoveryCatalog(
         ? grounded.get(entry.id)
         : undefined;
       const attempt = evidence && attempts.get(entry.id);
+      const scores = catalogScores(
+        inventory.get(entry.id),
+        catalog.methodVersion,
+        evidence,
+      );
+      if (!scores.length)
+        throw new Error(`Missing catalog score for ${entry.id}`);
       const topics = evidence?.tasks.flatMap((task) =>
         task.criteria
           .filter((criterion) => criterion.status === "mentioned")
@@ -133,8 +144,9 @@ export function loadDiscoveryCatalog(
           ? entry.name
           : (evidence?.name ?? entry.name),
         assessment: entry.inventoryComparison
-          ? "Assessed for simple bags and search"
-          : "Pinned release facts assessed · not ranked",
+          ? "Manual estimate"
+          : "Documented fit",
+        scores,
         summary: entry.inventoryComparison
           ? profiles.get(entry.id)?.fit
           : topics && `Release documentation mentions ${topics.join(", ")}.`,

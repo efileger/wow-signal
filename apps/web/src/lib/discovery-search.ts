@@ -1,3 +1,4 @@
+import type { CatalogScore } from "./catalog-scores";
 export const catalogPageSize = 40;
 export const notSeenNotice =
   "Not returned by the latest bounded discovery search. Last observation retained; removal is not established.";
@@ -14,6 +15,7 @@ export interface SearchEntry {
   categoryLabels: string[];
   href: string;
   assessment: string;
+  scores: CatalogScore[];
   summary?: string;
   support: string;
   notice?: string;

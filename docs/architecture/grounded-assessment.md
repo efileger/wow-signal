@@ -46,7 +46,7 @@ keeps its evidence and assessment dates.
 
 - `discovered`: no current task-specific document signal.
 - `assessed`: at least one current revision-pinned task-topic signal, with
-  separate manifest and provider check facts. This is not a scored assessment.
+  separate manifest and provider check facts. The raw replay leaves `score` null.
 - Independently tested results require [independent behavior evidence](behavior-evidence.md);
   third-party CI results and documentation do not establish that tier.
 
@@ -121,7 +121,7 @@ also include release assessments with at least one documented task criterion.
 `scripts/public-assessments.mjs` joins releases by stable ID. A mismatched
 inventory revision, newer observation of a different stable release tag or
 subsequent unavailable attempt withholds that pin until a successful recheck.
-A current manual score qualifies independently. Only scored cards link to
+A current manual score qualifies independently. Only these cards link to
 the bag comparison. Source dates, documented topics and limitations stay
 visible. Simulations alone do not qualify a project.
 
@@ -133,6 +133,29 @@ missing/stale/conflicting evidence, collection failure behavior and release
 identity joins. The discovery artifact contract checks row identity, pinned
 revision, relation and visible evidence. Further task-profile coverage, scoring calibration and representative-player validation remain part of
 [issue #42](https://github.com/efileger/wow-signal/issues/42).
+
+## Documented fit scores
+
+At build time [catalog-scores.ts](../../apps/web/src/lib/catalog-scores.ts)
+converts eligible `grounded-facts-v1` results into `documented-fit-v1` scores.
+Each task receives 100 times the number of its criteria with a current,
+attributed README mention divided by the full number of criteria for that
+task, rounded to one decimal. Each criterion counts once. For example,
+Craft Ladder v1.12.2 mentions five of five profession topics (100/100).
+Line 3 alone covers cost, prices and materials (3/5 or 60/100).
+
+A missing topic remains unknown. A mention can describe a limitation. A
+task with no qualifying mentions receives no score, including when its
+README is missing, stale or conflicting. Multiple tasks have separate scores.
+Compare scores only within a task and method. They measure documented
+coverage and cannot establish feature quality or in-game behavior.
+
+A current manual bag estimate and range take precedence. If that estimate
+expires, only a separately qualifying release can supply a documented fit
+score. The catalog remains alphabetical. The comparison retains its manual
+60/40 method. Each build derives scores from the active snapshots without
+changing saved evidence. Run `npm run task -- verify` to replay and check
+the method, score and basis on the static cards and in `/catalog/search.json`.
 
 ## Refresh released pins
 

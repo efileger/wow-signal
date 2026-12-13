@@ -11,6 +11,10 @@ import {
   catalogPageSize,
   notSeenNotice,
 } from "../apps/web/src/lib/discovery-search.ts";
+import {
+  catalogScores,
+  scoreText,
+} from "../apps/web/src/lib/catalog-scores.ts";
 import { assessGroundedEvidence } from "./grounded-assessment.mjs";
 import { publicGroundedIds } from "./public-assessments.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
@@ -314,7 +318,6 @@ for (const project of behaviorProjects) {
   );
   if (!scored.has(project.id)) {
     assertBehaviorContent(content, expected);
-    assert.match(content, /not ranked/);
     assert.match(content, /Current release and compatibility may differ/);
   }
 }
@@ -369,9 +372,28 @@ for (const [position, id] of ids.entries()) {
   );
   assert.equal(
     item.assessment,
-    scored.has(id)
-      ? "Assessed for simple bags and search"
-      : "Pinned release facts assessed · not ranked",
+    scored.has(id) ? "Manual estimate" : "Documented fit",
+  );
+  const expected = catalogScores(
+    manualAssessment.assessments.find((entry) => entry.addonId === id),
+    manualAssessment.methodVersion,
+    eligible.has(id) ? assessment : undefined,
+  );
+  assert.ok(expected.length, "Every public add-on has a task score");
+  assert.deepEqual(
+    item.scores,
+    expected,
+    "Search index preserves score and basis",
+  );
+  const visibleScores = [
+    ...content.matchAll(
+      /<span\b[^>]*data-score-method="([^"]+)"[^>]*>([^<]+)<\/span>/g,
+    ),
+  ].map(([, method, label]) => [method, label]);
+  assert.deepEqual(
+    visibleScores,
+    expected.map((score) => [score.method, escapedText(scoreText(score))]),
+    "Catalog shows the replayed task scores",
   );
   if (!scored.has(id)) {
     assert.equal(assessment?.tier, "assessed");

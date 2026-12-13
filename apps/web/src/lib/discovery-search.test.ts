@@ -15,7 +15,16 @@ describe("bounded discovery search", () => {
     categories: position % 2 === 0 ? ["inventory", "professions"] : ["quests"],
     categoryLabels: [],
     href: `${catalogPagePath(Math.floor(position / catalogPageSize) + 1)}#${position}`,
-    assessment: "Discovered · not assessed",
+    assessment: "Documented fit",
+    scores: [
+      {
+        task: "Find needed items in bags",
+        method: "documented-fit-v1",
+        score: 33.3,
+        matched: 1,
+        total: 3,
+      },
+    ],
     support: "Unknown",
   }));
 

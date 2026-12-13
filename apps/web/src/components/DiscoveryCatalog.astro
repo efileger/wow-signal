@@ -8,6 +8,7 @@ import { evidenceDate, sourceUrl } from "../lib/catalog";
 import GroundedReleaseEvidence from "./GroundedReleaseEvidence.astro";
 import { assessmentAttemptLabels } from "../lib/grounded-catalog";
 import BehaviorEvidence from "./BehaviorEvidence.astro";
+import { scoreText } from "../lib/catalog-scores";
 import type { DiscoveryCatalog } from "../lib/discovery-catalog";
 import {
   catalogPagePath,
@@ -77,14 +78,17 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
         </label>
         <div slot="context">
           <p>
-            Every listing has a bag score or a release assessment based on
-            documented player tasks. Categories reflect author topics and manual
-            reviews. Only scored add-ons appear in Compare bags.
+            Compare scores for the same task and method. Manual estimates weigh
+            bag features and engineering. The range shows how unknown ratings
+            could change the result. Only these estimates appear in Compare
+            bags.
           </p>
           <p>
-            A README can mention a feature or a limitation. Open the evidence to
-            see the exact wording and version. A support declaration or a
-            simulation cannot confirm that an add-on works in the game.
+            Documented fit counts the task topics mentioned in a release’s
+            README. A match on 3 of 5 topics earns 60/100. A mention can
+            describe a limitation. Unmentioned topics remain unknown. Check the
+            quotes before choosing. This score cannot establish quality or
+            in-game behavior.
           </p>
           <p>
             Project metadata as of {evidenceDate(model.discoveryCollectedAt)} ·
@@ -138,6 +142,11 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
               </div>
             </div>
             <p class="assessment">{entry.assessment}</p>
+            <div class="scores">
+              {entry.scores.map((score) => (
+                <span data-score-method={score.method}>{scoreText(score)}</span>
+              ))}
+            </div>
             {entry.summary && <p>{entry.summary}</p>}
             <p>
               {compatibility[entry.client]} · {entry.test}
@@ -291,6 +300,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
           </h2>
           <p class="categories"></p>
           <p class="assessment"></p>
+          <div class="scores"></div>
           <p class="summary"></p>
           <p class="support"></p>
           <p class="availability" hidden></p>
@@ -320,6 +330,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   </body>
 </html>
 <script>
+  import { scoreText } from "../lib/catalog-scores";
   import {
     catalogPageSize,
     filterDiscovery,
@@ -376,6 +387,13 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       card.querySelector(".categories")!.textContent =
         entry.categoryLabels.join(" · ");
       card.querySelector(".assessment")!.textContent = entry.assessment;
+      const scores = card.querySelector(".scores")!;
+      for (const score of entry.scores) {
+        const line = document.createElement("span");
+        line.dataset.scoreMethod = score.method;
+        line.textContent = scoreText(score);
+        scores.append(line);
+      }
       card.querySelector(".summary")!.textContent = entry.summary ?? "";
       card.querySelector(".support")!.textContent = entry.support;
       const notice = card.querySelector<HTMLElement>(".availability")!;
@@ -563,8 +581,14 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     margin-bottom: 1rem;
   }
   .assessment {
-    margin: 0.95rem 0 0;
-    color: var(--secondary);
+    margin: 0.95rem 0 0.15rem;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+  .scores {
+    display: grid;
+    gap: 0.25rem;
     font-weight: 600;
   }
   .availability {
