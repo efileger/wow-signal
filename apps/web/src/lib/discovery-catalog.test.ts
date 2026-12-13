@@ -130,6 +130,22 @@ describe("public assessments", () => {
         (entry) => entry.id === craft,
       ),
     ).toBe(false);
+    const broken = structuredClone(groundedPilot);
+    broken.entries.find(
+      (entry) => entry.addonId === craft,
+    )!.release.source.observedAt = "invalid";
+    expect(() => loadDiscoveryCatalog(discovery, broken)).toThrow(
+      "Invalid release observation",
+    );
+    const brokenDiscovery = structuredClone(discovery);
+    const observed = brokenDiscovery.projects.find(
+      (project) => "latestRelease" in project,
+    );
+    if (observed && "latestRelease" in observed)
+      observed.latestRelease.source.observedAt = "invalid";
+    expect(() => loadDiscoveryCatalog(brokenDiscovery, groundedPilot)).toThrow(
+      "Invalid release observation",
+    );
     const rechecked = {
       ...groundedPilot,
       assessmentAttempts: [attempt(craft, "unchanged")],

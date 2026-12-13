@@ -17,7 +17,7 @@ export function publicGroundedIds(snapshot, discovery, inventory, assessments) {
     if (known ? known !== revision : !project) continue;
 
     const pin = pins.get(addonId);
-    const checked = Date.parse(pin.release.source.observedAt);
+    const checked = releaseTime(pin.release);
     const attempt = attempts.get(addonId);
     const attempted = attempt ? Date.parse(attempt.attemptedAt) : 0;
     if (attempt?.status === "unavailable" && attempted >= checked) continue;
@@ -25,10 +25,20 @@ export function publicGroundedIds(snapshot, discovery, inventory, assessments) {
     if (
       latest?.status === "observed" &&
       latest.tag !== pin.release.tag &&
-      Date.parse(latest.source.observedAt) > Math.max(checked, attempted)
+      releaseTime(latest) > Math.max(checked, attempted)
     )
       continue;
     ids.add(addonId);
   }
   return ids;
+}
+
+function releaseTime(release) {
+  const observedAt = release?.source?.observedAt;
+  if (
+    typeof observedAt !== "string" ||
+    !Number.isFinite(Date.parse(observedAt))
+  )
+    throw new Error("Invalid release observation");
+  return Date.parse(observedAt);
 }
