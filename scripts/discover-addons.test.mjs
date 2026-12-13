@@ -21,7 +21,12 @@ const source = {
 const observation = (repository) => ({ repository, source });
 const forever = ["wow-addon", "wow-forever"];
 
-function response(items, incomplete_results = false, status = 200) {
+function response(
+  items,
+  incomplete_results = false,
+  status = 200,
+  total = items.length,
+) {
   return {
     ok: status === 200,
     status,
@@ -29,7 +34,7 @@ function response(items, incomplete_results = false, status = 200) {
     json: async () => ({
       items,
       incomplete_results,
-      total_count: items.length,
+      total_count: total,
     }),
   };
 }
@@ -159,8 +164,57 @@ describe("GitHub topic discovery", () => {
       ),
     );
     expect(discoveryQueries).toHaveLength(9);
-    expect(discoveryQueries.every(([, limit]) => limit === 25)).toBe(true);
+    expect(new Set(discoveryQueries.map(([query]) => query)).size).toBe(9);
+    expect(discoveryQueries.filter(([, limit]) => limit !== 25)).toEqual([
+      ["is:public topic:wow-forever topic:professions", 50],
+      ["is:public topic:wow-forever topic:auction-house", 50],
+    ]);
   });
+  it("preserves both sources when the 50th profession result also matches auction-house", async () => {
+    const page = Array.from({ length: 50 }, (_, i) =>
+      repo(i + 1, `a/project-${i + 1}`, [...forever, "professions"]),
+    );
+    const shared = page.at(-1);
+    shared.topics.push("auction-house");
+    const result = await collectDiscovery({
+      clock: () => new Date(source.observedAt),
+      fetcher: async (url) => {
+        if (url.endsWith("/releases/latest")) return response([], false, 404);
+        const query = new URL(url).searchParams.get("q");
+        if (query === "is:public topic:wow-forever topic:professions")
+          return response(page, false, 200, 51);
+        return response(query.endsWith("topic:auction-house") ? [shared] : []);
+      },
+    });
+    expect(result.projects).toHaveLength(50);
+    expect(result.releaseRequests).toBe(8);
+    const sources = result.queries.filter(({ returned }) => returned > 0);
+    expect(sources.map(({ total, returned }) => [total, returned])).toEqual([
+      [51, 50],
+      [1, 1],
+    ]);
+    expect(result.projects.find((p) => p.id === "github:50")).toMatchObject({
+      categories: ["professions", "economy"],
+      sources: sources.map(({ url, observedAt }) => ({ url, observedAt })),
+    });
+  });
+  it.each([
+    [49, false],
+    [50, true],
+    [51, false],
+  ])(
+    "rejects an invalid 50-result page (rows %i, incomplete %s)",
+    async (count, incomplete) => {
+      const items = Array.from({ length: count }, (_, i) =>
+        repo(i + 1, `a/project-${i + 1}`, forever),
+      );
+      await expect(
+        collectDiscovery({
+          fetcher: async () => response(items, incomplete, 200, 51),
+        }),
+      ).rejects.toThrow(/Incomplete/);
+    },
+  );
   it("makes only the bounded queries, preserves source timestamps, and refreshes complete observation", async () => {
     const urls = [];
     const clock = () => new Date(source.observedAt);
