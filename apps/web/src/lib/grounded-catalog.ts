@@ -10,7 +10,9 @@ export interface AssessmentAttempt {
   source: Source;
 }
 
-export type GroundedSnapshot = typeof pilot & {
+type GroundedEntry = (typeof pilot.entries)[number];
+export type GroundedSnapshot = Omit<typeof pilot, "entries"> & {
+  entries: (GroundedEntry & { documentation: { methodVersion?: string } })[];
   assessmentAttempts?: AssessmentAttempt[];
 };
 
@@ -69,6 +71,7 @@ type ReleaseRelation =
   "snapshot-match" | "different-revision" | "current-release-unknown";
 
 export interface GroundedView extends GroundedAssessment {
+  documentationMethod: string;
   repository: string;
   releaseTag: string;
   relation: ReleaseRelation;
@@ -130,6 +133,8 @@ export function loadGroundedCatalog(
         assessment.addonId,
         {
           ...assessment,
+          documentationMethod:
+            entry.documentation?.methodVersion ?? "grounded-facts-v1",
           repository: entry.repository,
           releaseTag: entry.release.tag,
           relation,

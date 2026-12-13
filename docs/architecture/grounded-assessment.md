@@ -137,17 +137,19 @@ revision, relation and visible evidence. Further task-profile coverage, scoring 
 ## Documented fit scores
 
 At build time [catalog-scores.ts](../../apps/web/src/lib/catalog-scores.ts)
-converts eligible `grounded-facts-v1` results into `documented-fit-v1` scores.
+uses the extraction version of each eligible README. Original pins use
+`documented-fit-v1`, and `grounded-facts-v2` pins use `documented-fit-v2`.
+Versions use different criterion lists and can coexist in one snapshot.
 Each task receives 100 times the number of its criteria with a current,
 attributed README mention divided by the full number of criteria for that
 task, rounded to one decimal. Each criterion counts once. For example,
-Craft Ladder v1.12.2 mentions five of five profession topics (100/100).
+Craft Ladder v1.12.2 under v1 mentions five of five profession topics (100/100).
 Line 3 alone covers cost, prices and materials (3/5 or 60/100).
 
 A missing topic remains unknown. A mention can describe a limitation. A
 task with no qualifying mentions receives no score, including when its
 README is missing, stale or conflicting. Multiple tasks have separate scores.
-Compare scores only within a task and method. They measure documented
+Compare scores only within a task, method and version. They measure documented
 coverage and cannot establish feature quality or in-game behavior.
 
 A current manual bag estimate and range take precedence. If that estimate

@@ -78,17 +78,17 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
         </label>
         <div slot="context">
           <p>
-            Compare scores for the same task and method. Manual estimates weigh
-            bag features and engineering. The range shows how unknown ratings
-            could change the result. Only these estimates appear in Compare
-            bags.
+            Compare scores only for the same task, method and version. Manual
+            estimates weigh bag features and engineering. The range shows how
+            unknown ratings could change the result. Only these estimates appear
+            in Compare bags.
           </p>
           <p>
             Documented fit counts the task topics mentioned in a release’s
-            README. A match on 3 of 5 topics earns 60/100. A mention can
-            describe a limitation. Unmentioned topics remain unknown. Check the
-            quotes before choosing. This score cannot establish quality or
-            in-game behavior.
+            README. Versions use different topic lists. A match on 3 of 5 topics
+            earns 60/100. A mention can describe a limitation. Unmentioned
+            topics remain unknown. Check the quotes before choosing. This score
+            cannot establish quality or in-game behavior.
           </p>
           <p>
             Project metadata as of {evidenceDate(model.discoveryCollectedAt)} ·

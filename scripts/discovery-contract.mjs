@@ -85,6 +85,12 @@ const observations = JSON.parse(
   ),
 );
 const manualAssessment = assessEvidence(publishedInventory, observations);
+const documentationMethods = new Map(
+  pinned.entries.map((entry) => [
+    entry.addonId,
+    entry.documentation?.methodVersion ?? "grounded-facts-v1",
+  ]),
+);
 const groundedAssessments = new Map(
   assessGroundedEvidence(pinned).assessments.map((entry) => [
     entry.addonId,
@@ -372,12 +378,18 @@ for (const [position, id] of ids.entries()) {
   );
   assert.equal(
     item.assessment,
-    scored.has(id) ? "Manual estimate" : "Documented fit",
+    scored.has(id)
+      ? "Manual estimate"
+      : documentationMethods.get(id) === "grounded-facts-v2"
+        ? "Documented fit · v2"
+        : "Documented fit · v1",
   );
   const expected = catalogScores(
     manualAssessment.assessments.find((entry) => entry.addonId === id),
     manualAssessment.methodVersion,
-    eligible.has(id) ? assessment : undefined,
+    eligible.has(id)
+      ? { ...assessment, documentationMethod: documentationMethods.get(id) }
+      : undefined,
   );
   assert.ok(expected.length, "Every public add-on has a task score");
   assert.deepEqual(

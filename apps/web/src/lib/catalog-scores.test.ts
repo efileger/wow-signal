@@ -69,3 +69,16 @@ it("keeps a current bag estimate and range, falling back to documented fit only 
     "documented-fit-v1",
   );
 });
+
+it("versions each score by its own README extraction in a mixed snapshot", () => {
+  const mixed: GroundedSnapshot = structuredClone(pilot);
+  mixed.entries[1].documentation.methodVersion = "grounded-facts-v2";
+  const pins = loadGroundedCatalog(new Map(), mixed);
+  expect(
+    catalogScores(undefined, "v0.2", pins.get(craft.addonId))[0].method,
+  ).toBe("documented-fit-v2");
+  expect(
+    catalogScores(undefined, "v0.2", pins.get(pilot.entries[0].addonId))[0]
+      .method,
+  ).toBe("documented-fit-v1");
+});

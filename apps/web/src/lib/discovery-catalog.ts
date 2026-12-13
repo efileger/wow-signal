@@ -145,7 +145,7 @@ export function loadDiscoveryCatalog(
           : (evidence?.name ?? entry.name),
         assessment: entry.inventoryComparison
           ? "Manual estimate"
-          : "Documented fit",
+          : scores[0].method.replace("documented-fit-", "Documented fit · "),
         scores,
         summary: entry.inventoryComparison
           ? profiles.get(entry.id)?.fit

@@ -1,7 +1,5 @@
 import type { GroundedView } from "./grounded-catalog";
 
-const documentedFitMethod = "documented-fit-v1";
-
 type ManualScore = { score: number | null; range: [number, number] };
 export type CatalogScore = { task: string; method: string; score: number } & (
   { range: [number, number] } | { matched: number; total: number }
@@ -26,6 +24,11 @@ export function catalogScores(
       },
     ];
   if (release?.tier !== "assessed") return [];
+  // The active snapshot may contain multiple generations of extraction.
+  const method =
+    release.documentationMethod === "grounded-facts-v2"
+      ? "documented-fit-v2"
+      : "documented-fit-v1";
   return release.tasks.flatMap(({ task, criteria }) => {
     const total = criteria.length;
     const matched = criteria.filter(
@@ -35,7 +38,7 @@ export function catalogScores(
       ? [
           {
             task,
-            method: documentedFitMethod,
+            method,
             score: rounded((100 * matched) / total),
             matched,
             total,
