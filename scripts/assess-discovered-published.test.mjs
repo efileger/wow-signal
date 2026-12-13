@@ -111,6 +111,10 @@ function provider(now, cases = {}, previous = pilot) {
           ? null
           : {
               id: Number(id),
+              topics:
+                mode === "removed-client"
+                  ? ["wow-addon", "professions"]
+                  : ["wow-addon", "wow-forever", "professions"],
               full_name:
                 mode === "current-project"
                   ? "efileger/wow-signal"
@@ -204,7 +208,7 @@ const record = (id, date) => ({
   },
 });
 
-it("selects distinct seen supported clients deterministically and revisits old pins and attempts after seven days", () => {
+it("selects distinct supported clients deterministically and revisits old pins and attempts after seven days", () => {
   const now = Date.parse(checkedAt) + 8 * 86_400_000;
   const prior = {
     ...pilot,
@@ -233,8 +237,8 @@ it("selects distinct seen supported clients deterministically and revisits old p
   expect(ids).toEqual(
     expect.arrayContaining(pilot.entries.map((e) => e.addonId)),
   );
-  for (const id of [103, 105, 106, 107])
-    expect(ids).not.toContain(`github:${id}`);
+  expect(ids).toContain("github:103");
+  for (const id of [105, 106, 107]) expect(ids).not.toContain(`github:${id}`);
   expect(select([...projects].reverse())).toEqual(ids);
 });
 
@@ -672,4 +676,73 @@ it("selects only regular, bounded, uniquely identifiable pinned TOCs", () => {
     selectManifest({ sha, truncated: true, tree: [blob("A.toc")] }, sha).reason,
   ).toMatch(/incomplete/);
   expect(() => select([blob("../A.toc")])).toThrow(/Invalid manifest path/);
+});
+
+it("rechecks retained discoveries with the current public repository and category before collecting", async () => {
+  const state = await prepare(
+    [601, 602, 603].map((id) => project(id, { availability: "not-seen" })),
+  );
+  const { request, paths } = provider(due, {
+    602: "removed-client",
+    603: "private",
+  });
+  const result = await assessDiscoveredPublished({
+    ...state,
+    now: () => due,
+    request,
+  });
+  expect(result).toMatchObject({ attempted: 3, collected: 1, unavailable: 2 });
+  expect(paths.filter((p) => p.endsWith("/releases/latest"))).toEqual([
+    "/repositories/601/releases/latest",
+  ]);
+  const next = await json(join(state.directory, result.snapshot));
+  expect(next.entries.at(-1).addonId).toBe("github:601");
+});
+
+it("uses a unique package-matched main manifest, never a stub or a different module", () => {
+  const sha = "a".repeat(40);
+  const choose = (files, assets) =>
+    selectManifest(
+      { sha, truncated: false, tree: files.map((path) => blob(path)) },
+      sha,
+      undefined,
+      assets,
+    );
+  const fixture = "tools/forever_sim/stubs/Questie/Questie.toc";
+  expect(
+    choose(["ChatForever.toc", fixture], ["ChatForever-v0.1.0-forever.zip"]),
+  ).toEqual({ path: "ChatForever.toc" });
+  expect(
+    choose(
+      [
+        "PerlInfinity/PerlInfinity.toc",
+        "tests/fixtures/FixtureAddon/FixtureAddon.toc",
+      ],
+      ["PerlInfinity-1.3.1.zip"],
+    ),
+  ).toEqual({ path: "PerlInfinity/PerlInfinity.toc" });
+  for (const [files, assets] of [
+    [
+      ["One.toc", "Two.toc"],
+      ["One-1.zip", "Two-2.zip"],
+    ],
+    [["Addon.toc", "Addon/Addon.toc"], ["Addon-1.zip"]],
+    [["Addon.toc", fixture], ["Questie-1.zip"]],
+    [["Addon.toc", "Other.toc"], ["AddonPlus-1.zip"]],
+  ])
+    expect(choose(files, assets).reason).toMatch(/ambiguous/);
+});
+
+it("checks reviewed paths in large complete trees without guessing a new manifest", () => {
+  const sha = "a".repeat(40);
+  const path = "addon/Polestar/Polestar.toc";
+  const tree = [...Array(10_000).fill(blob("art.png")), blob(path)];
+  const data = { sha, tree, truncated: false };
+  expect(selectManifest(data, sha, path)).toEqual({ path });
+  expect(selectManifest(data, sha).reason).toMatch(/bound/);
+  expect(
+    selectManifest({ ...data, truncated: true }, sha, path).reason,
+  ).toMatch(/incomplete/);
+  tree[10_000] = blob(path, "120000");
+  expect(selectManifest(data, sha, path).reason).toMatch(/bound/);
 });
