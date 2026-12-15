@@ -313,12 +313,23 @@ node --use-env-proxy scripts/merchant-settings.mjs \
   evidence/fixtures/bag-assessment-v1.json .cache/merchant-settings.json
 ```
 
-`merchant-settings-v1` reports **declarations only**. Each non-null result
-identifies a boolean literal in a default table, settings row, feature
-registration or named module. Inspect the cited source, blob and one-based
-line at the given revision. A false value describes that declaration only.
+The `junkSale` and `repair` fields in `merchant-settings-v1` report
+**declarations only**. Each non-null result identifies a boolean
+literal in a default table, settings row, feature registration or named
+module. Inspect the cited source, blob and one-based line at the given
+revision. A false value describes that declaration only.
 Presets, initialization, extra conditions or other files can override a value.
 The command neither infers merchant behavior nor contributes to any score.
+
+Check the separate `branches` list for `merchant-branches-v1` source
+structure. In a file with a literal `MERCHANT_SHOW` registration call, the
+diagnostic looks for paired `RepairAllItems` or local `:Sell` calls that
+start adjacent `if` and `elseif` arms in one function. It records the guard
+and call lines and distinguishes no argument from literal `true`. Follow
+the cited blob at that revision to review both arms. The registration
+may be unrelated. The same name need not reach the same runtime target.
+This evidence cannot establish reachability, settings, activation or
+client outcomes. An empty list leaves those questions open.
 
 The collector reads up to 50 eligible releases and eight selected, explicit
 Lua paths per manifest. It includes configuration and merchant filenames,
