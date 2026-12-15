@@ -22,6 +22,74 @@ Test stale or mismatched revision evidence without inventing an age threshold: v
 
 The numeric vectors run as pure unit tests and the behavior cases as narrow evidence/comparison contract tests in `scripts/assess-evidence.test.mjs`. Run `npm run test:unit`. The fixtures require no provider calls, in-game claims, added dependencies, or live service.
 
+## Merchant defaults in the offline trial
+
+Run `node scripts/bag-assessment.mjs --merchant-defaults` to compare
+`bag-trial-merchant-v1` with the same reviews as the original trial below.
+The [source sample](merchant-defaults-v1.json) records blob IDs, acquisition
+URLs and dates. Follow the cited file path at the reported revision. Line
+numbers identify the setting, initialization, event, guard and API call.
+The trial uses luaparse 0.3.1 for static Lua 5.1 syntax. It runs no add-on
+code and never feeds public scores or cautions.
+
+A limited default-path rating (1) requires a literal enabled default,
+a recognizable fresh-profile copy or AceDB initialization, and a matching
+positive setting check around a transaction in a merchant-open handler.
+A matching disabled guard requires enabling the setting on that path.
+Declarations alone do not establish activation. A disabled flag cannot
+establish usability. Dynamic settings, contradictory writes, unsupported
+syntax or missing inputs leave gaps. This bounded inspection cannot prove
+reachability, resolve arbitrary aliases, inspect every override or establish
+runtime outcomes. The [original trial](#offline-bag-comparison) still runs
+without this evidence.
+
+To collect a new sample at eligible pins, use a new output path and the
+existing read-only GitHub environment. Change the input to a grounded
+snapshot to sample new inventory releases.
+
+```sh
+node --use-env-proxy scripts/collect-merchant-defaults.mjs \
+  evidence/fixtures/bag-assessment-v1.json .cache/merchants.json
+```
+
+Pass the parsed snapshot and collected object to `evaluateBags(snapshot, sources)`.
+Collection checks public identity, reads the selected manifest and samples
+up to eight directly listed core, configuration and merchant Lua files
+(256 KiB per file). It skips XML includes and library folders. Limit a run
+to 50 eligible entries, at most 500 serial reads. A provider error aborts
+before writing output. Unavailable files withhold that project's sample.
+
+## Check executable Lua suites offline
+
+Run `node scripts/executable-verification.mjs` to compare release verification
+before and after `lua-suite-v1` on the [bag trial](#offline-bag-comparison).
+It replays [saved citations](executable-verification.json) without changing
+the original trial, public ratings or publishing jobs.
+
+To collect fresh citations from a trial snapshot containing successful job
+steps, use a new output path.
+
+```sh
+node --use-env-proxy scripts/executable-verification.mjs --collect \
+  evidence/fixtures/bag-assessment-v1.json .cache/suite-evidence.json
+```
+
+The collector checks up to two candidate jobs per release and stops at 100
+GitHub reads. It requires a successful push run at the public repository
+and commit, an unmodified checkout step and a direct, required Lua test
+command. The source check looks for an inventory assertion, a failure
+helper and a final nonzero failure exit. It parses up to 64 KiB of workflow
+and 1 MiB of suite source per job without running third-party code. It
+retains blob IDs and line references. To evaluate another trial, pass each
+`evaluateBags` row and the parsed citation array to `executableVerification`.
+The SHA-256 digest binds each citation to the original trial input key, job,
+step, command, source blobs and lines. A changed snapshot entry or job
+record, even a new observation time, requires fresh collection for that
+entry. A complete rerun costs at most six reads per eligible entry within
+the shared 100-read limit. A supported job earns 3. Missing or unsupported evidence leaves the previous
+rating unchanged, including unknowns. Static inspection cannot establish
+every code path, coverage, packaging order or in-game behavior.
+
 ## Offline bag comparison
 
 Run `node scripts/bag-assessment.mjs` from the repository root to print the
