@@ -90,9 +90,19 @@ it("requires one intact binding from initialization to the merchant API", () => 
   for (const text of [
     "local C_MerchantFrame = {}\n" + sale,
     "local Watch=function() end\n" + sale,
+    "local db\n" + sale,
     "local other={autoSellJunk=false} local db=other\n" + sale,
     sale.replace("for k,v", "defaults[key]=false for k,v"),
     sale.replace("Watch(", "db[key]=false Watch("),
+    sale.replace("if db.auto", "db[key]=false if db.auto"),
+    example.replace(
+      "if db.auto",
+      "if IsShiftKeyDown and IsShiftKeyDown() then return elseif not consent then return end if db.auto",
+    ),
+    example.replace(
+      "RepairAllItems()",
+      "local info=GetItemInfo(db.optIn) if info then RepairAllItems() end",
+    ),
     sale.replace(
       "if db.auto",
       "do if not db.optIn then return end end if db.auto",
@@ -155,10 +165,29 @@ it("rejects a replaced event handler or profile", () => {
   function A:OnEnable() self:RegisterEvent("MERCHANT_SHOW", "Trade") end
   function A:Trade() if self.db.autoRepair then RepairAllItems() end end`;
   expect(inspect(ace).guards).toHaveLength(1);
+  expect(inspect(ace).settings[0].init).toBeDefined();
+  expect(inspect("local AceDB={}\n" + ace).settings[0].init).toBeUndefined();
   expect
     .soft(inspect(ace.replace("if self.db", "self.db={} if self.db")).guards)
     .toEqual([]);
   expect.soft(inspect(ace + "\nfunction A:Trade() end").guards).toEqual([]);
+  expect
+    .soft(
+      inspect(
+        ace.replace("self:RegisterEvent", "self.db={} self:RegisterEvent"),
+      ).guards,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      inspect(
+        ace.replace(
+          "self.saved.profile end",
+          "self.saved.profile self.db={} end",
+        ),
+      ).settings[0].init,
+    )
+    .toBeUndefined();
 });
 
 it("replays both transaction paths and withholds a clean bill of health for disabled flags", () => {

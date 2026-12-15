@@ -92,7 +92,37 @@ function startup(body) {
   return statements;
 }
 
-function aceProfile(target, body) {
+// Exclude assignments to the table and indexed writes to unknown keys.
+function overwritten(statements, ...targets) {
+  for (const n of nodes(statements, false)) {
+    if (
+      n.variables?.some(
+        (v) =>
+          targets.includes(name(v)) ||
+          (v.type === "IndexExpression" && targets.includes(name(v.base))),
+      )
+    )
+      return true;
+  }
+  return false;
+}
+
+function aceProfile(target, body, writes) {
+  const bindings = writes.get("AceDB");
+  if (bindings) {
+    const expr = bindings[0].init?.[0];
+    const api =
+      expr?.operator === "and" && name(expr.left) === "LibStub"
+        ? expr.right
+        : expr;
+    if (
+      bindings.length !== 1 ||
+      writes.has("LibStub") ||
+      name(api?.base) !== "LibStub" ||
+      literal(api.arguments?.[0]) !== "AceDB-3.0"
+    )
+      return {};
+  }
   for (const f of body) {
     if (
       f.type !== "FunctionDeclaration" ||
@@ -112,7 +142,11 @@ function aceProfile(target, body) {
         name(n.init[0].arguments?.[1]) === target &&
         assign?.type === "AssignmentStatement" &&
         name(assign.variables[0]) === "self.db" &&
-        name(assign.init[0]) === name(n.variables[0]) + ".profile"
+        name(assign.init[0]) === name(n.variables[0]) + ".profile" &&
+        !overwritten(
+          statements.filter((t) => t !== assign),
+          "self.db",
+        )
       )
         return { db: name(f.identifier.base) + ".db", init: line(n) };
     }
@@ -124,7 +158,7 @@ function aceProfile(target, body) {
 function initialize(target, profile, writes, body) {
   if (writes.get(target)?.length !== 1 || writes.has(target + ".profile"))
     return {};
-  if (profile) return aceProfile(target, body);
+  if (profile) return aceProfile(target, body, writes);
   const statements = startup(body);
   const db = writes.get("db") ?? [];
   const locals = db.filter((n) => n.type === "LocalStatement");
@@ -147,6 +181,7 @@ function initialize(target, profile, writes, body) {
     );
   };
   if (
+    (locals.length && !assigned.length) ||
     assigned.length > 1 ||
     assigned.some(
       (n) =>
@@ -187,18 +222,16 @@ function initialize(target, profile, writes, body) {
       name(set.init[0]) === v
     ) {
       // A separate indexed write during startup can override any setting.
-      for (const s of statements) {
-        if (s === n) continue;
-        for (const t of nodes(s, false))
-          if (
-            t.variables?.some(
-              (v) =>
-                v.type === "IndexExpression" &&
-                ["db", target].includes(name(v.base)),
-            )
-          )
-            return {};
-      }
+      if (
+        overwritten(
+          statements.filter(
+            (s) => s !== n && !db.includes(s) && s !== writes.get(target)[0],
+          ),
+          "db",
+          target,
+        )
+      )
+        return {};
       return { db: "db", init: line(n) };
     }
   }
@@ -285,7 +318,10 @@ function transaction(body, key, functions, writes) {
         writes.get(name(f.identifier))?.length === 1 &&
         name(f.identifier) === name(s.expression.base),
     );
-    if (helper) blocks.push(helper.body);
+    if (helper) {
+      if (overwritten(helper.body, "db", "self.db")) return;
+      blocks.push(helper.body);
+    }
   }
   // Follow only recognized API reads. A local named canRepair could
   // equally be another user preference. No arbitrary aliases or indexing.
@@ -353,6 +389,19 @@ function transaction(body, key, functions, writes) {
           merchantAliases.add(id);
         if (expr.type === "CallExpression" && !writes.has(name(expr.base))) {
           const api = name(expr.base);
+          if (
+            expr.arguments.length &&
+            (/repair/i.test(key) ||
+              expr.arguments.some(
+                (arg) =>
+                  arg.type !== "Identifier" &&
+                  !(
+                    data.has(name(arg.base)) &&
+                    name(arg.identifier) === "hyperlink"
+                  ),
+              ))
+          )
+            continue;
           if (
             /^(?:\w+\.)?GetNumSlots$/.test(api) &&
             writes.get(id)?.length === 1
@@ -472,7 +521,13 @@ function guards(body, writes) {
             callback?.type === "FunctionDeclaration"
           ? callback
           : null;
-    for (const statement of handler?.body ?? []) {
+    if (
+      !handler ||
+      overwritten(handler.body, "db", "self.db") ||
+      overwritten(startup(body), "self.db")
+    )
+      continue;
+    for (const statement of handler.body) {
       if (statement.type !== "IfStatement") {
         if (
           [...nodes(statement, false)].some((t) => t.type === "ReturnStatement")
@@ -488,10 +543,15 @@ function guards(body, writes) {
           (t) => t.type === "ReturnStatement",
         ) &&
         !(
+          statement.clauses.length === 1 &&
+          clause.body.length === 1 &&
+          clause.body[0].type === "ReturnStatement" &&
           clause.condition.operator === "and" &&
           /^Is(?:Shift|Alt|Control)KeyDown$/.test(
             name(clause.condition.left),
           ) &&
+          !writes.has(name(clause.condition.left)) &&
+          clause.condition.right.arguments?.length === 0 &&
           name(clause.condition.right.base) === name(clause.condition.left)
         )
       )
