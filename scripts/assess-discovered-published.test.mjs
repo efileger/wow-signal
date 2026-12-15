@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { loadDiscoveryCatalog } from "../apps/web/src/lib/discovery-catalog.ts";
 import { evaluateBags } from "./bag-assessment.mjs";
 import { refreshGroundedEvidence } from "./refresh-grounded.mjs";
@@ -53,6 +53,8 @@ const discoveryOf = (projects) => ({
 const json = async (path) => JSON.parse(await readFile(path, "utf8"));
 let root;
 afterEach(async () => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   if (root) await rm(root, { recursive: true, force: true });
 });
 async function prepare(projects, previous = pilot, bags = inventory) {
@@ -1017,6 +1019,189 @@ it.each(["fail", "malformed", "malformed-commit"])(
     expect(await readdir(state.directory)).toHaveLength(2);
   },
 );
+
+// Keep the production adapter and mock only the transport. Unchanged pins
+// take three reads each before a changed release takes seven.
+async function readBatch(failures, cheap = 1, limit = cheap + 1) {
+  const previous = withKnownZipIds();
+  const cases = {};
+  for (const [index, entry] of previous.entries.entries()) {
+    entry.documentation.methodVersion = methodVersion;
+    if (index >= cheap) cases[entry.addonId.slice(7)] = "changed";
+  }
+  const state = await prepare([], previous);
+  let time = due + 7 * 86_400_000;
+  const { request } = provider(time, cases, previous);
+  const paths = [];
+  const waits = [];
+  const timeout = AbortSignal.timeout.bind(AbortSignal);
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    expect(ms).toBe(15_000);
+    return ["timeout", "body timeout"].includes(failures[paths.length + 1])
+      ? AbortSignal.abort(
+          new globalThis.DOMException("expired", "TimeoutError"),
+        )
+      : timeout(ms);
+  });
+  vi.stubGlobal("fetch", async (url, { headers, redirect, signal }) => {
+    expect(redirect).toBe("error");
+    expect(headers.Authorization).toBe("Bearer fixture");
+    const path = url.slice("https://api.github.com".length);
+    paths.push(path);
+    const failure = failures[paths.length];
+    if (failure === "body timeout") {
+      const response = globalThis.Response.json({});
+      response.json = async () => signal.throwIfAborted();
+      return response;
+    }
+    signal.throwIfAborted();
+    if (failure instanceof Error) throw failure;
+    if (failure) return failure;
+    return globalThis.Response.json((await request(path, true)).value);
+  });
+  const run = (extraDelay = 0) =>
+    assessDiscoveredPublished({
+      ...state,
+      limit,
+      token: "fixture",
+      now: () => time,
+      wait: async (ms) => {
+        waits.push(ms);
+        time += ms + extraDelay;
+      },
+    });
+  const untouched = async () => {
+    expect(await json(state.pointer)).toEqual(state.published);
+    expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+    expect(await readdir(state.directory)).toHaveLength(2);
+  };
+  return { run, waits, paths, state, previous, untouched };
+}
+
+const failedRead = (status, headers) =>
+  new globalThis.Response(null, { status, headers });
+it.each([
+  ["timeout", "timeout", 1, 4],
+  ["body timeout", "body timeout", 2, 12],
+  ["502 with quota", failedRead(502, { "X-RateLimit-Remaining": "42" }), 1, 4],
+  ["503", failedRead(503), 1, 4],
+  ["504 on a pinned README", failedRead(504), 2, 12],
+])(
+  "recovers a grounded %s with prior savings and publishes once",
+  async (_, failure, cheap, at) => {
+    const { run, waits, paths, state, previous } = await readBatch(
+      { [at]: failure },
+      cheap,
+    );
+    const result = await run();
+    const total = cheap * 3 + 7 + 1;
+    expect(result).toMatchObject({
+      unchanged: cheap,
+      collected: 1,
+      requests: total,
+      retries: 1,
+      durationMs: 1_000,
+    });
+    expect(waits).toEqual([1_000]);
+    expect(paths[at]).toBe(paths[at - 1]);
+    if (at === 12) expect(paths[at]).toContain("/readme?ref=");
+    const next = await json(
+      join(state.directory, (await json(state.pointer)).snapshot),
+    );
+    expect(next.entries.slice(0, cheap)).toEqual(
+      previous.entries.slice(0, cheap),
+    );
+    const entry = next.entries[cheap];
+    const recovered =
+      at === 4 ? entry.repositorySource : entry.documentation.source;
+    expect(recovered).toEqual({
+      url: "https://api.github.com" + paths[at],
+      observedAt: result.lastBatchAt,
+    });
+    expect(entry.revision).toBe(
+      shaFor(previous.entries[cheap].addonId.slice(7)),
+    );
+    expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
+    expect(await run()).toMatchObject({ updated: false, requests: 0 });
+    expect(paths).toHaveLength(total);
+  },
+);
+
+it.each([
+  ["first pin", { 1: failedRead(503) }, 0, 1, 0],
+  ["full-cost first pin", { 8: failedRead(503) }, 0, 8, 0],
+  ["current pin reserve", { 7: failedRead(503) }, 1, 7, 0],
+  ["persistent outage", { 4: failedRead(502), 5: failedRead(502) }, 1, 5, 1],
+  [
+    "third retry across different pins",
+    { 4: failedRead(502), 8: failedRead(503), 12: failedRead(504) },
+    3,
+    12,
+    2,
+  ],
+])(
+  "keeps the old snapshot on %s",
+  async (_, failures, cheap, requests, pauses) => {
+    const { run, waits, paths, untouched } = await readBatch(
+      failures,
+      cheap,
+      4,
+    );
+    await expect(run()).rejects.toThrow(/GitHub returned/);
+    expect(paths).toHaveLength(requests);
+    expect(waits).toHaveLength(pauses);
+    await untouched();
+  },
+);
+
+it("does not issue a spare request after the UTC day changes", async () => {
+  const { run, paths, untouched } = await readBatch({ 4: failedRead(503) });
+  await expect(run(86_400_000)).rejects.toThrow(/UTC day boundary/);
+  expect(paths).toHaveLength(4);
+  await untouched();
+});
+
+it.each([
+  ["rate limit", failedRead(429)],
+  ["no quota", failedRead(503, { "X-RateLimit-Remaining": "0" })],
+  ["zero-padded quota", failedRead(503, { "X-RateLimit-Remaining": "00" })],
+  ["noncanonical quota", failedRead(503, { "X-RateLimit-Remaining": "01" })],
+  [
+    "duplicate quota",
+    failedRead(503, [
+      ["X-RateLimit-Remaining", "0"],
+      ["X-RateLimit-Remaining", "0"],
+    ]),
+  ],
+  ["provider delay", failedRead(503, { "Retry-After": "5" })],
+  ["authentication", failedRead(401)],
+  ["redirect", failedRead(302)],
+  ["other server error", failedRead(500)],
+  ["ambiguous network failure", new TypeError("fetch failed")],
+  [
+    "unrelated timeout",
+    Object.assign(new Error("connection"), { name: "TimeoutError" }),
+  ],
+  ["invalid JSON", new globalThis.Response("{")],
+  ["malformed identity", globalThis.Response.json({})],
+])("never retries %s with spare budget", async (_, failure) => {
+  const { run, waits, paths, untouched } = await readBatch({ 4: failure });
+  await expect(run()).rejects.toThrow();
+  expect(paths).toHaveLength(4);
+  expect(waits).toEqual([]);
+  await untouched();
+});
+
+it("retains a 404 as unavailable without spending retries", async () => {
+  const { run, waits, paths } = await readBatch({ 4: failedRead(404) });
+  expect(await run()).toMatchObject({
+    unchanged: 1,
+    unavailable: 1,
+    requests: 4,
+  });
+  expect(paths).toHaveLength(4);
+  expect(waits).toEqual([]);
+});
 
 it("binds collected and later unchanged attempt links to the exact encoded release", async () => {
   const state = await prepare([project(501)], { ...pilot, entries: [] });

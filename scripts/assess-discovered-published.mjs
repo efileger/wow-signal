@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { link, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
 import pilot from "../evidence/grounded/pilot-2026-11-29.json" with { type: "json" };
 import behaviorProjects from "../evidence/behavior-projects.json" with { type: "json" };
@@ -23,6 +24,7 @@ import {
 } from "./grounded-assessment.mjs";
 
 export const assessmentBudget = 50;
+const requestsPerPin = 7;
 const legacyLimit = 10;
 const validLimit = (limit) =>
   Number.isSafeInteger(limit) && limit > 0 && limit <= assessmentBudget;
@@ -540,6 +542,7 @@ export async function assessDiscoveredPublished({
   supplemental = behaviorProjects,
   token,
   now = () => Date.now(),
+  wait = delay,
   limit: override,
   currentProject = process.env.GITHUB_REPOSITORY ?? "efileger/wow-signal",
   request = githubRequests({
@@ -575,6 +578,7 @@ export async function assessDiscoveredPublished({
     limit,
     alreadyAttempted,
     requests: 0,
+    retries: 0,
     attempted: 0,
     collected: 0,
     unchanged: 0,
@@ -619,12 +623,35 @@ export async function assessDiscoveredPublished({
   const candidates = due.slice(0, available);
   metrics.deferred = due.length - candidates.length;
   if (!candidates.length) return metrics;
-  const get = async (path, optional) => {
+  const send = (path, optional) => {
     assert.ok(
-      ++metrics.requests <= candidates.length * 7,
+      ++metrics.requests <= candidates.length * requestsPerPin,
       "Assessment request budget exceeded",
     );
-    const result = await request(path, optional);
+    return request(path, optional);
+  };
+  const get = async (path, optional) => {
+    let result;
+    try {
+      result = await send(path, optional);
+    } catch (error) {
+      // Spend only savings from completed pins. Reserve all seven reads
+      // for every unfinished pin, including the one in progress.
+      if (
+        error?.transientGitHubRead !== true ||
+        metrics.retries >= 2 ||
+        metrics.requests + 1 > metrics.attempted * requestsPerPin
+      )
+        throw error;
+      await wait(1_000);
+      assert.equal(
+        day(start),
+        day(now()),
+        "Assessment batch crossed UTC day boundary",
+      );
+      metrics.retries++;
+      result = await send(path, optional);
+    }
     assert.ok(
       result &&
         Object.hasOwn(result, "value") &&
