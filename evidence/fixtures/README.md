@@ -110,7 +110,10 @@ The [source sample](merchant-defaults-v1.json) records blob IDs, acquisition
 URLs and dates. Follow the cited file path at the reported revision. Line
 numbers identify the setting, initialization, event, guard and API call.
 The trial uses luaparse 0.3.1 for static Lua 5.1 syntax. It runs no add-on
-code and never feeds public scores or cautions.
+code and never feeds public scores or cautions. Recollect older samples
+before replay. The reader requires `merchant-paths-v2` in the evidence,
+which records checks for ambiguous bindings, changed initializers,
+substituted APIs and additional conditions on the merchant path.
 
 A limited default-path rating (1) requires a literal enabled default,
 a recognizable fresh-profile copy or AceDB initialization, and a matching
