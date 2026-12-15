@@ -1,11 +1,11 @@
 {
   "github:716469792": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
     "manifest": "67a3fed9e7c9b252a8b6ce1ff08fd70c727cf0cc",
     "source": {
       "url": "https://api.github.com/repositories/716469792/contents/BetterBags_Camelot.toc?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
-      "observedAt": "2026-12-15T19:42:33.570Z"
+      "observedAt": "2026-12-15T20:10:59.555Z"
     },
     "files": [
       {
@@ -13,7 +13,7 @@
         "blob": "ddea5cc6f74f3b19a275cfc416eecaa779ed887e",
         "source": {
           "url": "https://api.github.com/repositories/716469792/contents/core/database.lua?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
-          "observedAt": "2026-12-15T19:42:33.770Z"
+          "observedAt": "2026-12-15T20:10:59.775Z"
         },
         "settings": [],
         "guards": []
@@ -23,7 +23,7 @@
         "blob": "e518547267077e8c04f3a056bb578a468642db3b",
         "source": {
           "url": "https://api.github.com/repositories/716469792/contents/next/merchant.lua?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
-          "observedAt": "2026-12-15T19:42:34.517Z"
+          "observedAt": "2026-12-15T20:11:00.216Z"
         },
         "settings": [],
         "guards": []
@@ -33,7 +33,7 @@
         "blob": "0107e347df7aa65f7b922a255af3b718fc0852e6",
         "source": {
           "url": "https://api.github.com/repositories/716469792/contents/next/vendor.lua?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
-          "observedAt": "2026-12-15T19:42:34.748Z"
+          "observedAt": "2026-12-15T20:11:00.509Z"
         },
         "settings": [],
         "guards": []
@@ -43,7 +43,7 @@
         "blob": "80b53f462663faa710ab6a58acb640b6d2bcae07",
         "source": {
           "url": "https://api.github.com/repositories/716469792/contents/config/config.lua?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
-          "observedAt": "2026-12-15T19:42:35.013Z"
+          "observedAt": "2026-12-15T20:11:00.821Z"
         },
         "settings": [],
         "guards": []
@@ -53,7 +53,7 @@
         "blob": "664a6f5018aa35d6295e7fd3215007bf4c4bcb0f",
         "source": {
           "url": "https://api.github.com/repositories/716469792/contents/core/init.lua?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
-          "observedAt": "2026-12-15T19:42:35.157Z"
+          "observedAt": "2026-12-15T20:11:00.987Z"
         },
         "settings": [],
         "guards": []
@@ -61,12 +61,12 @@
     ]
   },
   "github:1411699833": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
     "manifest": "4e2575bd988395cb0f49e7eface9fa0ad16bfe05",
     "source": {
       "url": "https://api.github.com/repositories/1411699833/contents/BagsForever/BagsForever.toc?ref=deaad5a278e455e573a33c483ee81b777812d6c0",
-      "observedAt": "2026-12-15T19:42:35.635Z"
+      "observedAt": "2026-12-15T20:11:01.293Z"
     },
     "files": [
       {
@@ -74,7 +74,7 @@
         "blob": "8bb12f2600ee30550f1f5f67e2e05f3997447841",
         "source": {
           "url": "https://api.github.com/repositories/1411699833/contents/BagsForever/BagsForever.lua?ref=deaad5a278e455e573a33c483ee81b777812d6c0",
-          "observedAt": "2026-12-15T19:42:35.782Z"
+          "observedAt": "2026-12-15T20:11:01.467Z"
         },
         "settings": [
           {
@@ -105,12 +105,12 @@
     ]
   },
   "github:1379284941": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
     "manifest": "34b24811d4e7d296b3f5379bf35bd4c7187dd2d8",
     "source": {
       "url": "https://api.github.com/repositories/1379284941/contents/AKForeverBags.toc?ref=bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
-      "observedAt": "2026-12-15T19:42:36.557Z"
+      "observedAt": "2026-12-15T20:11:01.730Z"
     },
     "files": [
       {
@@ -118,7 +118,7 @@
         "blob": "33e9172cddd3f98bee0515c1430a9eb265b35fa7",
         "source": {
           "url": "https://api.github.com/repositories/1379284941/contents/Core.lua?ref=bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
-          "observedAt": "2026-12-15T19:42:36.773Z"
+          "observedAt": "2026-12-15T20:11:01.979Z"
         },
         "settings": [],
         "guards": []
@@ -126,12 +126,12 @@
     ]
   },
   "github:1448404926": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
     "manifest": "d9b705510e4394664277ceb1c298056496ccd344",
     "source": {
       "url": "https://api.github.com/repositories/1448404926/contents/BagSmith/BagSmith.toc?ref=e9420c7d55f431a6420e6628de110397fd274dcf",
-      "observedAt": "2026-12-15T19:42:37.303Z"
+      "observedAt": "2026-12-15T20:11:02.188Z"
     },
     "files": [
       {
@@ -139,7 +139,7 @@
         "blob": "be54be5795de4036f9221da84d54f9e9e6fbecd8",
         "source": {
           "url": "https://api.github.com/repositories/1448404926/contents/BagSmith/Core/Init.lua?ref=e9420c7d55f431a6420e6628de110397fd274dcf",
-          "observedAt": "2026-12-15T19:42:37.451Z"
+          "observedAt": "2026-12-15T20:11:02.404Z"
         },
         "settings": [],
         "guards": []
@@ -149,7 +149,7 @@
         "blob": "a536b00bb9aa6e06767a1d61468e13c330d1b99f",
         "source": {
           "url": "https://api.github.com/repositories/1448404926/contents/BagSmith/Core/Settings.lua?ref=e9420c7d55f431a6420e6628de110397fd274dcf",
-          "observedAt": "2026-12-15T19:42:37.648Z"
+          "observedAt": "2026-12-15T20:11:02.782Z"
         },
         "settings": [
           {
@@ -163,12 +163,12 @@
     ]
   },
   "github:77284675": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
     "manifest": "edfb5fafb081a2d3c766c31e59810f87e1cc69f0",
     "source": {
       "url": "https://api.github.com/repositories/77284675/contents/BaudBag.toc?ref=ea7474fc86b1e3552273ed5248882805c4a990dc",
-      "observedAt": "2026-12-15T19:42:38.212Z"
+      "observedAt": "2026-12-15T20:11:03.222Z"
     },
     "files": [
       {
@@ -176,7 +176,7 @@
         "blob": "670412afedfd24febabf1478a39af14a30cd1119",
         "source": {
           "url": "https://api.github.com/repositories/77284675/contents/config/Config.lua?ref=ea7474fc86b1e3552273ed5248882805c4a990dc",
-          "observedAt": "2026-12-15T19:42:38.488Z"
+          "observedAt": "2026-12-15T20:11:03.379Z"
         },
         "settings": [],
         "guards": []
@@ -184,12 +184,12 @@
     ]
   },
   "github:220860568": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
     "manifest": "59e0809e1e258ac535214dfea867e5297728cdea",
     "source": {
       "url": "https://api.github.com/repositories/220860568/contents/Baggins.toc?ref=8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
-      "observedAt": "2026-12-15T19:42:39.124Z"
+      "observedAt": "2026-12-15T20:11:03.639Z"
     },
     "files": [
       {
@@ -197,7 +197,7 @@
         "blob": "1b3601349b61edcb65526066734972bc7afe6f5c",
         "source": {
           "url": "https://api.github.com/repositories/220860568/contents/Baggins.lua?ref=8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
-          "observedAt": "2026-12-15T19:42:39.279Z"
+          "observedAt": "2026-12-15T20:11:03.828Z"
         },
         "settings": [],
         "guards": []
@@ -205,12 +205,12 @@
     ]
   },
   "github:1411053455": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
     "manifest": "262d1be9436ec753b3d04766cf676c558e46fc5e",
     "source": {
       "url": "https://api.github.com/repositories/1411053455/contents/BleakfibersBags-Forever/BleakfibersBags-Forever.toc?ref=b1e5e07c397c702205edb9e5b025b1911a99fcee",
-      "observedAt": "2026-12-15T19:42:39.955Z"
+      "observedAt": "2026-12-15T20:11:04.140Z"
     },
     "files": [
       {
@@ -218,7 +218,7 @@
         "blob": "3de588d9080170db598a6951ec979c2f1ff80878",
         "source": {
           "url": "https://api.github.com/repositories/1411053455/contents/BleakfibersBags-Forever/Config.lua?ref=b1e5e07c397c702205edb9e5b025b1911a99fcee",
-          "observedAt": "2026-12-15T19:42:40.120Z"
+          "observedAt": "2026-12-15T20:11:04.294Z"
         },
         "settings": [
           {
@@ -226,14 +226,18 @@
             "value": true,
             "line": 38,
             "db": "BFB.db",
-            "init": 92
+            "init": 92,
+            "initializer": "InitConfig",
+            "shared": true
           },
           {
             "key": "autoRepair",
             "value": true,
             "line": 39,
             "db": "BFB.db",
-            "init": 92
+            "init": 92,
+            "initializer": "InitConfig",
+            "shared": true
           }
         ],
         "guards": []
@@ -243,13 +247,15 @@
         "blob": "c7f35625c75eaa8c68363030e8fb0ccc6f9fe3cf",
         "source": {
           "url": "https://api.github.com/repositories/1411053455/contents/BleakfibersBags-Forever/Core.lua?ref=b1e5e07c397c702205edb9e5b025b1911a99fcee",
-          "observedAt": "2026-12-15T19:42:40.288Z"
+          "observedAt": "2026-12-15T20:11:04.469Z"
         },
         "settings": [],
         "guards": [
           {
             "key": "autoSellJunk",
             "db": "BFB.db",
+            "initializer": "InitConfig",
+            "shared": true,
             "event": 56,
             "guard": 105,
             "action": 118
@@ -257,6 +263,8 @@
           {
             "key": "autoRepair",
             "db": "BFB.db",
+            "initializer": "InitConfig",
+            "shared": true,
             "event": 56,
             "guard": 138,
             "action": 143
@@ -266,12 +274,12 @@
     ]
   },
   "github:1351558104": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
     "manifest": "dc9eac6c7834027ae5a49ccbf412a97afc51e7f1",
     "source": {
       "url": "https://api.github.com/repositories/1351558104/contents/Warpee.toc?ref=dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
-      "observedAt": "2026-12-15T19:42:40.855Z"
+      "observedAt": "2026-12-15T20:11:04.648Z"
     },
     "files": [
       {
@@ -279,7 +287,7 @@
         "blob": "bdc34530bbb02c77de9758999b4f869980df43e3",
         "source": {
           "url": "https://api.github.com/repositories/1351558104/contents/Core/Settings.lua?ref=dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
-          "observedAt": "2026-12-15T19:42:41.071Z"
+          "observedAt": "2026-12-15T20:11:04.810Z"
         },
         "settings": [],
         "guards": []
@@ -289,7 +297,7 @@
         "blob": "988dd78a27587634d158573f1547181cb392f6b7",
         "source": {
           "url": "https://api.github.com/repositories/1351558104/contents/Features/Vendor.lua?ref=dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
-          "observedAt": "2026-12-15T19:42:41.272Z"
+          "observedAt": "2026-12-15T20:11:04.971Z"
         },
         "settings": [],
         "guards": []
@@ -299,7 +307,7 @@
         "blob": "f570814005bb28b113b3df655e7b10423e653dff",
         "source": {
           "url": "https://api.github.com/repositories/1351558104/contents/Core/Core.lua?ref=dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
-          "observedAt": "2026-12-15T19:42:41.472Z"
+          "observedAt": "2026-12-15T20:11:05.147Z"
         },
         "settings": [],
         "guards": []
@@ -307,12 +315,12 @@
     ]
   },
   "github:1432516620": {
-    "extractor": "merchant-paths-v3",
+    "extractor": "merchant-paths-v4",
     "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
     "manifest": "8a7dffd67fe423d3a45b8ade6247c0abba0295c2",
     "source": {
       "url": "https://api.github.com/repositories/1432516620/contents/Rummage/Rummage.toc?ref=fd72880c13eaabf31565829788cbce8afd17c4c3",
-      "observedAt": "2026-12-15T19:42:42.195Z"
+      "observedAt": "2026-12-15T20:11:05.356Z"
     },
     "files": [
       {
@@ -320,7 +328,7 @@
         "blob": "dfcd9fd6db7146ae50b5f67a1ea1782c71903128",
         "source": {
           "url": "https://api.github.com/repositories/1432516620/contents/Rummage/Core.lua?ref=fd72880c13eaabf31565829788cbce8afd17c4c3",
-          "observedAt": "2026-12-15T19:42:42.343Z"
+          "observedAt": "2026-12-15T20:11:05.551Z"
         },
         "settings": [
           {
@@ -341,7 +349,7 @@
         "blob": "5f0b1c0cd56eb7019f0aafdbb263bd7a6a914f88",
         "source": {
           "url": "https://api.github.com/repositories/1432516620/contents/Rummage/Init.lua?ref=fd72880c13eaabf31565829788cbce8afd17c4c3",
-          "observedAt": "2026-12-15T19:42:42.544Z"
+          "observedAt": "2026-12-15T20:11:05.751Z"
         },
         "settings": [],
         "guards": []

@@ -154,9 +154,17 @@ URLs and dates. Follow the cited file path at the reported revision. Line
 numbers identify the setting, initialization, event, guard and API call.
 The trial uses luaparse 0.3.1 for static Lua 5.1 syntax. It runs no add-on
 code and never feeds public scores or cautions. Recollect older samples
-before replay. The reader requires `merchant-paths-v3` in the evidence.
+before replay. The reader requires `merchant-paths-v4` in the evidence.
 The combined collector automatically refreshes older source inspections
 even with `--reuse`.
+
+The method checks for replaced owners, database assignments, registration
+overrides and returns before registration. An existing-profile return is
+accepted only at the start of initialization. An AceDB profile requires
+a matching direct initializer call in `OnInitialize`. Across files,
+both methods must use the second add-on argument as their namespace.
+The shared name and call are source evidence. Runtime identity and
+execution remain unverified.
 
 The rule checks bindings, initialization and transaction conditions. It
 accepts only narrow tests for capability, positive repair cost, sufficient

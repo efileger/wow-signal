@@ -2,7 +2,11 @@ import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { collectMerchantDefaults } from "./collect-merchant-defaults.mjs";
 import { expect, it } from "vitest";
-import { inspectLua as inspect } from "./merchant-defaults.mjs";
+import {
+  inspectLua as inspect,
+  merchantDefaults,
+  extractor,
+} from "./merchant-defaults.mjs";
 import { compareBags, evaluateBags } from "./bag-assessment.mjs";
 import saved from "../evidence/fixtures/merchant-defaults-v1.json" with { type: "json" };
 import sample from "../evidence/fixtures/bag-assessment-v1.json" with { type: "json" };
@@ -165,12 +169,17 @@ it("requires one intact binding from initialization to the merchant API", () => 
     expect.soft(linked(text), text).toBe(false);
 });
 
+const profile = `
+local defaults={profile={autoRepair=true}}
+function A:InitDB() self.saved=AceDB:New("A",defaults) self.db=self.saved.profile end`;
+const enable = `
+function A:OnEnable() self:RegisterEvent("MERCHANT_SHOW", "Trade") end
+function A:Trade() if self.db.autoRepair then RepairAllItems() end end`;
+const namespace = "local addonName, A=...\n";
+const startup = "function A:OnInitialize() self:InitDB() end\n";
+const ace = profile + "\n" + startup + enable;
+
 it("rejects a replaced event handler or profile", () => {
-  const ace = `
-  local defaults={profile={autoRepair=true}}
-  function A:InitDB() self.saved=AceDB:New("A",defaults) self.db=self.saved.profile end
-  function A:OnEnable() self:RegisterEvent("MERCHANT_SHOW", "Trade") end
-  function A:Trade() if self.db.autoRepair then RepairAllItems() end end`;
   expect(inspect(ace).guards).toHaveLength(1);
   expect.soft(inspect(ace + "\nfunction A:OnEnable() end").guards).toEqual([]);
   expect.soft(inspect(ace + "\nA.OnEnable=function() end").guards).toEqual([]);
@@ -219,6 +228,127 @@ it("rejects a replaced event handler or profile", () => {
       ).settings[0].init,
     )
     .toBeUndefined();
+});
+
+const changes = [
+  ace.replace("self:RegisterEvent", "A.db={} self:RegisterEvent"),
+  ace.replace("if self.db", "A.db={} if self.db"),
+  ace.replace("self.saved=", "A.db={} self.saved="),
+  ace.replace("self.saved=", "local self={} self.saved="),
+  ace.replace("self:RegisterEvent", "local self=B self:RegisterEvent"),
+  ace.replace("A:OnEnable()", "A:OnEnable(self)"),
+  ace.replace(
+    "self:RegisterEvent",
+    "if self.db then return end self:RegisterEvent",
+  ),
+  ace.replace(
+    "self:RegisterEvent",
+    "if self.db then return self.db end self:RegisterEvent",
+  ),
+  ace.replace(
+    "self:RegisterEvent",
+    "if name ~= ADDON then return end self:RegisterEvent",
+  ),
+  ace.replace(
+    "self.saved=",
+    "if self.db then return self.db elseif stop then return end self.saved=",
+  ),
+  ace.replace("A:Trade()", "A:Trade(self)"),
+  ace.replace("function A:OnEnable", "local A={} function A:OnEnable"),
+  ace.replace("function A:Trade", "local A={} function A:Trade"),
+  ace.replace("local defaults={profile={autoRepair=true}}", "") +
+    "\nlocal defaults={profile={autoRepair=true}}",
+  ace.replace("self:RegisterEvent", "A[key]={} self:RegisterEvent"),
+  ace.replace(
+    "self:RegisterEvent",
+    "self.RegisterEvent=proxy self:RegisterEvent",
+  ),
+  ace.replace('"Trade")', '"Trade", extra)'),
+  ace.replace(
+    "self:RegisterEvent",
+    "self.Trade=function() end self:RegisterEvent",
+  ),
+  ace.replace('"Trade")', '"Trade") self:UnregisterEvent("MERCHANT_SHOW")'),
+  ace.replace('"Trade")', '"Trade") self:UnregisterAllEvents()'),
+  ace.replace(
+    '"Trade")',
+    '"Trade") if stop then return end self:UnregisterAllEvents()',
+  ),
+  ace.replace(
+    '"Trade")',
+    '"Trade") self:RegisterEvent("MERCHANT_SHOW","Other")',
+  ),
+  "local A={RegisterEvent=function() end}\n" + ace,
+  ace.replace("self:InitDB()", "if not enabled then return end self:InitDB()"),
+  ace.replace(
+    "self:InitDB()",
+    "self:InitDB() if disabled then return end self.db={}",
+  ),
+  ace.replace(startup, ""),
+  ace.replace("self:InitDB()", "self:InitOther()"),
+  ace + "\nA.db={}",
+  ace + "\nA={}",
+  ace + "\nA.RegisterEvent=proxy",
+  "function A:RegisterEvent(...) end\n" + ace,
+];
+
+it("keeps declarations unlinked after owner changes or exits before registration", () => {
+  const pin = sample.entries.find((p) => p.addonId === "github:1411053455");
+  const original = saved[pin.addonId];
+  const activation = (...sources) =>
+    merchantDefaults(pin, {
+      ...original,
+      extractor,
+      files: sources.map((text, i) => ({
+        ...original.files[i],
+        ...inspect(text),
+      })),
+    }).facts.repair.activation;
+  for (const value of ["true", "false"]) {
+    const set = (text) =>
+      text.replace("autoRepair=true", "autoRepair=" + value);
+    const expected = value === "true" ? "default-on" : "setting-required";
+    expect(activation(set(ace))).toBe(expected);
+    expect(
+      activation(
+        set(
+          ace.replace(
+            "self.saved=",
+            "if self.db then return self.db end self.saved=",
+          ),
+        ),
+      ),
+    ).toBe(expected);
+    for (const text of changes)
+      expect.soft(activation(set(text)), text).toBe("unknown");
+    const config = namespace + set(profile);
+    const core = namespace + startup + enable;
+    expect(activation(config, core)).toBe(expected);
+    expect(activation(config + "\nfunction A:RegisterEvent() end", core)).toBe(
+      "unknown",
+    );
+    for (const broken of [
+      core.replace(namespace, "local A={}\n"),
+      core.replace(namespace, "local addonName, A=(...)\n"),
+      core.replace(namespace, "local A,name=...\n"),
+      core.replace(startup, ""),
+      core.replace("self:InitDB()", "self.InitDB=function() end self:InitDB()"),
+      core + "\nfunction A:InitDB() end",
+      core.replace(
+        "self:InitDB()",
+        "if not allowed then return end self:InitDB()",
+      ),
+      core.replace("self:InitDB()", "self:InitOther()"),
+      core.replace("self:InitDB()", "self:InitDB() A.db={}"),
+    ])
+      expect.soft(activation(config, broken), broken).toBe("unknown");
+    expect(
+      activation(
+        "local A={}\n" + set(profile),
+        "local A={}\n" + startup + enable,
+      ),
+    ).toBe("unknown");
+  }
 });
 
 it("replays both transaction paths and withholds a clean bill of health for disabled flags", () => {
@@ -286,7 +416,7 @@ it("withholds ratings for contradictory, changed or unavailable source", () => {
   for (const input of [
     null,
     { ...original, extractor: undefined },
-    { ...original, extractor: "older" },
+    { ...original, extractor: "merchant-paths-v3" },
     { ...original, revision: "0".repeat(40) },
     { ...original, files: [conflicting, handler] },
     {
