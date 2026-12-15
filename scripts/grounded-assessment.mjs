@@ -515,6 +515,23 @@ function releaseRequirements(entry) {
   };
 }
 
+// In prose, every item in the subject must name a setting. The short
+// merchant and loot names allow coordinated lists without changing which
+// complete lines qualify as task evidence.
+function namesSettings(subject, category) {
+  const topics = Object.values(taskProfiles[category].criteria);
+  return subject
+    .split(/, (?:and )?| and /i)
+    .every(
+      (name) =>
+        topics.some(([, pattern]) => name.match(pattern)?.[0] === name) ||
+        (category === "utility" &&
+          /^(?:repairs?|sell(?:ing)? junk|junk sales?|fast(?:er)? auto[- ]?loot)$/i.test(
+            name,
+          )),
+    );
+}
+
 // Quote a complete setting declaration, never infer a state from a capability.
 // With more than one possible declaration we require distinct named table rows.
 // A bounded sample cannot resolve competing descriptions of the same setting.
@@ -525,10 +542,10 @@ function reportedDefaults({ value, source }, categories) {
   )
     return [];
   const marker =
-    /\b(?:defaults?|opt[- ]?in|initially|enabled|disabled|starts? (?:on|off))\b/gi;
+    /\b(?:defaults?|opt[- ]?in|initially|enable[ds]?|disable[ds]?|activation|activate|manual(?:ly)?|(?:turn|switch)(?:ed)? (?:it )?(?:on|off)|(?:is|are|starts?) (?:on|off)|(?:on|off)(?=[.,;!]| (?:for|out of|on first|when)))\b/gi;
   const marked = value.filter(({ quote }) => quote.match(marker));
   const uncertain =
-    /[?<>[\]`…\r\n]|\.\.|https?:|\b(?:no|not|never|without|cannot|\w+n['’]t|might|may|would|could|should|will|if|unless|planned|proposed|proposal|todo|future|removed|deprecated|retail|classic|optional|roadmap|while|but|available|possibly|maybe|soon|probably)\b/i;
+    /[?<>[\]`…\r\n]|\.\.|https?:|\b(?:no|not|never|without|cannot|\w+n['’]t|might|may|would|could|should|will|if|unless|unlike|except|plan(?:ned|s)?|proposed|proposal|todo|future|coming|later|someday|hope|wish|intend|want|consider|removed|deprecated|retail|classic|optional|roadmap|while|but|available|possibly|maybe|soon|probably)\b/i;
   const setting =
     /^(?:- )?([a-z][\w ,-]*) (?:starts? (?:on|off)(?:; (?:everything|all|the rest) [\w ]+ starts? (?:on|off))?|(?:is|are) (?:on|off|enabled|disabled) by default|(?:(?:is|are)|requires?(?: explicit)?) opt[- ]in)\.$/i;
   const rows = new Set();
@@ -540,7 +557,7 @@ function reportedDefaults({ value, source }, categories) {
         text,
       );
     if (marked.length > 1) {
-      const name = row?.[1].toLowerCase();
+      const name = row?.[1].toLowerCase().replace(/[ _-]+/g, "");
       if (!name || rows.has(name)) return [];
       rows.add(name);
     }
@@ -550,14 +567,21 @@ function reportedDefaults({ value, source }, categories) {
     let subject;
     if (row) {
       if (text.match(marker)?.length !== 1) continue;
+      // For an inline visual setting, match the named target of an
+      // overlay (e.g. an outline on keybind numbers).
       subject =
-        /[^.!?]+\((?:on|off) by default\)\s*\|$/i.exec(text)?.[0] ?? row[1];
+        /\| ([\w -]+) \((?:on|off) by default\) \|$/i
+          .exec(text)?.[1]
+          .replace(/^[\w -]+ (?:on|behind|above|below|under|over) /i, "") ??
+        row[1];
     } else {
       subject = setting.exec(text)?.[1];
       if (!subject || subject.match(marker)) continue;
     }
     const matches = [...new Set(categories)].filter(
-      (category) => extractDocumentation(subject, [category]).length,
+      (category) =>
+        extractDocumentation(quote, [category]).length &&
+        namesSettings(subject, category),
     );
     if (matches.length === 1)
       excerpts.push({ line, quote, source, category: matches[0] });
