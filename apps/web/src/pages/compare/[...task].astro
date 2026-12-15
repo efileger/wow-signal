@@ -5,7 +5,12 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import ReportedDefaults from "../../components/ReportedDefaults.astro";
 import ReleaseRequirements from "../../components/ReleaseRequirements.astro";
 import { loadDiscoveryCatalog } from "../../lib/discovery-catalog";
-import { comparisons } from "../../lib/comparisons";
+import ComparisonPages from "../../components/ComparisonPages.astro";
+import {
+  comparisons,
+  comparisonPages,
+  comparisonSlug,
+} from "../../lib/comparisons";
 import { groupGroundedCriteria } from "../../lib/grounded-catalog";
 import { notSeenNotice } from "../../lib/discovery-search";
 import { sourceUrl } from "../../lib/catalog";
@@ -15,15 +20,16 @@ export function getStaticPaths() {
   const { groups, manual } = comparisons(model);
   return [
     { params: { task: undefined }, props: { model, groups, manual } },
-    ...groups
-      .filter((group) => group.rows.length > 1)
-      .map((group) => ({
-        params: { task: group.slug },
-        props: { model, group },
-      })),
+    ...groups.flatMap(comparisonPages).map((group) => ({
+      params: { task: comparisonSlug(group.slug, group.page) },
+      props: { model, group },
+    })),
   ];
 }
 const { model, group, groups, manual } = Astro.props;
+const title = group
+  ? `${group.task} · ${group.method}`
+  : "Compare Forever add-ons";
 ---
 
 <!doctype html>
@@ -32,7 +38,7 @@ const { model, group, groups, manual } = Astro.props;
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/signal.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>WoW Signal · {group ? `${group.task} · ${group.method}` : "Compare Forever add-ons"}</title>
+    <title>WoW Signal · {title}{group && group.totalPages > 1 ? ` · Page ${group.page}` : ""}</title>
   </head>
   <body>
     <SiteHeader active="tasks" client={model.client} task={group?.task}>
@@ -49,12 +55,13 @@ const { model, group, groups, manual } = Astro.props;
           </a>
           <h2>
             Documented fit {group.method.replace("documented-fit-", "")} ·{" "}
-            <span>{group.rows.length} add-ons</span>
+            <span>{group.total} add-ons</span>
           </h2>
           <p>
             Unknown means we found no matching phrase. The feature may still
             exist. Releases may have changed since assessment.
           </p>
+          <ComparisonPages {...group} />
           <div class="grid" data-method={group.method}>
             {group.rows.map(({ entry, score, task, release, href }) => (
               <article data-id={entry.id} id={entry.id} tabindex="-1">
@@ -67,7 +74,8 @@ const { model, group, groups, manual } = Astro.props;
                   Scores only count README topics. Quality and in-game behavior
                   remain unverified by this method.{" "}
                   <a href={`/compare/${group.slug}/`}>
-                    See all {group.rows.length} add-ons
+                    {group.totalPages > 1 ? "Browse" : "See"} all {group.total}{" "}
+                    add-ons
                   </a>
                 </p>
                 <p>Pinned release {release.releaseTag}</p>
@@ -120,6 +128,7 @@ const { model, group, groups, manual } = Astro.props;
               </article>
             ))}
           </div>
+          <ComparisonPages {...group} />
         </>
       ) : (
         <>

@@ -585,7 +585,40 @@ for (const [, task, method, path, label] of links) {
   }
   assert.match(path, /^\/compare\/[a-z0-9-]+\/$/);
   assert.ok(label.endsWith(`${rows.length} add-ons`));
-  const page = await (await get(path)).text();
+  const count = Math.ceil(rows.length / catalogPageSize);
+  const pagePath = (n) => (n === 1 ? path : `${path}page/${n}/`);
+  for (let n = 1; n <= count; n++) {
+    const url = pagePath(n);
+    const page = await (await get(url)).text();
+    const navs = [
+      ...page.matchAll(
+        /<nav aria-label="Comparison pages"[^>]*>(.*?)<\/nav>/gs,
+      ),
+    ];
+    assert.equal(
+      navs.length,
+      count > 1 ? 2 : 0,
+      "Page controls above and below long comparisons",
+    );
+    for (const [, nav] of navs) {
+      assert.ok(nav.includes(`>Page ${n} of ${count}<`));
+      assert.deepEqual(
+        [...nav.matchAll(/<a rel="([^"]+)" href="([^"]+)"/g)].map((match) =>
+          match.slice(1),
+        ),
+        [
+          ...(n > 1 ? [["prev", pagePath(n - 1)]] : []),
+          ...(n < count ? [["next", pagePath(n + 1)]] : []),
+        ],
+      );
+    }
+    const slice = rows.slice((n - 1) * catalogPageSize, n * catalogPageSize);
+    assert.ok(page.includes(`>${rows.length} add-ons<`));
+    assertTaskPage(page, url, task, method, slice);
+  }
+}
+
+function assertTaskPage(page, path, task, method, rows) {
   assert.ok(page.includes(`data-method="${method}"`));
   assert.match(page, /Scores measure README coverage/);
   assert.ok(page.includes(`>${escapedText(task)}</h1>`));
