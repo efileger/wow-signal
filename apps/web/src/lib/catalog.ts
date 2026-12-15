@@ -31,12 +31,23 @@ interface Dimension {
 interface Assessment {
   addonId: string;
   name: string;
-  revision: { value: { sha: string }; source: Source };
+  revision: {
+    value: { kind: string; ref: string; sha: string };
+    source: Source;
+  };
   compatibility: {
     status: "verified" | "declared" | "incompatible" | "unknown";
     declaration: { value: number[] | null; source: Source };
     runtime: { observation: { sources: ObservationSource[] } | null };
-    release: { value: { tag: string } | null; source: Source };
+    release: {
+      value: {
+        id: number;
+        tag: string;
+        publishedAt: string;
+        assets: { id: number; name: string }[];
+      } | null;
+      source: Source;
+    };
     recommendation: "ineligible" | "eligible" | "provisional" | "unknown";
   };
   dimensions: Dimension[];
