@@ -50,7 +50,7 @@ function provider(version, readmeStatus) {
         id: version,
         tag_name: "v" + version,
         published_at: date(version - 1).toISOString(),
-        assets: [{ name: "Pockets.zip" }],
+        assets: [{ id: version, name: "Pockets.zip" }],
         draft: false,
         prerelease: false,
         url: "https://api.github.com/repos/example/Pockets/releases/" + version,

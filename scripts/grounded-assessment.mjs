@@ -420,6 +420,34 @@ function checkStatus(checks, totalCount) {
   return successes.length ? "passed" : "unknown";
 }
 
+export function validateGroundedZipAssets(addonId, release) {
+  const { assetNames, zipAssets } = release;
+  const { source, value } = zipAssets ?? {};
+  const observed = Date.parse(source?.observedAt);
+  assert.ok(
+    source?.url ===
+      `https://api.github.com/repositories/${addonId.slice(7)}/releases/latest` &&
+      typeof source.observedAt === "string" &&
+      observed >= Date.parse(release.publishedAt) &&
+      observed >= Date.parse(release.source?.observedAt) &&
+      Array.isArray(assetNames) &&
+      assetNames.length > 0 &&
+      Array.isArray(value) &&
+      value.length === assetNames.length &&
+      value.every(
+        (zip, i) =>
+          Number.isSafeInteger(zip?.id) &&
+          zip.id > 0 &&
+          typeof zip.name === "string" &&
+          /\.zip$/i.test(zip.name) &&
+          zip.name === assetNames[i] &&
+          (!i || zip.name > assetNames[i - 1]),
+      ) &&
+      new Set(value.map((z) => z.id)).size === value.length,
+    "Invalid grounded ZIP identities",
+  );
+}
+
 export function validateGroundedEntry(entry) {
   assert.ok(
     sha(entry.revision) &&
@@ -431,6 +459,9 @@ export function validateGroundedEntry(entry) {
     "Invalid grounded assessment entry",
   );
   evidencePaths(entry);
+  // Historical name-only pins predate ZIP identity collection.
+  if (entry.release?.zipAssets !== undefined)
+    validateGroundedZipAssets(entry.addonId, entry.release);
   if (entry.manifestTree !== undefined) {
     const tree = entry.manifestTree;
     assert.ok(
@@ -799,9 +830,16 @@ export function validateAssessmentAttempts(input, batch = []) {
     // It drops the dedicated collector's tree proof, so only use that pin
     // for a fresh check in this batch.
     const pin = pins.get(addonId);
+    const hasZipIds = pin?.release?.zipAssets !== undefined;
+    if (hasZipIds)
+      assert.ok(
+        Date.parse(pin.release.zipAssets?.source?.observedAt) <=
+          Date.parse(source.observedAt),
+        "Grounded ZIP observation postdates the assessment check",
+      );
     if (
       status !== "unavailable" &&
-      (checked.has(addonId) || pin.manifestTree)
+      (checked.has(addonId) || pin.manifestTree || hasZipIds)
     ) {
       const tag = pin.release?.tag;
       assert.ok(

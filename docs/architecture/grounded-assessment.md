@@ -290,6 +290,21 @@ an unchanged release goes through the bounded collection again if its README
 was unavailable. A successfully read README with no matching topics remains
 reusable. A transport error or provider outage still aborts the batch.
 
+The daily queue records ZIP names in `release.assetNames` and their provider
+identities in `release.zipAssets`. Its `source` dates the latest-release API
+observation by repository ID. Its `value` contains one `{id, name}` pair per
+ZIP, sorted by name. IDs must be distinct positive safe integers and names
+must be unique. The ZIP observation cannot predate publication or the
+release observation, or postdate the recorded assessment check. Invalid
+metadata aborts the batch. Reordering assets and changing download counts
+leave the stored evidence unchanged.
+
+The next due check fills in missing identities on historical name-only
+pins. Replacing a ZIP under the same name, tag and commit updates this
+dated metadata without rereading reusable source or changing the fit score.
+The [simulation check](behavior-evidence.md) can then flag a different
+package. The collector never downloads or runs the archive.
+
 A due check of an unchanged release normally takes three requests. For
 pins collected by this queue with unfinished jobs, one more request reads
 check runs at that commit. A newer complete sample must account for the
