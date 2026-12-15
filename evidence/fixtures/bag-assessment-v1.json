@@ -1,0 +1,1145 @@
+{
+  "schemaVersion": 1,
+  "clientInterface": 16001,
+  "entries": [
+    {
+      "addonId": "github:716469792",
+      "repository": "Cidan/BetterBags",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/716469792",
+        "observedAt": "2026-12-15T18:11:05.662Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "BetterBags",
+      "categories": ["inventory"],
+      "manifestPath": "BetterBags_Camelot.toc",
+      "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/Cidan/BetterBags/commits/v0.9.5",
+        "observedAt": "2026-11-25T21:31:23.619Z"
+      },
+      "release": {
+        "tag": "v0.9.5",
+        "publishedAt": "2026-11-18T02:37:07Z",
+        "assetNames": ["BetterBags-v0.9.5.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/releases?per_page=5",
+          "observedAt": "2026-11-25T21:31:23.285Z"
+        }
+      },
+      "manifest": {
+        "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+        "source": {
+          "url": "https://api.github.com/repositories/716469792/contents/BetterBags_Camelot.toc?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "observedAt": "2026-12-15T18:11:05.985Z"
+        },
+        "value": {
+          "interfaces": [16001],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "LibStub",
+            "Masque",
+            "CallbackHandler-1.0",
+            "Ace3",
+            "LibSharedMedia-3.0",
+            "_DebugLog",
+            "ConsolePort",
+            "Pawn",
+            "WagoAnalytics",
+            "GW2_UI",
+            "ElvUI",
+            "DevTool"
+          ]
+        },
+        "blob": "67a3fed9e7c9b252a8b6ce1ff08fd70c727cf0cc"
+      },
+      "documentation": {
+        "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+        "source": {
+          "url": "https://api.github.com/repositories/716469792/readme?ref=a1116a1a583aaea382335be4a618217c2c9d0e65",
+          "observedAt": "2026-12-15T18:11:06.720Z"
+        },
+        "value": [
+          {
+            "line": 13,
+            "quote": "BetterBags is a bag replacement addon for World of Warcraft, inspired by AdiBags."
+          },
+          {
+            "line": 37,
+            "quote": "The Retail main player bag view with multiple custom categories."
+          },
+          {
+            "line": 62,
+            "quote": "- Items are organized into categories and displayed in a Section Grid."
+          },
+          {
+            "line": 66,
+            "quote": "- Customizable categories that hold items with multiple sorting options that can be pinned and toggled."
+          },
+          {
+            "line": 76,
+            "quote": "- Robust plugin system allows for custom categories, configurations for user fine-tuning and even localization."
+          },
+          {
+            "line": 84,
+            "quote": "BetterBags offers its users a powerful category-based view, which also carry over to the bank."
+          },
+          {
+            "line": 221,
+            "quote": "Categories have a few ways in which they can be configured. All categories can be pinned. Custom categories can be deleted."
+          },
+          {
+            "line": 252,
+            "quote": "Configure Custom Categories in Retail."
+          },
+          {
+            "line": 380,
+            "quote": "BetterBags offers a comprehensive Search option that can be toggled with a keybinding (`BetterBags > Search Bags`)."
+          },
+          {
+            "line": 498,
+            "quote": "BetterBags allows items to be grouped into custom categories. These categories can be manually populated by the user, created by plugins, or created from a search."
+          },
+          {
+            "line": 674,
+            "quote": "BetterBags has a robust plugin system that allows developers to write custom categories."
+          }
+        ],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "026d41c34c9ef54255e3f5a92f14c3a6e8dc69da",
+        "additionalLines": [
+          {
+            "line": 489,
+            "quote": "BetterBags also allows you to turn on a search bar near the top of the bag instead of the floating search box."
+          },
+          {
+            "line": 585,
+            "quote": "Themes are data: a theme describes how each kind of window and element looks, and BetterBags applies it to every bag, bank, dialog, panel, item button, tab, section title, search box and button. Addon authors can write their own; see [`sonata/README.md`](sonata/README.md)."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+        "source": {
+          "url": "https://api.github.com/repositories/716469792/commits/a1116a1a583aaea382335be4a618217c2c9d0e65/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:07.210Z"
+        },
+        "value": {
+          "totalCount": 6,
+          "runs": [
+            {
+              "name": "claude",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224407747/job/134533919772"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224369584/job/134533787419"
+            },
+            {
+              "name": "changelog-preview",
+              "status": "completed",
+              "conclusion": "skipped",
+              "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224349578/job/134533726909"
+            },
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224350229/job/134533725078"
+            },
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224349578/job/134533723986"
+            },
+            {
+              "name": "changelog-generator",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+              "url": "https://github.com/Cidan/BetterBags/actions/runs/44224349578/job/134533723514"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1411699833",
+      "repository": "APGM82/BagsForever",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1411699833",
+        "observedAt": "2026-12-15T18:11:07.681Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "Bags Forever",
+      "categories": ["inventory"],
+      "manifestPath": "BagsForever/BagsForever.toc",
+      "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/APGM82/BagsForever/commits/v1.00",
+        "observedAt": "2026-11-25T21:31:25.269Z"
+      },
+      "release": {
+        "tag": "v1.00",
+        "publishedAt": "2026-10-09T11:10:29Z",
+        "assetNames": ["BagsForever-1.00.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/APGM82/BagsForever/releases?per_page=5",
+          "observedAt": "2026-11-25T21:31:25.010Z"
+        }
+      },
+      "manifest": {
+        "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+        "source": {
+          "url": "https://api.github.com/repositories/1411699833/contents/BagsForever/BagsForever.toc?ref=deaad5a278e455e573a33c483ee81b777812d6c0",
+          "observedAt": "2026-12-15T18:11:07.996Z"
+        },
+        "value": {
+          "interfaces": [16001],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        },
+        "blob": "4e2575bd988395cb0f49e7eface9fa0ad16bfe05"
+      },
+      "documentation": {
+        "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+        "source": {
+          "url": "https://api.github.com/repositories/1411699833/readme?ref=deaad5a278e455e573a33c483ee81b777812d6c0",
+          "observedAt": "2026-12-15T18:11:08.338Z"
+        },
+        "value": [
+          {
+            "line": 3,
+            "quote": "All your bags in one window for World of Warcraft: Forever, with a button to sort them. The game's sort button went missing after a patch and I wanted it back, so I ended up writing the whole bag window."
+          }
+        ],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "c7e07cfa57e0a0c4ddb88499cb4c465edf748b5e",
+        "additionalLines": [
+          {
+            "line": 7,
+            "quote": "Type in the search box and everything that doesn't match fades out. It looks at the name, the type, the slot and the quality."
+          },
+          {
+            "line": 15,
+            "quote": "At a vendor it sells your junk and tells you how much you got. It can repair your gear too, but that's off until you turn it on."
+          },
+          {
+            "line": 17,
+            "quote": "The bank looks the same, with its own search box, sort button and row of bank bags. The + at the end of that row buys another bag slot. The game only lets its own buttons buy them, so the + clicks the bank's buy button for you and the game asks you to confirm."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "deaad5a278e455e573a33c483ee81b777812d6c0",
+        "source": {
+          "url": "https://api.github.com/repositories/1411699833/commits/deaad5a278e455e573a33c483ee81b777812d6c0/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:08.713Z"
+        },
+        "value": {
+          "totalCount": 0,
+          "runs": []
+        }
+      }
+    },
+    {
+      "addonId": "github:1379284941",
+      "repository": "ajkatz/AKForeverBags",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1379284941",
+        "observedAt": "2026-12-15T18:11:09.146Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "AKForeverBags",
+      "categories": ["inventory"],
+      "manifestPath": "AKForeverBags.toc",
+      "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/ajkatz/AKForeverBags/commits/v0.5.1",
+        "observedAt": "2026-11-25T21:31:26.679Z"
+      },
+      "release": {
+        "tag": "v0.5.1",
+        "publishedAt": "2026-11-13T21:10:52Z",
+        "assetNames": ["AKForeverBags-v0.5.1-forever.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/ajkatz/AKForeverBags/releases?per_page=5",
+          "observedAt": "2026-11-25T21:31:26.414Z"
+        }
+      },
+      "manifest": {
+        "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+        "source": {
+          "url": "https://api.github.com/repositories/1379284941/contents/AKForeverBags.toc?ref=bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "observedAt": "2026-12-15T18:11:09.502Z"
+        },
+        "value": {
+          "interfaces": [16001],
+          "requiredDependencies": [],
+          "optionalDependencies": ["AKForeverBags_SavedState"]
+        },
+        "blob": "34b24811d4e7d296b3f5379bf35bd4c7187dd2d8"
+      },
+      "documentation": {
+        "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+        "source": {
+          "url": "https://api.github.com/repositories/1379284941/readme?ref=bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+          "observedAt": "2026-12-15T18:11:10.162Z"
+        },
+        "value": [
+          {
+            "line": 44,
+            "quote": "Forever has a reagent bag slot - but Blizzard's combined bag view only takes the backpack and bags 1-4"
+          },
+          {
+            "line": 148,
+            "quote": "Blizzard's bag bar (`BagsBar`, bottom right next to the micro menu); the combined bag window has no bag slots"
+          },
+          {
+            "line": 152,
+            "quote": "swap a bag. So the bar is **docked**: made a child of the combined bag window, hanging under its right end,"
+          },
+          {
+            "line": 181,
+            "quote": "Blizzard's combined bag window has a sort button at its top right, next to the search box. (On client builds"
+          }
+        ],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "8ceb311845851f9c33b2ac2448d494a68de588f8",
+        "additionalLines": [
+          {
+            "line": 149,
+            "quote": "of its own (its header is search box + sort button; Blizzard's `GamepadBagBar` lives in that header, but only"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+        "source": {
+          "url": "https://api.github.com/repositories/1379284941/commits/bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:10.640Z"
+        },
+        "value": {
+          "totalCount": 5,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+              "url": "https://github.com/ajkatz/AKForeverBags/actions/runs/43508297314/job/132171708489"
+            },
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+              "url": "https://github.com/ajkatz/AKForeverBags/actions/runs/43508297314/job/132171588273"
+            },
+            {
+              "name": "announce / announce",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+              "url": "https://github.com/ajkatz/AKForeverBags/actions/runs/43508294320/job/132171578682"
+            },
+            {
+              "name": "test",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+              "url": "https://github.com/ajkatz/AKForeverBags/actions/runs/43508293049/job/132171573869"
+            },
+            {
+              "name": "package",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+              "url": "https://github.com/ajkatz/AKForeverBags/actions/runs/43508293048/job/132171573482"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1448404926",
+      "repository": "Shweep8/bagsmith",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1448404926",
+        "observedAt": "2026-12-15T18:11:11.118Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "BagSmith",
+      "categories": ["inventory"],
+      "manifestPath": "BagSmith/BagSmith.toc",
+      "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/Shweep8/bagsmith/commits/v1.12.1",
+        "observedAt": "2026-11-29T16:21:51.626Z"
+      },
+      "release": {
+        "tag": "v1.12.1",
+        "publishedAt": "2026-11-29T13:14:43Z",
+        "assetNames": ["BagSmith-1.12.1.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/Shweep8/bagsmith/releases?per_page=5",
+          "observedAt": "2026-11-29T16:21:31.108Z"
+        }
+      },
+      "manifest": {
+        "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+        "source": {
+          "url": "https://api.github.com/repositories/1448404926/contents/BagSmith/BagSmith.toc?ref=e9420c7d55f431a6420e6628de110397fd274dcf",
+          "observedAt": "2026-12-15T18:11:11.551Z"
+        },
+        "value": {
+          "interfaces": [16001],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Pawn",
+            "Auctionator",
+            "Blackthornes_TS",
+            "ItemTree"
+          ]
+        },
+        "blob": "d9b705510e4394664277ceb1c298056496ccd344"
+      },
+      "documentation": {
+        "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+        "source": {
+          "url": "https://api.github.com/repositories/1448404926/readme?ref=e9420c7d55f431a6420e6628de110397fd274dcf",
+          "observedAt": "2026-12-15T18:11:12.105Z"
+        },
+        "value": [
+          {
+            "line": 7,
+            "quote": "BagSmith replaces the game's bags with one window you can arrange your way: everything in a list or a grid of"
+          },
+          {
+            "line": 17,
+            "quote": "- **Sections:** items grouped by type, by bag, or all together; sections of your own that you fill by hand or"
+          }
+        ],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "36b55b7f4e006d802ba7f4d563debf2944f80a2f",
+        "additionalLines": [
+          {
+            "line": 8,
+            "quote": "icons, sorted into sections, searchable, with your bank and your other characters' bags a click away."
+          },
+          {
+            "line": 23,
+            "quote": "- **Helpers:** marking and selling junk, a Disenchant Helper for enchanters with Results for what your disenchants"
+          }
+        ]
+      },
+      "checks": {
+        "revision": "e9420c7d55f431a6420e6628de110397fd274dcf",
+        "source": {
+          "url": "https://api.github.com/repositories/1448404926/commits/e9420c7d55f431a6420e6628de110397fd274dcf/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:12.550Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "suite",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "e9420c7d55f431a6420e6628de110397fd274dcf",
+              "url": "https://github.com/Shweep8/bagsmith/actions/runs/46266003247/job/141356004805"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:77284675",
+      "repository": "gsnerf/Baud-Bag",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/77284675",
+        "observedAt": "2026-12-15T18:11:12.996Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "Baud Bag",
+      "categories": ["inventory"],
+      "manifestPath": "BaudBag.toc",
+      "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/gsnerf/Baud-Bag/commits/v12.1.5.1",
+        "observedAt": "2026-11-29T16:21:51.578Z"
+      },
+      "release": {
+        "tag": "v12.1.5.1",
+        "publishedAt": "2026-11-13T20:41:26Z",
+        "assetNames": ["BaudBag-v12.1.5.1.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/gsnerf/Baud-Bag/releases?per_page=5",
+          "observedAt": "2026-11-29T16:21:31.202Z"
+        }
+      },
+      "manifest": {
+        "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+        "source": {
+          "url": "https://api.github.com/repositories/77284675/contents/BaudBag.toc?ref=ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "observedAt": "2026-12-15T18:11:13.390Z"
+        },
+        "value": {
+          "interfaces": [120105, 11509, 20506, 38002, 50504, 16001],
+          "requiredDependencies": [],
+          "optionalDependencies": ["CaedronWardrobe", "Masque", "Pawn"]
+        },
+        "blob": "edfb5fafb081a2d3c766c31e59810f87e1cc69f0"
+      },
+      "documentation": {
+        "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+        "source": {
+          "url": "https://api.github.com/repositories/77284675/readme?ref=ea7474fc86b1e3552273ed5248882805c4a990dc",
+          "observedAt": "2026-12-15T18:11:13.888Z"
+        },
+        "value": null,
+        "methodVersion": "grounded-facts-v3"
+      },
+      "checks": {
+        "revision": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+        "source": {
+          "url": "https://api.github.com/repositories/77284675/commits/ea7474fc86b1e3552273ed5248882805c4a990dc/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:14.442Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+              "url": "https://github.com/gsnerf/Baud-Bag/actions/runs/43503846084/job/132156245872"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:220860568",
+      "repository": "doadin/Baggins",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/220860568",
+        "observedAt": "2026-12-15T18:11:14.930Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "Baggins",
+      "categories": ["inventory"],
+      "manifestPath": "Baggins.toc",
+      "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/doadin/Baggins/commits/v6.0.0",
+        "observedAt": "2026-11-29T16:21:51.734Z"
+      },
+      "release": {
+        "tag": "v6.0.0",
+        "publishedAt": "2026-11-20T10:07:25Z",
+        "assetNames": [
+          "Baggins-v6.0.0-bcc.zip",
+          "Baggins-v6.0.0-cata.zip",
+          "Baggins-v6.0.0-classic.zip",
+          "Baggins-v6.0.0-forever.zip",
+          "Baggins-v6.0.0-mists.zip",
+          "Baggins-v6.0.0-wrath.zip",
+          "Baggins-v6.0.0.zip"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/doadin/Baggins/releases?per_page=5",
+          "observedAt": "2026-11-29T16:21:31.319Z"
+        }
+      },
+      "manifest": {
+        "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+        "source": {
+          "url": "https://api.github.com/repositories/220860568/contents/Baggins.toc?ref=8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "observedAt": "2026-12-15T18:11:15.324Z"
+        },
+        "value": {
+          "interfaces": [120105, 16001],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Ace3",
+            "LibQTip-1.0",
+            "LibBagUtils-1.0",
+            "LibPeriodicTable-3.1",
+            "LibDBIcon-1.0",
+            "LibItemUpgradeInfo-1.0",
+            "LibSharedMedia-3.0",
+            "Scrap"
+          ]
+        },
+        "blob": "59e0809e1e258ac535214dfea867e5297728cdea"
+      },
+      "documentation": {
+        "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+        "source": {
+          "url": "https://api.github.com/repositories/220860568/readme?ref=8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+          "observedAt": "2026-12-15T18:11:15.787Z"
+        },
+        "value": [],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "a90dfc72f2d6c6e22288daa805e9de3763f4a5b8",
+        "additionalLines": []
+      },
+      "checks": {
+        "revision": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+        "source": {
+          "url": "https://api.github.com/repositories/220860568/commits/8e0e06df63704b9e42afb7bf1624882c8ce37f8f/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:16.206Z"
+        },
+        "value": {
+          "totalCount": 2,
+          "runs": [
+            {
+              "name": "build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+              "url": "https://github.com/doadin/Baggins/actions/runs/44716351479/job/136220629975"
+            },
+            {
+              "name": "build",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+              "url": "https://github.com/doadin/Baggins/actions/runs/44714997637/job/136215994655"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1411053455",
+      "repository": "Bleakfiber/BleakfibersBags-Forever",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1411053455",
+        "observedAt": "2026-12-15T18:11:16.647Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "Bleakfiber’s Bags",
+      "categories": ["inventory"],
+      "manifestPath": "BleakfibersBags-Forever/BleakfibersBags-Forever.toc",
+      "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever/commits/v1.4.0",
+        "observedAt": "2026-11-29T16:21:51.541Z"
+      },
+      "release": {
+        "tag": "v1.4.0",
+        "publishedAt": "2026-10-08T23:46:36Z",
+        "assetNames": ["BleakfibersBags-Forever.1.4.0.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever/releases?per_page=5",
+          "observedAt": "2026-11-29T16:21:31.187Z"
+        }
+      },
+      "manifest": {
+        "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+        "source": {
+          "url": "https://api.github.com/repositories/1411053455/contents/BleakfibersBags-Forever/BleakfibersBags-Forever.toc?ref=b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "observedAt": "2026-12-15T18:11:17.137Z"
+        },
+        "value": {
+          "interfaces": [16001],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "LibStub",
+            "CallbackHandler-1.0",
+            "Ace3",
+            "LibSharedMedia-3.0",
+            "BleakfibersAddonConfigForever"
+          ]
+        },
+        "blob": "262d1be9436ec753b3d04766cf676c558e46fc5e"
+      },
+      "documentation": {
+        "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+        "source": {
+          "url": "https://api.github.com/repositories/1411053455/readme?ref=b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "observedAt": "2026-12-15T18:11:17.642Z"
+        },
+        "value": [
+          {
+            "line": 43,
+            "quote": "* **Unified Bags & Bank**: Replaces fragmented default bag and bank frames with matching Dark Slate & Gold container windows that open side-by-side cleanly."
+          }
+        ],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "9fbcb74729713c5784bdf0c539a6805efd8b17f0",
+        "additionalLines": [
+          {
+            "line": 49,
+            "quote": "* **Instant Keystroke Search**: Dims non-matching items in real time as you type, making locating target items instantaneous."
+          },
+          {
+            "line": 50,
+            "quote": "* **Merchant Automation**: Automatically sells vendor junk and repairs equipment upon opening a merchant window (with Shift-key safety bypass)."
+          },
+          {
+            "line": 93,
+            "quote": "Type any keyword into the integrated header search box to instantly highlight items matching your query. Non-matching items are smoothly dimmed to 20% opacity, allowing target items to stand out prominently without hiding your inventory layout."
+          },
+          {
+            "line": 103,
+            "quote": "- **Auto-Sell Junk**: Instantly liquidates all grey Poor-quality items, outputting total items sold and earnings in chat."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "b1e5e07c397c702205edb9e5b025b1911a99fcee",
+        "source": {
+          "url": "https://api.github.com/repositories/1411053455/commits/b1e5e07c397c702205edb9e5b025b1911a99fcee/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:18.302Z"
+        },
+        "value": {
+          "totalCount": 0,
+          "runs": []
+        }
+      }
+    },
+    {
+      "addonId": "github:1351558104",
+      "repository": "bdotqw/Warpee",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1351558104",
+        "observedAt": "2026-12-15T18:11:18.781Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "Warpee",
+      "categories": ["inventory"],
+      "manifestPath": "Warpee.toc",
+      "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/bdotqw/Warpee/commits/v14.3",
+        "observedAt": "2026-11-29T16:21:51.830Z"
+      },
+      "release": {
+        "tag": "v14.3",
+        "publishedAt": "2026-11-27T12:31:19Z",
+        "assetNames": ["Warpee-v14.3.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/bdotqw/Warpee/releases?per_page=5",
+          "observedAt": "2026-11-29T16:21:31.147Z"
+        }
+      },
+      "manifest": {
+        "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+        "source": {
+          "url": "https://api.github.com/repositories/1351558104/contents/Warpee.toc?ref=dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "observedAt": "2026-12-15T18:11:19.095Z"
+        },
+        "value": {
+          "interfaces": [120105, 16001],
+          "requiredDependencies": [],
+          "optionalDependencies": []
+        },
+        "blob": "dc9eac6c7834027ae5a49ccbf412a97afc51e7f1"
+      },
+      "documentation": {
+        "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+        "source": {
+          "url": "https://api.github.com/repositories/1351558104/readme?ref=dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+          "observedAt": "2026-12-15T18:11:19.566Z"
+        },
+        "value": [
+          {
+            "line": 11,
+            "quote": "- **Bags in one window**, the character bank and the Warband bank as tabs in a second one."
+          },
+          {
+            "line": 12,
+            "quote": "- **Category view** for the bags and the bank: items grouped into sections by a search each, sections gathered into named bands you fold and reorder, or the plain grid when you want it."
+          }
+        ],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "b17d2e87367eac3963e7f52d5daca26e35803e62",
+        "additionalLines": [
+          {
+            "line": 20,
+            "quote": "- **Vendor sell** in one click: item level range in the options, grey junk, old consumables and raid loot optional, with guards for old runes, alchemist stones and fishing gear; BoE, warbound, enchanted and socketed gear stay in the bags. Alt + LMB marks an item for the next visit, and the same again locks it."
+          },
+          {
+            "line": 22,
+            "quote": "- **Search filters** by quality, slot, item type, expansion and item level, in every interface language below."
+          }
+        ]
+      },
+      "checks": {
+        "revision": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+        "source": {
+          "url": "https://api.github.com/repositories/1351558104/commits/dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:20.045Z"
+        },
+        "value": {
+          "totalCount": 1,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+              "url": "https://github.com/bdotqw/Warpee/actions/runs/45999294852/job/140506522134"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addonId": "github:1432516620",
+      "repository": "SeanShaffer88/Rummage",
+      "repositorySource": {
+        "url": "https://api.github.com/repositories/1432516620",
+        "observedAt": "2026-12-15T18:11:20.555Z"
+      },
+      "repositoryVisibility": "public",
+      "stableRepositoryPaths": true,
+      "name": "Rummage",
+      "categories": ["inventory"],
+      "manifestPath": "Rummage/Rummage.toc",
+      "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+      "revisionSource": {
+        "url": "https://api.github.com/repos/SeanShaffer88/Rummage/commits/v1.14.0",
+        "observedAt": "2026-11-29T16:21:51.857Z"
+      },
+      "release": {
+        "tag": "v1.14.0",
+        "publishedAt": "2026-11-27T13:58:29Z",
+        "assetNames": ["Rummage-1.14.0.zip"],
+        "source": {
+          "url": "https://api.github.com/repos/SeanShaffer88/Rummage/releases?per_page=5",
+          "observedAt": "2026-11-29T16:21:31.172Z"
+        }
+      },
+      "manifest": {
+        "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+        "source": {
+          "url": "https://api.github.com/repositories/1432516620/contents/Rummage/Rummage.toc?ref=fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "observedAt": "2026-12-15T18:11:20.963Z"
+        },
+        "value": {
+          "interfaces": [16001],
+          "requiredDependencies": [],
+          "optionalDependencies": [
+            "Scrap",
+            "Auctionator",
+            "TradeSkillMaster",
+            "Pawn",
+            "CanIMogIt",
+            "Syndicator",
+            "ElvUI",
+            "EllesmereUI",
+            "GW2_UI",
+            "Tukui",
+            "NDui",
+            "LibSharedMedia-3.0",
+            "LibDBIcon-1.0"
+          ]
+        },
+        "blob": "8a7dffd67fe423d3a45b8ade6247c0abba0295c2"
+      },
+      "documentation": {
+        "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+        "source": {
+          "url": "https://api.github.com/repositories/1432516620/readme?ref=fd72880c13eaabf31565829788cbce8afd17c4c3",
+          "observedAt": "2026-12-15T18:11:21.495Z"
+        },
+        "value": [],
+        "methodVersion": "grounded-facts-v3",
+        "blob": "6639985ff43a1566819ccfb57d088890448dbe18",
+        "additionalLines": []
+      },
+      "checks": {
+        "revision": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+        "source": {
+          "url": "https://api.github.com/repositories/1432516620/commits/fd72880c13eaabf31565829788cbce8afd17c4c3/check-runs?per_page=100",
+          "observedAt": "2026-12-15T18:11:21.957Z"
+        },
+        "value": {
+          "totalCount": 2,
+          "runs": [
+            {
+              "name": "release",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+              "url": "https://github.com/SeanShaffer88/Rummage/actions/runs/46011685148/job/140548516038"
+            },
+            {
+              "name": "gate",
+              "status": "completed",
+              "conclusion": "success",
+              "headSha": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+              "url": "https://github.com/SeanShaffer88/Rummage/actions/runs/46011659442/job/140548428057"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "jobs": {
+    "https://github.com/Cidan/BetterBags/actions/runs/44224369584/job/134533787419": {
+      "url": "https://api.github.com/repositories/716469792/actions/jobs/134533787419",
+      "observedAt": "2026-12-15T18:11:28.804Z",
+      "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+      "successfulSteps": [
+        "Set up job",
+        "Clone project",
+        "Set up Go",
+        "Check out the stored changelogs",
+        "Write the changelog",
+        "Save the stored changelogs",
+        "Package and release",
+        "Post Set up Go",
+        "Post Clone project",
+        "Complete job"
+      ]
+    },
+    "https://github.com/Cidan/BetterBags/actions/runs/44224350229/job/134533725078": {
+      "url": "https://api.github.com/repositories/716469792/actions/jobs/134533725078",
+      "observedAt": "2026-12-15T18:11:29.338Z",
+      "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+      "successfulSteps": [
+        "Set up job",
+        "Clone project",
+        "Set up Go",
+        "Check out the stored changelogs",
+        "Write the changelog",
+        "Save the stored changelogs",
+        "Package and release",
+        "Post Set up Go",
+        "Post Clone project",
+        "Complete job"
+      ]
+    },
+    "https://github.com/Cidan/BetterBags/actions/runs/44224349578/job/134533723986": {
+      "url": "https://api.github.com/repositories/716469792/actions/jobs/134533723986",
+      "observedAt": "2026-12-15T18:11:29.949Z",
+      "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Install SVN",
+        "Cache addon dependencies",
+        "Install addon dependencies",
+        "Install Lua",
+        "Install LuaRocks",
+        "Install busted",
+        "Run tests",
+        "Post Cache addon dependencies",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    },
+    "https://github.com/Cidan/BetterBags/actions/runs/44224349578/job/134533723514": {
+      "url": "https://api.github.com/repositories/716469792/actions/jobs/134533723514",
+      "observedAt": "2026-12-15T18:11:30.612Z",
+      "headSha": "a1116a1a583aaea382335be4a618217c2c9d0e65",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Set up Go",
+        "Test the changelog generator",
+        "Post Set up Go",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    },
+    "https://github.com/ajkatz/AKForeverBags/actions/runs/43508297314/job/132171708489": {
+      "url": "https://api.github.com/repositories/1379284941/actions/jobs/132171708489",
+      "observedAt": "2026-12-15T18:11:31.196Z",
+      "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v7",
+        "Run BigWigsMods/packager@v2",
+        "Post Run actions/checkout@v7",
+        "Complete job"
+      ]
+    },
+    "https://github.com/ajkatz/AKForeverBags/actions/runs/43508297314/job/132171588273": {
+      "url": "https://api.github.com/repositories/1379284941/actions/jobs/132171588273",
+      "observedAt": "2026-12-15T18:11:31.663Z",
+      "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v7",
+        "Install Lua 5.4",
+        "Scenario tests",
+        "Post Run actions/checkout@v7",
+        "Complete job"
+      ]
+    },
+    "https://github.com/ajkatz/AKForeverBags/actions/runs/43508294320/job/132171578682": {
+      "url": "https://api.github.com/repositories/1379284941/actions/jobs/132171578682",
+      "observedAt": "2026-12-15T18:11:32.239Z",
+      "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+      "successfulSteps": [
+        "Set up job",
+        "Check out the project (full history, for the feature-registry diff)",
+        "Check out the announcer",
+        "Set up Node",
+        "Install announcer dependencies",
+        "Summarize and announce",
+        "Post Set up Node",
+        "Post Check out the announcer",
+        "Post Check out the project (full history, for the feature-registry diff)",
+        "Complete job"
+      ]
+    },
+    "https://github.com/ajkatz/AKForeverBags/actions/runs/43508293049/job/132171573869": {
+      "url": "https://api.github.com/repositories/1379284941/actions/jobs/132171573869",
+      "observedAt": "2026-12-15T18:11:32.806Z",
+      "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v7",
+        "Install Lua 5.4",
+        "Scenario tests",
+        "Post Run actions/checkout@v7",
+        "Complete job"
+      ]
+    },
+    "https://github.com/ajkatz/AKForeverBags/actions/runs/43508293048/job/132171573482": {
+      "url": "https://api.github.com/repositories/1379284941/actions/jobs/132171573482",
+      "observedAt": "2026-12-15T18:11:33.456Z",
+      "headSha": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v7",
+        "Run BigWigsMods/packager@v2",
+        "What players would get",
+        "Run actions/upload-artifact@v7",
+        "Post Run actions/checkout@v7",
+        "Complete job"
+      ]
+    },
+    "https://github.com/Shweep8/bagsmith/actions/runs/46266003247/job/141356004805": {
+      "url": "https://api.github.com/repositories/1448404926/actions/jobs/141356004805",
+      "observedAt": "2026-12-15T18:11:34.051Z",
+      "headSha": "e9420c7d55f431a6420e6628de110397fd274dcf",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Run actions/setup-python@v5",
+        "Install lupa (Lua 5.1 for Python)",
+        "Run the suite",
+        "Post Run actions/setup-python@v5",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    },
+    "https://github.com/gsnerf/Baud-Bag/actions/runs/43503846084/job/132156245872": {
+      "url": "https://api.github.com/repositories/77284675/actions/jobs/132156245872",
+      "observedAt": "2026-12-15T18:11:34.642Z",
+      "headSha": "ea7474fc86b1e3552273ed5248882805c4a990dc",
+      "successfulSteps": [
+        "Set up job",
+        "Clone project",
+        "Package and release",
+        "Post Clone project",
+        "Complete job"
+      ]
+    },
+    "https://github.com/doadin/Baggins/actions/runs/44716351479/job/136220629975": {
+      "url": "https://api.github.com/repositories/220860568/actions/jobs/136220629975",
+      "observedAt": "2026-12-15T18:11:35.216Z",
+      "headSha": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+      "successfulSteps": [
+        "Set up job",
+        "Checkout addon",
+        "Package Retail",
+        "Package Classic",
+        "Package BC Classic",
+        "Package Wrath Classic",
+        "Package Cata Classic",
+        "Package MoP Classic",
+        "Package Forever",
+        "Post Checkout addon",
+        "Complete job"
+      ]
+    },
+    "https://github.com/doadin/Baggins/actions/runs/44714997637/job/136215994655": {
+      "url": "https://api.github.com/repositories/220860568/actions/jobs/136215994655",
+      "observedAt": "2026-12-15T18:11:35.801Z",
+      "headSha": "8e0e06df63704b9e42afb7bf1624882c8ce37f8f",
+      "successfulSteps": [
+        "Set up job",
+        "Checkout addon",
+        "Run luacheck",
+        "Post Checkout addon",
+        "Complete job"
+      ]
+    },
+    "https://github.com/bdotqw/Warpee/actions/runs/45999294852/job/140506522134": {
+      "url": "https://api.github.com/repositories/1351558104/actions/jobs/140506522134",
+      "observedAt": "2026-12-15T18:11:36.353Z",
+      "headSha": "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Package and release",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    },
+    "https://github.com/SeanShaffer88/Rummage/actions/runs/46011685148/job/140548516038": {
+      "url": "https://api.github.com/repositories/1432516620/actions/jobs/140548516038",
+      "observedAt": "2026-12-15T18:11:36.934Z",
+      "headSha": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Run actions/setup-python@v5",
+        "Run pip install lupa",
+        "Run python3 -I tools/check.py",
+        "Publication helper tests (fake API only)",
+        "Tag must match the TOC version",
+        "Run sh tools/package.sh",
+        "Verify or publish missing release assets",
+        "Post Run actions/setup-python@v5",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    },
+    "https://github.com/SeanShaffer88/Rummage/actions/runs/46011659442/job/140548428057": {
+      "url": "https://api.github.com/repositories/1432516620/actions/jobs/140548428057",
+      "observedAt": "2026-12-15T18:11:37.524Z",
+      "headSha": "fd72880c13eaabf31565829788cbce8afd17c4c3",
+      "successfulSteps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Run actions/setup-python@v5",
+        "Run pip install lupa",
+        "Gate (compile, TOC lint, headers, tests)",
+        "Publication helper tests (fake API only)",
+        "Package (dry run)",
+        "Post Run actions/setup-python@v5",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    }
+  }
+}

@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { evaluateBags } from "./bag-assessment.mjs";
 import { refreshGroundedEvidence } from "./refresh-grounded.mjs";
 import { publicGroundedIds } from "./public-assessments.mjs";
 import behaviorProjects from "../evidence/behavior-projects.json" with { type: "json" };
@@ -1022,4 +1023,81 @@ it("checks reviewed paths in large complete trees without guessing a new manifes
   ).toMatch(/incomplete/);
   tree[10_000] = blob(path, "120000");
   expect(selectManifest(data, sha, path).reason).toMatch(/bound/);
+});
+
+it("replays the offline bag trial across weekly queue checks without a project profile", async () => {
+  const state = await prepare([project(777, { categories: ["inventory"] })], {
+    ...pilot,
+    entries: [],
+  });
+  const week = 7 * 86_400_000;
+  const run = async (index, version, conflict = false) => {
+    const now = due + index * week;
+    const { request } = provider(now, {
+      777: version ? "normal" : "missing-release",
+    });
+    const revision = shaFor(version);
+    const url = `https://github.com/owner/addon-777/actions/runs/1/job/${version}`;
+    const result = await assessDiscoveredPublished({
+      ...state,
+      now: () => now,
+      request: async (path, optional) => {
+        const response = await request(path, optional);
+        if (path.endsWith("/releases/latest") && version)
+          response.value.tag_name = "v" + version;
+        if (path.includes("/commits/") && !path.includes("/check-runs"))
+          response.value.sha = revision;
+        if (path.includes("/readme?"))
+          response.value.content = Buffer.from(
+            "Unified bags with custom categories. Search bags by name.",
+          ).toString("base64");
+        if (path.includes("/check-runs")) {
+          const check = {
+            name: "build",
+            head_sha: revision,
+            status: "completed",
+            conclusion: "success",
+            html_url: url,
+          };
+          const runs = conflict
+            ? [check, { ...check, conclusion: "failure" }]
+            : [check];
+          response.value = { total_count: runs.length, check_runs: runs };
+        }
+        return response;
+      },
+    });
+    const snapshot = await json(join(state.directory, result.snapshot));
+    // Job details are a separate offline input. Never change the queue's saved evidence.
+    const trial = evaluateBags({
+      ...snapshot,
+      jobs: {
+        [url]: {
+          url: `https://api.github.com/repositories/777/actions/jobs/${version}`,
+          observedAt: checkedAt,
+          headSha: revision,
+          successfulSteps: ["Package and release"],
+        },
+      },
+    });
+    return { result, trial };
+  };
+  const first = await run(0, 1);
+  expect(first.trial[0]).toMatchObject({
+    revision: shaFor(1),
+    ratings: { scope: 2, releaseVerification: 1 },
+    topics: { score: 75 },
+  });
+  expect(first.trial[0].score).toBeCloseTo(160 / 3);
+  const repeat = await run(1, 1);
+  expect(repeat.result).toMatchObject({ unchanged: 1, requests: 3 });
+  expect(repeat.trial).toEqual(first.trial);
+  const changed = await run(2, 2, true);
+  expect(changed.trial[0]).toMatchObject({
+    revision: shaFor(2),
+    score: null,
+    ratings: { releaseVerification: null },
+  });
+  expect((await run(3, 0)).trial).toEqual([]);
+  expect((await run(4, 3)).trial[0].score).toBeCloseTo(160 / 3);
 });
