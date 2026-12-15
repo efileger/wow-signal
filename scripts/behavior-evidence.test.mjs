@@ -190,6 +190,16 @@ describe("independent simulated evidence", () => {
         [{ ...pin, ...changes }],
       )[run.addonId].status;
     expect(replay({})).toBe("partial");
+    const zip = release.assets[0];
+    const observed = (id) =>
+      replay({
+        release: {
+          ...pin.release,
+          zipAssets: { value: [{ name: zip.name, id }] },
+        },
+      });
+    expect(observed(zip.id)).toBe("partial");
+    expect(observed(zip.id + 1)).toBe("stale");
     expect(
       replay({ release: { ...pin.release, assetNames: ["Replaced.zip"] } }),
     ).toBe("stale");
@@ -276,6 +286,26 @@ describe("independent simulated evidence", () => {
       ])[project.id].status;
     const assetNames = ["Tidy-v0.3.5-forever.zip"];
     expect(fromPin({ tag: tested.release, assetNames })).toBe("partial");
+    const observed = (id) =>
+      fromPin({
+        tag: tested.release,
+        assetNames,
+        zipAssets: { value: [{ name: assetNames[0], id }] },
+      });
+    expect(observed(tested.assetId)).toBe("partial");
+    expect(observed(tested.assetId + 1)).toBe("stale");
+    expect(
+      fromPin({
+        tag: tested.release,
+        assetNames: ["Other.zip", ...assetNames],
+        zipAssets: {
+          value: [
+            { name: "Other.zip", id: tested.assetId },
+            { name: assetNames[0], id: tested.assetId + 1 },
+          ],
+        },
+      }),
+    ).toBe("stale");
     expect(fromPin({ tag: "retag", assetNames })).toBe("stale");
     expect(fromPin({ tag: tested.release, assetNames: ["new.zip"] })).toBe(
       "stale",

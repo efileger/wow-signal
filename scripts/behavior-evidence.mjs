@@ -55,6 +55,20 @@ function summarize(runs) {
   return "passed";
 }
 
+// Older grounded reports retain only names. Require the same ZIP ID too
+// whenever the daily collector has observed it.
+function matchesGroundedZip(release, name, id) {
+  return (
+    Array.isArray(release?.assetNames) &&
+    release.assetNames.includes(name) &&
+    (release.zipAssets === undefined ||
+      (Array.isArray(release.zipAssets?.value) &&
+        release.zipAssets.value.some(
+          (zip) => zip?.name === name && zip.id === id,
+        )))
+  );
+}
+
 // Legacy revision-only records have no package claim. For packaged runs
 // compare the actual tested asset, ignoring changing counts and timestamps.
 function matchesPackage(run, target) {
@@ -85,13 +99,8 @@ function matchesPackage(run, target) {
   )
     return false;
 
-  // Supplemental assessments retain ZIP names, not GitHub asset IDs.
   if (!revision)
-    return (
-      !!probe &&
-      Array.isArray(release.assetNames) &&
-      release.assetNames.includes(probe.archive)
-    );
+    return !!probe && matchesGroundedZip(release, probe.archive, probe.assetId);
 
   // Original launch runs predate assetId. The matching snapshot pins a
   // single ZIP even after the probe manifest advances to a newer release.
@@ -120,8 +129,7 @@ function matchesPackage(run, target) {
         (name ? a.name === name : /\.zip$/i.test(a.name)) &&
         (!pin ||
           (pin.release?.tag === run.release &&
-            Array.isArray(pin.release.assetNames) &&
-            pin.release.assetNames.includes(a.name))),
+            matchesGroundedZip(pin.release, a.name, a.id))),
     )
   );
 }
