@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { loadDiscoveryCatalog } from "../apps/web/src/lib/discovery-catalog.ts";
 import { evaluateBags } from "./bag-assessment.mjs";
 import { refreshGroundedEvidence } from "./refresh-grounded.mjs";
 import { publicGroundedIds } from "./public-assessments.mjs";
@@ -759,6 +760,183 @@ it("rechecks only v2 pins affected by the v3 rules when due", async () => {
   expect(next.entries[2].documentation.methodVersion).toBe("grounded-facts-v3");
   expect(next.entries[1]).toEqual(previous.entries[1]);
   expect(next.entries[3]).toEqual(previous.entries[3]);
+});
+
+const publish = {
+  name: "publish",
+  head_sha: shaFor(540),
+  html_url: "https://github.com/owner/addon-540/actions/runs/10/job/20",
+  status: "waiting",
+  conclusion: null,
+};
+const completed = { ...publish, status: "completed", conclusion: "success" };
+const sample = (...check_runs) => ({
+  total_count: check_runs.length,
+  check_runs,
+});
+
+async function queuedJob({
+  missingReadme = false,
+  initialChecks = sample(publish),
+} = {}) {
+  const discovery = discoveryOf([project(540)]);
+  const state = await prepare(discovery.projects, { ...pilot, entries: [] });
+  const run = (week, checks) => {
+    const now = due + week * 7 * 86_400_000;
+    const { request } = provider(
+      now,
+      missingReadme && !week ? { 540: "no-readme" } : {},
+    );
+    return assessDiscoveredPublished({
+      ...state,
+      now: () => now,
+      request: async (path, optional) => {
+        const response = await request(path, optional);
+        if (path.includes("/check-runs")) {
+          if (checks instanceof Error) throw checks;
+          response.value = checks;
+        }
+        return response;
+      },
+    });
+  };
+  const read = async () =>
+    json(join(state.directory, (await json(state.pointer)).snapshot));
+  const card = (snapshot) =>
+    loadDiscoveryCatalog(discovery, snapshot).entries.find(
+      (e) => e.id === "github:540",
+    );
+  const first = await run(0, initialChecks);
+  expect(first.requests).toBe(7);
+  const initial = await read();
+  expect(
+    assessGroundedEvidence(initial).assessments[0].engineering.verification
+      .status,
+  ).toBe("incomplete");
+  return { run, read, card, initial };
+}
+
+it.each([
+  ["success", "passed"],
+  ["failure", "failed"],
+])(
+  "rechecks only unfinished jobs at the same release and reports %s without changing scores",
+  async (conclusion, status) => {
+    const { run, read, card, initial } = await queuedJob();
+    const result = await run(1, sample({ ...completed, conclusion }));
+    expect(result).toMatchObject({ requests: 4, collected: 1, assessed: 1 });
+    const updated = await read();
+    const before = initial.entries[0];
+    const after = updated.entries[0];
+    expect({ ...after, checks: before.checks }).toEqual(before);
+    expect(card(updated).scores).toEqual(card(initial).scores);
+    expect(card(updated).grounded.engineering.verification).toMatchObject({
+      status,
+      source: { url: before.checks.source.url, observedAt: result.lastBatchAt },
+      observedRuns: [
+        {
+          name: "publish",
+          conclusion,
+          headSha: before.revision,
+          url: publish.html_url,
+        },
+      ],
+    });
+    expect(
+      assessGroundedEvidence(updated, assessGroundedEvidence(updated)).reused,
+    ).toBe(1);
+    expect((await run(1)).requests).toBe(0);
+    expect(await run(2)).toMatchObject({
+      requests: 3,
+      unchanged: 1,
+      reused: 1,
+    });
+  },
+);
+
+it("keeps unresolved check evidence and dates until the same job can be verified", async () => {
+  const { run, read, initial } = await queuedJob();
+  await expect(run(1, new Error("HTTP 503"))).rejects.toThrow(/503/);
+  await expect(
+    run(1, { total_count: 0, check_runs: [completed] }),
+  ).rejects.toThrow(/Invalid check run/);
+  expect(await read()).toEqual(initial);
+  let week = 1;
+  for (const unavailable of [
+    null,
+    sample(),
+    sample(publish),
+    { ...sample(completed), total_count: 2 },
+    sample({ ...completed, head_sha: shaFor(541) }),
+    sample({ ...completed, html_url: publish.html_url + "1" }),
+  ]) {
+    expect(await run(week++, unavailable)).toMatchObject({
+      requests: 4,
+      unchanged: 1,
+      reused: 1,
+    });
+    expect((await read()).entries).toEqual(initial.entries);
+  }
+  expect(await run(week, sample(completed))).toMatchObject({
+    requests: 4,
+    collected: 1,
+  });
+});
+
+const sibling = {
+  ...completed,
+  name: "package",
+  html_url: publish.html_url + "1",
+};
+it.each([
+  [
+    "unrecognized conclusion",
+    sample({ ...completed, conclusion: "unrecognized" }, sibling),
+  ],
+  ["duplicate URL", sample(completed, completed)],
+  ["missing URL", sample(completed, { ...sibling, html_url: null })],
+  ["invalid URL", sample(completed, { ...sibling, html_url: " " })],
+])(
+  "preserves incomplete evidence when a replacement contains %s",
+  async (_, replacement) => {
+    const { run, read, initial, card } = await queuedJob({
+      initialChecks: { ...sample(publish), total_count: 2 },
+    });
+    expect(await run(1, replacement)).toMatchObject({
+      requests: 4,
+      unchanged: 1,
+    });
+    const retained = await read();
+    expect(retained.entries).toEqual(initial.entries);
+    expect(card(retained).grounded.engineering.verification.status).toBe(
+      "incomplete",
+    );
+    expect(await run(2, sample(completed, sibling))).toMatchObject({
+      requests: 4,
+      collected: 1,
+    });
+    expect(card(await read()).grounded.engineering.verification.status).toBe(
+      "passed",
+    );
+  },
+);
+
+it("recovers a missing README without dropping the pending check at that revision", async () => {
+  const { run, read, card, initial } = await queuedJob({ missingReadme: true });
+  expect(card(initial)).toBeUndefined();
+  expect(await run(1, sample(sibling))).toMatchObject({
+    requests: 7,
+    collected: 1,
+  });
+  const next = await read();
+  expect(next.entries[0].checks).toEqual(initial.entries[0].checks);
+  expect(card(next).grounded.engineering.verification.status).toBe(
+    "incomplete",
+  );
+  expect(await run(2, sample(completed))).toMatchObject({
+    requests: 4,
+    collected: 1,
+  });
 });
 
 it("reuses unchanged evidence without new dates and replaces only changed revision while retaining old checkpoint", async () => {

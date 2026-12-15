@@ -8,13 +8,17 @@ import behaviorProjects from "../evidence/behavior-projects.json" with { type: "
 import { normalizeRepository } from "./discover-addons.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
 import { githubRequests, inventoryManifestPaths } from "./collect-evidence.mjs";
-import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
+import {
+  collectGroundedChecks,
+  collectGroundedEvidence,
+} from "./collect-grounded-evidence.mjs";
 import {
   assessGroundedEvidence,
   canReuseDocumentation,
   evidencePaths,
   taskProfiles,
   validateAssessmentAttempts,
+  validateGroundedEntry,
 } from "./grounded-assessment.mjs";
 
 export const assessmentBudget = 50;
@@ -270,6 +274,55 @@ export function selectManifest(data, sha, preferredPath, assetNames = []) {
   };
 }
 
+const unfinished = (run) => run.status !== "completed" || !run.conclusion;
+
+// Only terminal conclusions understood by the existing check-status replay
+// can replace a pending job. A new provider outcome needs explicit handling.
+const conclusions = new Set([
+  "success",
+  "failure",
+  "timed_out",
+  "action_required",
+  "startup_failure",
+  "cancelled",
+  "stale",
+  "neutral",
+  "skipped",
+]);
+
+// A smaller or unrelated sample must never make an unfinished job look passed.
+function resolvesChecks(previous, next) {
+  if (!next.value) return false;
+  const { runs, totalCount } = next.value;
+  const jobs = new Map(runs.map((run) => [run.url, run]));
+  return (
+    Date.parse(next.source.observedAt) >
+      Date.parse(previous.source.observedAt) &&
+    totalCount === runs.length &&
+    totalCount === jobs.size &&
+    totalCount >= previous.value.totalCount &&
+    runs.every((run) => {
+      const url = URL.parse(run.url);
+      return (
+        url?.protocol === "https:" &&
+        url.href === run.url &&
+        run.headSha === next.revision &&
+        run.status === "completed" &&
+        conclusions.has(run.conclusion)
+      );
+    }) &&
+    previous.value.runs.every((old) => {
+      const run = jobs.get(old.url);
+      return (
+        run &&
+        run.headSha === old.headSha &&
+        run.name === old.name &&
+        (unfinished(old) || old.conclusion === run.conclusion)
+      );
+    })
+  );
+}
+
 async function collectCandidate(candidate, get, currentProject) {
   const { addonId, categories, prior } = candidate;
   const base = `/repositories/${addonId.slice(7)}`;
@@ -362,6 +415,14 @@ async function collectCandidate(candidate, get, currentProject) {
   const treeSha = revision.value?.commit?.tree?.sha;
   assert.match(sha, commitSha);
   assert.match(treeSha, commitSha);
+  const pending =
+    prior?.stableRepositoryPaths &&
+    prior.revision === sha &&
+    prior.checks?.revision === sha &&
+    prior.checks.status !== "conflicting" &&
+    prior.checks.value?.runs.some(
+      (run) => run.headSha === sha && unfinished(run),
+    );
   if (
     prior &&
     prior.repository === repo.full_name &&
@@ -380,6 +441,18 @@ async function collectCandidate(candidate, get, currentProject) {
         prior[field]?.status !== "conflicting",
     )
   ) {
+    if (pending) {
+      const checks = await collectGroundedChecks(prior, get);
+      const entry = { ...prior, checks };
+      validateGroundedEntry(entry);
+      if (resolvesChecks(prior.checks, checks))
+        return {
+          status: "collected",
+          reason: null,
+          source: revision.source,
+          entry,
+        };
+    }
     return { status: "unchanged", reason: null, source: revision.source };
   }
   const tree = await get(`${base}/git/trees/${treeSha}?recursive=1`, true);
@@ -418,6 +491,9 @@ async function collectCandidate(candidate, get, currentProject) {
   const collected = await collectGroundedEvidence([entry], (path, optional) =>
     path === manifestPath ? manifest : get(path, optional),
   );
+  // A missing README can independently require a full collection at the same SHA.
+  if (pending && !resolvesChecks(prior.checks, collected.entries[0].checks))
+    collected.entries[0].checks = prior.checks;
   if (
     candidate.extra &&
     !collected.entries[0].manifest.value?.interfaces?.includes(
