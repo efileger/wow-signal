@@ -209,3 +209,40 @@ it("replays only supported documentation anchors before comparing to reviews", (
     "github:1411699833": 2,
   });
 });
+
+it("rejects contradictory instructions and ambiguous contributor coverage", async () => {
+  for (const text of [
+    guide + "\nSearch does not work.",
+    guide + "\nThis add-on is incompatible with Forever.",
+    guide.replace(
+      "## Installation",
+      "| `/bag` | Delete your bags |\n## Installation",
+    ),
+    guide.replace("folder into", "folder into the trash. Avoid"),
+    guide +
+      "\n## For maintainers\nInstall Python 3.11. Run `python verify.py` to validate changes.",
+  ])
+    expect(await fixture(text).assess(), text).toBeNull();
+});
+
+it("never treats a possible alternate guide as an empty guide", async () => {
+  for (const path of [
+    "Libs/README.md",
+    "docs/INSTALL.png",
+    "Getting-Started.svg",
+    "Tutorial.jpg",
+  ]) {
+    const f = fixture(badge);
+    f.listing.tree.push({ ...f.listing.tree[0], path });
+    expect(await f.assess(), path).toBeNull();
+  }
+});
+
+it("binds the saved judgment and citations to their evidence", async () => {
+  const { collect, pin } = fixture(guide + "\n## Contributing");
+  const saved = await collect();
+  const proof = saved[pin.addonId];
+  delete proof.reason;
+  proof.badge = true;
+  expect(readerRating(pin, saved).rating).toBeNull();
+});

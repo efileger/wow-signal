@@ -14,7 +14,7 @@ const method = "bag-reader-bounds-v1";
 const sha = (value) => /^[a-f0-9]{40}$/.test(value);
 const baseOf = (pin) => "/repositories/" + pin.addonId.slice(7);
 const treePath = (base, tree) => base + "/git/trees/" + tree + "?recursive=1";
-const inputSha256 = (p) =>
+const inputSha256 = (p, facts) =>
   createHash("sha256")
     .update(
       JSON.stringify([
@@ -27,15 +27,16 @@ const inputSha256 = (p) =>
         p.manifest?.blob,
         p.documentation?.source?.url,
         p.documentation?.value,
+        { ...facts, inputSha256: undefined },
       ]),
     )
     .digest("hex");
 const developer =
-  /\b(?:contribut\w*|developers?|development|dev\s+setup|build|building|prerequisites?|tests?|testing|validation|lint|luacheck|busted|(?<!\.)lua\d*|pull requests?|clone|dependencies for|npm|pytest|yarn|github actions|toolchain|command.line|checkout|set up|run tests)\b/i;
+  /\b(?:contribut\w*|maintainers?|python\d*|validate|verify\.\w+|developers?|development|dev\s+setup|build|building|prerequisites?|tests?|testing|validation|lint|luacheck|busted|(?<!\.)lua\d*|pull requests?|clone|dependencies for|npm|pytest|yarn|github actions|toolchain|command.line|checkout|set up|run tests)\b/i;
 const uncertain =
   /\b(?:not|cannot|never|only if|might|unless|fails?|no|without|(?:does|did|ca|wo|do)n['’]t)\b/i;
 const blocked =
-  /<!--|<\/?[a-z]|^[ \t]*(?:~~~|>|-?[ \t]*\[[ xX]\])|\b(?:retired|deprecated|inaccessible|unimplemented|disabled|sample|example|planned|prototype|unsupported|obsolete|placeholder|broken|removed|todo|unavailable|roadmap|no longer|not implemented|doesn['’]t work|do not|won['’]t work|retail.only)\b/im;
+  /<!--|<\/?[a-z]|^[ \t]*(?:~~~|>|-?[ \t]*\[[ xX]\])|\b(?:incompatible|retired|deprecated|inaccessible|unimplemented|disabled|sample|example|planned|prototype|unsupported|obsolete|placeholder|broken|removed|todo|unavailable|roadmap|no longer|not implemented|(?:does not|doesn['’]t|won['’]t|cannot|can['’]t) (?:work|run|support|function|install|open|load|reset|launch)|do not|retail.only)\b/im;
 
 // Accept only a single documented entry point. Extra guides, links and
 // instructions aimed at contributors require review outside this rule.
@@ -108,15 +109,28 @@ function commandPath(text, pin) {
     .join("\n")
     .split(/^#/m)[0];
   const action = steps.match(
-    /^(?:\d+\. )?(?:Copy|Extract|Move) (?:the )?(?:`([\w.-]+)`(?: folder)?|archive) into\b/im,
+    /^(?:\d+\. )?(?:Copy|Extract|Move) (?:the )?(?:`([\w.-]+)`(?: folder)?|archive) into (.+)$/im,
   );
   const target =
     action?.[1] ?? steps.match(/\bfolder (?:is )?named `([\w.-]+)`/i)?.[1];
   if (
     !action ||
     target !== folder ||
-    /\b(?:do not|cannot|never|instead|wrong)\b/i.test(steps) ||
-    !/Interface[\\/]AddOns[\\/]/i.test(steps.slice(action.index))
+    /\b(?:do not|cannot|never|instead|wrong)\b/i.test(steps)
+  )
+    return null;
+  // The destination must be part of the instruction, not an unrelated
+  // example, link or warning later in the installation section.
+  const path = /^(?:your |the )?World of Warcraft directory:$/i.test(action[2])
+    ? steps
+        .slice(action.index + action[0].length)
+        .match(/^\n *```\n *([^\n]+)\n *```/)?.[1]
+    : action[2].match(/^`([^`]+)`\.?$/)?.[1];
+  if (
+    !path ||
+    !/^(?:World of Warcraft[\\/](?:_[\w]+_[\\/])?)?Interface[\\/]AddOns[\\/]?$/i.test(
+      path,
+    )
   )
     return null;
   const facts = {
@@ -125,6 +139,7 @@ function commandPath(text, pin) {
     search: search + 1,
   };
   const roots = new Set();
+  const seen = new Set();
   for (
     let i = commands + 1;
     i < lines.length && !lines[i].startsWith("#");
@@ -135,6 +150,9 @@ function commandPath(text, pin) {
     );
     if (!row) continue;
     const [, root, action, meaning] = row;
+    const command = [root, action].join(" ").toLowerCase();
+    if (seen.has(command)) return null;
+    seen.add(command);
     let role;
     if (
       !action &&
@@ -211,7 +229,6 @@ async function inspect(pin, get) {
   )
     return null;
   const proof = {
-    inputSha256: inputSha256(pin),
     revision: pin.revision,
     commit: commit.source,
     tree,
@@ -238,6 +255,12 @@ async function inspect(pin, get) {
         ...proof,
         reason: "Non-regular source path requires inspection.",
       };
+    if (
+      /(?:^|[/ ._-])(?:docs?|guides?|install(?:ation)?|usage|onboarding|help|instructions?|tutorial|setup|getting.started)(?:[._ /-]|$)/i.test(
+        path,
+      )
+    )
+      extra = true;
     if (path === pin.manifestPath) manifest = item.sha;
     if (path === "README.md") blob = item.sha;
     else if (/(?:^|\/)changelog\.md$/i.test(path)) changes.add(item.sha);
@@ -270,7 +293,7 @@ async function inspect(pin, get) {
   if (
     badge &&
     !changes.size &&
-    ![...paths].some((path) => /\/Libs\//i.test(path)) &&
+    ![...paths].some((path) => /(?:^|\/)Libs\//i.test(path)) &&
     badge[1] === "https://github.com/" + pin.repository
   )
     return { ...proof, badge: true };
@@ -292,8 +315,14 @@ export async function collectReaderEvidence(snapshot, get) {
   const ids = new Set(evaluateBags(snapshot).map((t) => t.addonId));
   assert.ok(ids.size <= 50, "Exceeded 50-release reader trial limit");
   const evidence = {};
-  for (const pin of snapshot.entries)
-    if (ids.has(pin.addonId)) evidence[pin.addonId] = await inspect(pin, get);
+  for (const pin of snapshot.entries) {
+    if (!ids.has(pin.addonId)) continue;
+    const facts = await inspect(pin, get);
+    evidence[pin.addonId] = facts && {
+      ...facts,
+      inputSha256: inputSha256(pin, facts),
+    };
+  }
   return evidence;
 }
 
@@ -310,7 +339,7 @@ export function readerRating(pin, evidence = saved) {
   if (
     !p ||
     p.revision !== pin.revision ||
-    p.inputSha256 !== inputSha256(pin) ||
+    p.inputSha256 !== inputSha256(pin, p) ||
     p.status ||
     !sha(p.tree) ||
     (pin.manifestTree && p.tree !== pin.manifestTree.sha) ||
