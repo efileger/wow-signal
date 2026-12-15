@@ -2,6 +2,14 @@
 
 WoW Signal helps World of Warcraft Forever players decide whether an add-on is worth trying and fits their needs. Downloads, favorites, and word of mouth can tell players what is popular. Players still need evidence about what an add-on does, whether it works for their client, and how well it is maintained. As AI tools make it easier to publish add-ons, that evidence becomes more valuable.
 
+## Catalog autonomy is a core principle
+
+**The catalog should stay useful and current without anyone starting a Codex session or reviewing each release.** As coverage grows, a player should get the same standard of evidence for a newly discovered add-on as for an established one.
+
+For supported tasks, design the system to discover add-ons, collect evidence, reassess changes, run applicable behavioral tests and publish verified updates unattended. Derive scores, cautions and comparisons from reusable rules and evidence for the current revision. When evidence falls short, show what remains unknown or withhold the result. A missing observation never earns a zero.
+
+People set the criteria, calibrate them against reviewed examples and investigate exceptions. Validate changes to public scoring against those examples and review the results before adoption. Use the [architecture review questions](../architecture/README.md#designing-for-catalog-autonomy) when extending the catalog.
+
 ## What we measure
 
 The core product is the method for turning observable evidence into a useful assessment. Start with client compatibility, maintenance and maintainer responsiveness, verifiable add-on practices, and fit for a specific job. Contribution activity is context, especially for a stable add-on that rarely needs changes. Compare overlapping add-ons on practical differences such as client support, configuration, and workload. Judge the resulting add-on and its documented practices regardless of the tools used to make it.
@@ -24,7 +32,7 @@ Distinguish catalog reach from assessment depth:
 - **Assessed:** validated, revision-bound evidence and reusable task criteria; concise guidance and watch-for indicators derive from structured judgments, not bespoke prose. Prefer deterministic checks for observable facts and evidence-grounded interpretation where useful; retain sources and uncertainty.
 - **Independently tested:** selected credible workflows using existing offline simulation or genuine real-client observations. Neither a simulated pass nor a maintainer claim is proof of real-client compatibility.
 
-Routine discovery, incremental evidence collection, assessment of changed inputs, applicable behavioral tests and verified publication should operate autonomously without an interactive Codex session. Begin with daily release/discovery checks, weekly repository and maintenance observations, revision-triggered document/source reassessment, and retesting when relevant releases, client/API builds, harnesses or scenario versions change. Recheck stable entries less often within a bounded freshness policy. Preserve last good results through failures and surface exceptions to maintainers; code and method changes remain reviewed. These are target policies to validate against actual provider limits and cost, not the current operating schedule.
+To test catalog autonomy, begin with daily release/discovery checks, weekly repository and maintenance observations, revision-triggered document/source reassessment, and retesting when relevant releases, client/API builds, harnesses or scenario versions change. Recheck stable entries less often within a bounded freshness policy. Preserve last good results through failures and surface exceptions to maintainers; code and method changes remain reviewed. These are target policies to validate against actual provider limits and cost, not the current operating schedule.
 
 Prioritize narrow behavioral evidence using existing tools such as wowlua, with reusable category-specific scenarios and selective execution. Reserve engineering effort for credible assessment and decision support, not custom emulation or distributed test infrastructure. Validate the value with representative player decisions and benchmark collection, assessment, storage and delivery at 100, 1,000 and 10,000 entries before adding infrastructure.
 

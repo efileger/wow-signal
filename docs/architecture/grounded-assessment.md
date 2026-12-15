@@ -79,8 +79,17 @@ A document signal is an attributed, bounded README line that mentions a
 category-specific topic (even a stated limitation can mention a topic).
 The v2 and v3 extractors skip Markdown headings, common placeholders and link
 destinations. A missing match leaves the criterion unknown. The generated
-summary and watch-for text are derived from these signals. Inspect the quote
-and linked revision before drawing conclusions. The profession task does not
+summary describes matches. “Check before choosing” lists unmatched topics
+only for tasks with at least one match. Cached assessments with the older
+generic advice are replayed from saved inputs.
+
+Catalog cards link required dependencies to the selected release manifest
+and its observation date. Optional integrations stay in the evidence
+disclosure. A name listed as both required and optional is an open question.
+Missing, stale or conflicting manifests supply no dependency guidance.
+A declaration cannot establish runtime behavior or defaults. New releases
+need no written caution or profile. Inspect the quote and linked revision
+before drawing conclusions. The profession task does not
 assume that a cost-minimizing calculation is optimal with real prices, rank
 prerequisites, inventory, or skill-up probabilities.
 
@@ -266,6 +275,11 @@ The pointer records the published batch limit and whether this was a top-up.
 Review `limit`, `alreadyAttempted`, new attempts, due projects deferred by
 the cap (`deferred`), changed pins, reuse, exceptions, requests and duration.
 An attempt alone does not establish a usable assessment.
+
+A README 404 leaves task evidence unknown. At the next due check, even
+an unchanged release goes through the bounded collection again if its README
+was unavailable. A successfully read README with no matching topics remains
+reusable. A transport error or provider outage still aborts the batch.
 
 The batch resolves public stable repository identity, current stable
 release metadata and exact commit, and selects a pinned source manifest

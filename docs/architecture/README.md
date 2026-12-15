@@ -8,6 +8,14 @@ Codex Cloud and GitHub Actions use Node 24.22.3, npm 11.19.1, Python 3.12.14, an
 
 The pre-commit hook runs checks against the work tree and Gitleaks against the index. CI repeats the checks on the merged PR candidate or actual trunk commit and scans the new commit range. CI is the authority on merge readiness. The artifact contract exercises the displayed catalog, verifies exact score estimates and ordering against the replayed engine, checks visible evidence content, and confirms the revision over HTTP. Schema migration checks become required when a database is added. Add a deterministic contract and live provider verification when an external integration is introduced.
 
+## Designing for catalog autonomy
+
+Apply the [catalog autonomy principle](../product/vision.md#catalog-autonomy-is-a-core-principle) to each new catalog feature. The site build calculates documented fit scores from evidence collected by the [daily assessment](grounded-assessment.md#dedicated-daily-assessment). The reviewed bag estimates and profiles still depend on manual judgments.
+
+- **Can a new add-on use the feature?** Follow an unfamiliar eligible project through discovery, assessment and publication. A supported task should work without a project-specific rule, hand-written caution or new navigation link.
+- **What happens on the next release?** Replay the same evidence to check reproducibility, then change the revision. Reassess affected criteria and retire unsupported claims. For example, a reviewed warning about automatic junk sales applies only to the revision it describes.
+- **What happens when a source fails?** Preserve the last good evidence with its original revision and date. Check that retries can recover without duplicating work, that independent updates can proceed and that unresolved failures are visible to maintainers.
+
 ## Collect evidence manually
 
 From the repository root, after bootstrap:
@@ -71,4 +79,4 @@ The **Compare add-ons** link opens `/compare/`. At build time [comparisons.ts](.
 
 The reviewed bag comparison at `/` in `apps/web/src/pages/index.astro` shows only current scores in engine order. Name search finds a known add-on; the bag-style filter narrows options to native enhancement, one-window replacement, or category/list organization. These styles describe the bag experience, not additional scored categories. The client-evidence filter was removed because every launch entry declared Forever support without an independent in-game result.
 
-Maintain the concise player-facing descriptions and default-behavior tradeoffs in `apps/web/src/lib/player-view.ts` against the pinned scope, default path, and differentiation evidence. Profiles from another revision, or contradicted by stale or conflicting observations, are not shown as current facts. Review profiles when promoting refreshed evidence. The comparison shows the number of assessed add-ons, separate review and collection dates, and possible ranges for partial scores. Detailed ratings, coverage and dated evidence stay accessible in each add-on's disclosure; the method explanation is linked from the header. See [issue #31](https://github.com/efileger/wow-signal/issues/31) for decision journeys and browser validation.
+The historical manual reviews in `apps/web/src/lib/player-view.ts` summarize pinned scope, default path, and differentiation evidence. Profiles from another revision, or contradicted by stale or conflicting observations, are not shown as current facts. New catalog assessments derive [guidance from release evidence](grounded-assessment.md#interpret-a-release-assessment) without profile edits. The comparison shows the number of assessed add-ons, separate review and collection dates, and possible ranges for partial scores. Detailed ratings, coverage and dated evidence stay accessible in each add-on's disclosure; the method explanation is linked from the header. See [issue #31](https://github.com/efileger/wow-signal/issues/31) for decision journeys and browser validation.

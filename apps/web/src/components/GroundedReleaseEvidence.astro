@@ -45,9 +45,13 @@ const verification = evidence.engineering.verification;
       <p>
         <strong>{task.task}:</strong> {task.summary}
       </p>
-      <p>
-        <strong>Watch for:</strong> {task.watchFor}
-      </p>
+      {task.unknownTopics.length > 0 &&
+        task.unknownTopics.length < task.criteria.length && (
+          <p>
+            <strong>Check before choosing</strong> · No clear README match for{" "}
+            {task.unknownTopics.join(", ")}.
+          </p>
+        )}
     </>
   ))}
   <p>
@@ -81,13 +85,8 @@ const verification = evidence.engineering.verification;
         </>
       )}
     </p>
-    {evidence.requirements && (
-      <p>
-        Declared required dependencies:{" "}
-        {evidence.requirements.required.join(", ") || "none listed"}. Optional
-        integrations:{" "}
-        {evidence.requirements.optional.join(", ") || "none listed"}.
-      </p>
+    {evidence.requirements && evidence.requirements.optional.length > 0 && (
+      <p>Optional integrations · {evidence.requirements.optional.join(", ")}</p>
     )}
     <p>
       Check runs report a bounded provider sample, not full CI coverage.

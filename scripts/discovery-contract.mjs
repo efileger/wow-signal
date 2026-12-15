@@ -450,6 +450,41 @@ for (const entry of pinned.entries) {
   assert.match(content, /Release evidence and limits \(not a quality score\)/);
   assert.equal(assessment.tier, "assessed");
   assert.match(content, /README line \d+/);
+  assert.doesNotMatch(content, /<strong\b[^>]*>Watch for:/);
+  const required = assessment.requirements?.required ?? [];
+  const listed = content.match(
+    /<strong\b[^>]*>Listed as required<\/strong> · ([^<]+)/,
+  );
+  assert.equal(
+    listed?.[1] ?? "",
+    escapedText(required.join(", ")),
+    "Only current required dependencies",
+  );
+  if (required.length) {
+    const path = entry.manifestPath
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+    assert.ok(
+      content.includes(
+        `href="https://github.com/${entry.repository}/blob/${entry.revision}/${path}"`,
+      ),
+      "Link the exact manifest",
+    );
+  }
+  assert.equal(
+    (
+      content.match(
+        /<strong\b[^>]*>Check before choosing<\/strong> · No clear README match for/g,
+      ) ?? []
+    ).length,
+    assessment.tasks.filter(
+      ({ criteria }) =>
+        criteria.some((criterion) => criterion.evidence) &&
+        criteria.some((criterion) => !criterion.evidence),
+    ).length,
+    "Show open questions only for partially documented tasks",
+  );
   if (known === undefined) {
     assert.match(
       content,
