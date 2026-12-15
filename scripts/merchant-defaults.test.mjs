@@ -178,6 +178,25 @@ it("rejects a replaced event handler or profile", () => {
     .soft(inspect(ace + "\nfunction A:InitDB() end").settings[0].init)
     .toBeUndefined();
   expect(inspect(ace).settings[0].init).toBeDefined();
+  expect
+    .soft(
+      inspect(ace + '\ndefaults.profile["autoRepa\\105r"]=false').settings.some(
+        (s) => s.init,
+      ),
+    )
+    .toBe(false);
+  for (const code of [
+    ace.replace(
+      "self.saved=",
+      'defaults.profile["autoRepa\\105r"]=false self.saved=',
+    ),
+    ace.replace(
+      "self.saved=",
+      'defaults.profile["auto".."Repair"]=false self.saved=',
+    ),
+    ace + '\ndefaults["profi\\108e"]["autoRepa\\105r"]=false',
+  ])
+    expect.soft(inspect(code).settings.some((s) => s.init)).toBe(false);
   expect(inspect("local AceDB={}\n" + ace).settings[0].init).toBeUndefined();
   expect
     .soft(inspect(ace.replace("if self.db", "self.db={} if self.db")).guards)
@@ -208,7 +227,7 @@ it("replays both transaction paths and withholds a clean bill of health for disa
     reviewed: 12,
     packaged: 9,
     paired: 3,
-    match: 9,
+    match: 8,
     lower: 4,
     higher: 0,
   });
@@ -218,10 +237,15 @@ it("replays both transaction paths and withholds a clean bill of health for disa
   const get = (id) =>
     report.rows.find((r) => r.addonId === "github:" + id).trial.rationale
       .defaultPath;
+  // The loop populating this release's junk list has its own predicate.
   expect(get(1411699833)).toMatchObject({
-    rating: 1,
+    rating: null,
     facts: {
-      junkSale: { status: "merchant-guard", setting: { value: true } },
+      junkSale: {
+        status: "declaration",
+        activation: "unknown",
+        setting: { value: true },
+      },
       repair: {
         status: "merchant-guard",
         activation: "setting-required",
@@ -232,8 +256,8 @@ it("replays both transaction paths and withholds a clean bill of health for disa
   expect(get(1411053455)).toMatchObject({
     rating: 1,
     facts: {
-      junkSale: { setting: { value: true } },
-      repair: { setting: { value: true } },
+      junkSale: { activation: "default-on", setting: { value: true } },
+      repair: { activation: "default-on", setting: { value: true } },
     },
   });
   expect(get(1432516620)).toMatchObject({
@@ -246,21 +270,25 @@ it("replays both transaction paths and withholds a clean bill of health for disa
 });
 
 it("withholds ratings for contradictory, changed or unavailable source", () => {
-  const id = "github:1411699833";
+  const id = "github:1411053455";
   const assess = (source) =>
     evaluateBags(sample, { [id]: source }).find((r) => r.addonId === id);
   const original = saved[id];
-  const file = original.files[0];
+  expect(assess(original).ratings.defaultPath).toBe(1);
+  const [file, handler] = original.files;
   const conflicting = {
     ...file,
-    settings: [...file.settings, { ...file.settings[0], value: false }],
+    settings: [
+      ...file.settings,
+      ...file.settings.map((s) => ({ ...s, value: false })),
+    ],
   };
   for (const input of [
     null,
     { ...original, extractor: undefined },
     { ...original, extractor: "older" },
     { ...original, revision: "0".repeat(40) },
-    { ...original, files: [conflicting] },
+    { ...original, files: [conflicting, handler] },
     {
       ...original,
       files: [
@@ -268,12 +296,13 @@ it("withholds ratings for contradictory, changed or unavailable source", () => {
           ...file,
           source: {
             ...file.source,
-            url: file.source.url.replace("1411699833", "1234"),
+            url: file.source.url.replace("1411053455", "1234"),
           },
         },
+        handler,
       ],
     },
-    { ...original, files: [{ ...file, guards: [] }] },
+    { ...original, files: [file, { ...handler, guards: [] }] },
   ]) {
     const result = assess(input);
     expect(result.ratings.defaultPath).toBeNull();
@@ -333,6 +362,113 @@ it("collects from only the pinned TOC and invalidates a changed setting without 
     );
     return evaluateBags(input, sources)[0].rationale.defaultPath;
   };
+  const action = "RepairAllItems()";
+  const repair = (test) =>
+    example.replace(
+      action,
+      "local cost, possible = GetRepairAllCost() local funds=GetMoney() if " +
+        test +
+        " then " +
+        action +
+        " end",
+    );
+  const exit = (test) =>
+    "local function act() local cost, possible=GetRepairAllCost() if " +
+    test +
+    " then return end " +
+    action +
+    " end\n" +
+    example.replace(action, "act()");
+  const sale = (test) =>
+    example
+      .replaceAll("autoRepair", "sellJunk")
+      .replace(
+        action,
+        "local m=C_MerchantFrame if " + test + " then m.SellAllJunkItems() end",
+      );
+  const list = (append) =>
+    "local function scan() local rows={} " +
+    append +
+    " return rows end\n" +
+    "local function act() local junk=scan() if #junk==0 then return end C_MerchantFrame.SellAllJunkItems() end\n" +
+    example.replaceAll("autoRepair", "sellJunk").replace(action, "act()");
+  const items = (test) =>
+    example
+      .replaceAll("autoRepair", "sellJunk")
+      .replace(
+        action,
+        "local info=Inventory.GetItemInfo(bag,slot) if " +
+          test +
+          " then UseContainerItem(bag,slot) end",
+      );
+  for (const code of [
+    repair("possible and cost > 0 and funds >= cost"),
+    repair("CanMerchantRepair() and GetMoney() >= cost"),
+    exit("not possible or not cost or cost <= 0"),
+    exit("GetMoney() < cost"),
+    sale("m and (m.GetNumJunkItems() or 0) > 0"),
+    sale("not m.IsSellAllJunkEnabled or m.IsSellAllJunkEnabled()"),
+    items("info.quality == 0 and not info.isLocked"),
+    list("rows[#rows+1]={bag,slot}"),
+  ])
+    expect.soft((await collect(code)).rating, code).toBe(1);
+  for (const code of [
+    list(""),
+    list("rows[#rows+1]=nil"),
+    list("rows[#rows+1]={bag,slot} rows={}"),
+    list("if GetMoney()<0 then rows[#rows+1]={bag,slot} end"),
+    list("if db.optIn then rows[#rows+1]={bag,slot} end"),
+    list("if false then rows[#rows+1]={bag,slot} end"),
+    list("rows[#rows+1]={bag,slot} rows[1]=nil"),
+    ...[
+      "junk[1]=nil",
+      "local alias=junk alias[1]=nil",
+      "table.remove(junk)",
+    ].map((mutation) =>
+      list("rows[#rows+1]={bag,slot}").replace(
+        "junk=scan()",
+        "junk=scan() " + mutation,
+      ),
+    ),
+    items("info.quality == 0").replace(
+      "if info.quality",
+      "info.quality=4 if info.quality",
+    ),
+    repair("possible").replace("GetRepairAllCost()", "(GetRepairAllCost())"),
+    example.replace(
+      "for k,v",
+      'local alias=defaults alias["autoRepa\\105r"]=false for k,v',
+    ),
+    repair("GetMoney() < 0"),
+    repair("cost > 0 and cost <= 0"),
+    repair("funds < cost"),
+    repair("funds + 0 >= cost"),
+    repair("possible > 0"),
+    repair("cost < cost"),
+    repair("not CanMerchantRepair()"),
+    repair("CanMerchantRepair() and not CanMerchantRepair()"),
+    exit("GetMoney() >= cost"),
+    exit("cost > 0"),
+    exit("not possible or cost - cost == 0"),
+    sale("m.GetNumJunkItems() < 0"),
+    items("info.quality == 0 and info.quality > 0"),
+    "local Inventory={GetItemInfo=function() return {quality=5} end}\n" +
+      items("info.quality == 0"),
+    items("info.quality == 0 and info.isLocked and not info.isLocked"),
+    "C_MerchantFrame.GetNumJunkItems=function() return 0 end\n" +
+      sale("m.GetNumJunkItems() > 0"),
+    sale("m.GetNumJunkItems() > 0").replace(
+      "if m.GetNumJunkItems",
+      "m.GetNumJunkItems=function() return 0 end if m.GetNumJunkItems",
+    ),
+    example.replace("for k,v", 'defaults["autoRepa\\105r"]=false for k,v'),
+    sale("not m.IsSellAllJunkEnabled()"),
+    sale("m.GetNumJunkItems() > 0 and m.GetNumJunkItems() == 0"),
+    example.replace("= true }", '= true, ["autoRepa\\105r"]=false }'),
+    example.replace("= true }", '= true, ["autoRepair"]=false }'),
+    example.replace("= true }", "= true, [ [[autoRepair]] ]=false }"),
+  ])
+    expect.soft((await collect(code)).rating, code).toBeNull();
   expect(await collect(example)).toMatchObject({ rating: 1 });
   expect(await collect(example.replace("true", "false"))).toMatchObject({
     rating: null,
