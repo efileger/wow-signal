@@ -1,0 +1,251 @@
+---
+import "../../styles/theme.css";
+import { ArrowRight, ArrowLeft } from "@lucide/astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { loadDiscoveryCatalog } from "../../lib/discovery-catalog";
+import { comparisons } from "../../lib/comparisons";
+import { groupGroundedCriteria } from "../../lib/grounded-catalog";
+import { notSeenNotice } from "../../lib/discovery-search";
+import { sourceUrl } from "../../lib/catalog";
+
+export function getStaticPaths() {
+  const model = loadDiscoveryCatalog();
+  const { groups, manual } = comparisons(model);
+  return [
+    { params: { task: undefined }, props: { model, groups, manual } },
+    ...groups
+      .filter((group) => group.rows.length > 1)
+      .map((group) => ({
+        params: { task: group.slug },
+        props: { model, group },
+      })),
+  ];
+}
+const { model, group, groups, manual } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/signal.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WoW Signal · {group ? `${group.task} · ${group.method}` : "Compare Forever add-ons"}</title>
+  </head>
+  <body>
+    <SiteHeader active="tasks" client={model.client} task={group?.task}>
+      {group
+        ? "Scores measure README coverage. A mention can describe a limitation. It proves neither quality nor in-game behavior."
+        : "Choose a task to see what each README mentions. Check the quotes for details and limitations."}
+    </SiteHeader>
+    <main class="shell">
+      {group ? (
+        <>
+          <a class="icon-label" href="/compare/">
+            <ArrowLeft size={17} aria-hidden="true" />
+            All tasks
+          </a>
+          <h2>
+            Documented fit {group.method.replace("documented-fit-", "")} ·{" "}
+            <span>{group.rows.length} add-ons</span>
+          </h2>
+          <p>
+            Unknown means we found no matching phrase. The feature may still
+            exist. Releases may have changed since assessment.
+          </p>
+          <div class="grid" data-method={group.method}>
+            {group.rows.map(({ entry, score, task, release, href }) => (
+              <article data-id={entry.id}>
+                <h3>{entry.name}</h3>
+                <p>Pinned release {release.releaseTag}</p>
+                <p class="score">
+                  <strong>{score.score}/100</strong> · {score.matched}/
+                  {score.total} README topics
+                </p>
+                <dl>
+                  {task.criteria.map(({ label, evidence }) => (
+                    <div>
+                      <dt>{label}</dt>
+                      <dd class:list={{ mentioned: !!evidence }}>
+                        {evidence ? "Mentioned" : "Unknown"}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <details>
+                  <summary aria-label={`Read the mentions for ${entry.name}`}>
+                    Read the mentions
+                  </summary>
+                  {groupGroundedCriteria(task.criteria).map(
+                    ({ labels, evidence }) =>
+                      evidence && (
+                        <p>
+                          <b>{labels.join(" · ")}</b>
+                          <br />
+                          <q>{evidence.quote}</q> ·{" "}
+                          <a href={sourceUrl(evidence.source.url)}>
+                            README line {evidence.line} (API)
+                          </a>
+                        </p>
+                      ),
+                  )}
+                  <a
+                    href={sourceUrl(
+                      `https://github.com/${release.repository}/tree/${release.revision}#readme`,
+                    )}
+                  >
+                    Open pinned source
+                  </a>
+                </details>
+                <p>
+                  {model.compatibility[entry.client]} · {entry.test}
+                </p>
+                {entry.availability === "not-seen" && <p>{notSeenNotice}</p>}
+                <a href={href}>Full evidence for {entry.name}</a>
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <h2>Compare README coverage</h2>
+          <p>
+            Each version of our method checks different phrases. Mentions alone
+            cannot establish quality or in-game behavior.
+          </p>
+          {!groups.some((item) => item.rows.length > 1) && (
+            <p>
+              No matching pairs yet. <a href="/catalog/">Browse the catalog</a>
+            </p>
+          )}
+          <div class="grid">
+            {Array.from(
+              Map.groupBy(groups, (item) => item.task),
+              ([task, versions]) => (
+                <article>
+                  <p class="eyebrow">{model.labels[versions[0].category]}</p>
+                  <h3>{task}</h3>
+                  {versions.map(({ rows, slug, method }) => {
+                    const count =
+                      rows.length > 1
+                        ? `${rows.length} add-ons`
+                        : `${rows[0].entry.name} only · view evidence`;
+                    const label = `${method.replace("documented-fit-", "")} · ${count}`;
+                    return (
+                      <a
+                        class="choice"
+                        aria-label={`${label} · ${task}`}
+                        data-task={task}
+                        data-method={method}
+                        href={
+                          rows.length > 1 ? `/compare/${slug}/` : rows[0].href
+                        }
+                      >
+                        {label}
+                        <ArrowRight size={17} aria-hidden="true" />
+                      </a>
+                    );
+                  })}
+                </article>
+              ),
+            )}
+          </div>
+          <h2>Reviewed bag estimates</h2>
+          {manual.length > 0 ? (
+            <p>
+              Separate reviews weigh bag features and engineering evidence.{" "}
+              <a href="/">
+                {manual[0].task} · {manual[0].method} ·{" "}
+                {manual.length === 1
+                  ? "1 add-on · view estimate"
+                  : `${manual.length} add-ons`}
+              </a>
+            </p>
+          ) : (
+            <p>No current reviewed estimates.</p>
+          )}
+        </>
+      )}
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    padding-bottom: 4rem;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    font-size: clamp(1.125rem, 4vw, 1.5rem);
+    margin: 1.5rem 0 0.5rem;
+  }
+  h2 span {
+    white-space: nowrap;
+  }
+  h3 {
+    margin: 0;
+    line-height: 1.25;
+  }
+  p {
+    margin: 0.4rem 0 0.8rem;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    padding: clamp(0.9rem, 2vw, 1.25rem);
+    font-size: 0.94rem;
+  }
+  .eyebrow {
+    color: var(--accent);
+    margin: 0 0 0.45rem;
+  }
+  .choice,
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    border-top: 1px solid var(--border);
+    padding: 0.65rem 0;
+  }
+  .choice {
+    text-decoration: none;
+  }
+  .choice:hover {
+    text-decoration: underline;
+  }
+  h3 + .choice {
+    margin-top: 1rem;
+  }
+  .choice:last-child {
+    padding-bottom: 0.25rem;
+  }
+  .choice svg {
+    flex: none;
+  }
+  dl {
+    margin: 0.4rem 0;
+  }
+  dd {
+    margin: 0;
+    color: var(--muted);
+  }
+  .mentioned,
+  strong {
+    color: var(--accent);
+  }
+  .score strong {
+    font-size: 1.2rem;
+  }
+  summary {
+    padding: 0.5rem 0;
+  }
+</style>

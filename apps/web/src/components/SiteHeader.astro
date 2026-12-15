@@ -1,10 +1,11 @@
 ---
-import { Backpack, LayoutGrid, BookOpen } from "@lucide/astro";
+import { Columns2, LayoutGrid, BookOpen } from "@lucide/astro";
 interface Props {
-  active: "comparison" | "catalog";
+  active: "comparison" | "catalog" | "tasks";
+  task?: string;
   client: string;
 }
-const { active, client } = Astro.props;
+const { active, client, task } = Astro.props;
 const comparison = active === "comparison";
 ---
 
@@ -15,10 +16,22 @@ const comparison = active === "comparison";
       {comparison ? <h1>WoW Signal</h1> : <strong>WoW Signal</strong>}
     </a>
     <nav aria-label="Main navigation">
-      <a href="/" aria-current={comparison ? "page" : undefined}>
-        <Backpack size={18} aria-hidden="true" /> Compare bags
+      <a
+        href="/compare/"
+        aria-current={
+          active === "catalog"
+            ? undefined
+            : comparison || task
+              ? "location"
+              : "page"
+        }
+      >
+        <Columns2 size={18} aria-hidden="true" /> Compare add-ons
       </a>
-      <a href="/catalog/" aria-current={!comparison ? "page" : undefined}>
+      <a
+        href="/catalog/"
+        aria-current={active === "catalog" ? "page" : undefined}
+      >
         <LayoutGrid size={18} aria-hidden="true" /> Add-on catalog
       </a>
     </nav>
@@ -26,13 +39,17 @@ const comparison = active === "comparison";
       <BookOpen size={17} aria-hidden="true" /> How we score
     </a>
   </div>
-  <div class="landscape">
+  <div class="landscape" class:list={{ tasks: active === "tasks" }}>
     <div class="shell intro">
       <p class="eyebrow">{client}</p>
       {comparison ? (
         <h2 id="comparison-title">Inventory add-ons</h2>
       ) : (
-        <h1>Add-on catalog</h1>
+        <h1>
+          {active === "catalog"
+            ? "Add-on catalog"
+            : (task ?? "Compare add-ons")}
+        </h1>
       )}
       <p class="lede">
         <slot />
@@ -125,6 +142,10 @@ const comparison = active === "comparison";
     inset: 0;
     background: linear-gradient(0deg, var(--canvas), transparent 27%);
   }
+  .tasks h1 {
+    max-width: 72%;
+    text-wrap: balance;
+  }
   .intro {
     padding-block: clamp(2rem, 3.5vw, 3rem) clamp(2.2rem, 4vw, 3.5rem);
   }
@@ -143,6 +164,13 @@ const comparison = active === "comparison";
     text-wrap: pretty;
   }
   @media (max-width: 800px) {
+    .tasks::before {
+      opacity: 0.6;
+    }
+    .tasks h1 {
+      max-width: 100%;
+    }
+
     .brand {
       flex-wrap: wrap;
       gap: 0 1rem;

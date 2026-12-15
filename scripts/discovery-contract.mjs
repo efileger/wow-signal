@@ -480,3 +480,77 @@ assert.match(html, /<label for="category"/);
 console.log(
   `Assessed catalog contract passed (${ids.length} distinct projects)`,
 );
+
+// Reconcile comparisons against every score in the validated search index,
+// including multi-task projects and evidence links beyond page one.
+assert.match(html, /<nav\b[^>]*>\s*<a\b[^>]*href="\/compare\/"/);
+const hub = await (await get("/compare/")).text();
+const comparisonRows = index.flatMap(({ id, href, scores }) =>
+  scores
+    .filter((score) => "matched" in score)
+    .map((score) => ({ id, href, ...score })),
+);
+const peers = Map.groupBy(comparisonRows, (row) =>
+  JSON.stringify([row.task, row.method]),
+);
+const links = [
+  ...hub.matchAll(
+    /<a\b[^>]*data-task="([^"]+)" data-method="([^"]+)" href="([^"]+)"[^>]*>([^<]*)</g,
+  ),
+];
+assert.equal(links.length, peers.size);
+assert.equal(
+  /<main\b[\s\S]*href="\/"[\s\S]*<\/main>/.test(hub),
+  scored.size > 0,
+);
+for (const [, task, method, path, label] of links) {
+  const key = JSON.stringify([task, method]);
+  const rows = peers.get(key);
+  assert.ok(rows, "Each task and method appears once");
+  peers.delete(key);
+  assert.ok(label.startsWith(method.replace("documented-fit-", "") + " · "));
+  if (rows.length === 1) {
+    assert.equal(path, rows[0].href);
+    assert.match(label, /only · view evidence/);
+    continue;
+  }
+  assert.match(path, /^\/compare\/[a-z0-9-]+\/$/);
+  assert.ok(label.endsWith(`${rows.length} add-ons`));
+  const page = await (await get(path)).text();
+  assert.ok(page.includes(`data-method="${method}"`));
+  assert.match(page, /Scores measure README coverage/);
+  assert.ok(page.includes(`>${escapedText(task)}</h1>`));
+  const cards = [
+    ...page.matchAll(
+      /<article\b[^>]*data-id="([^"]+)"[^>]*>(.*?)<\/article>/gs,
+    ),
+  ];
+  assert.deepEqual(
+    cards.map((card) => card[1]),
+    rows.map((row) => row.id),
+  );
+  for (const [position, [, id, card]] of cards.entries()) {
+    const score = rows[position];
+    assert.ok(card.includes(`href="${score.href}"`));
+    assert.ok(card.includes(`>${score.score}/100<`));
+    const criteria = groundedAssessments
+      .get(id)
+      .tasks.find((item) => item.task === task).criteria;
+    const rendered = [
+      ...card.matchAll(/<dt\b[^>]*>([^<]+)<\/dt><dd\b[^>]*>([^<]+)<\/dd>/g),
+    ];
+    assert.deepEqual(
+      rendered.map((match) => match.slice(1)),
+      criteria.map((c) => [
+        escapedText(c.label),
+        c.evidence ? "Mentioned" : "Unknown",
+      ]),
+    );
+    for (const { evidence } of criteria)
+      if (evidence) {
+        assert.ok(card.includes(escapedText(evidence.quote)));
+        assert.ok(card.includes(`href="${evidence.source.url}"`));
+      }
+  }
+}
+console.log(`Task comparisons passed (${links.length} groups)`);
