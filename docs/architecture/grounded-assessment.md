@@ -294,8 +294,10 @@ The daily queue records ZIP names in `release.assetNames` and their provider
 identities in `release.zipAssets`. Its `source` dates the latest-release API
 observation by repository ID. Its `value` contains one `{id, name}` pair per
 ZIP, sorted by name. IDs must be distinct positive safe integers and names
-must be unique. Invalid metadata aborts the batch. Reordering assets and
-changing download counts leave the stored evidence unchanged.
+must be unique. The ZIP observation cannot predate publication or the
+release observation, or postdate the recorded assessment check. Invalid
+metadata aborts the batch. Reordering assets and changing download counts
+leave the stored evidence unchanged.
 
 The next due check fills in missing identities on historical name-only
 pins. Replacing a ZIP under the same name, tag and commit updates this

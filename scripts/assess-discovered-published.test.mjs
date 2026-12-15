@@ -1418,9 +1418,15 @@ it("upgrades a name-only release in three reads and rejects unbound package fact
     { name: pin.release.assetNames[0], id: 1 },
   ]);
   expect({ ...first, release: pin.release }).toEqual(pin);
+  const preRelease = globalThis.structuredClone(next);
+  preRelease.entries[0].release.publishedAt = new Date(now + 1).toISOString();
+  expect(() => assessGroundedEvidence(preRelease)).toThrow(/ZIP/);
   for (const change of [
     (z) => (z.source.url += "other"),
     (z) => (z.source.observedAt = "invalid"),
+    (z) => (z.source.observedAt = "2010-01-01T00:00:00Z"),
+    (z) => (z.source.observedAt = pin.release.publishedAt),
+    (z) => (z.source.observedAt = new Date(now + 1).toISOString()),
     (z) => (z.value[0].id = 0),
     (z) => (z.value[0].name = "renamed.zip"),
     (z) => z.value.push(z.value[0]),

@@ -420,13 +420,16 @@ function checkStatus(checks, totalCount) {
   return successes.length ? "passed" : "unknown";
 }
 
-export function validateGroundedZipAssets(addonId, { assetNames, zipAssets }) {
+export function validateGroundedZipAssets(addonId, release) {
+  const { assetNames, zipAssets } = release;
   const { source, value } = zipAssets ?? {};
+  const observed = Date.parse(source?.observedAt);
   assert.ok(
     source?.url ===
       `https://api.github.com/repositories/${addonId.slice(7)}/releases/latest` &&
       typeof source.observedAt === "string" &&
-      Number.isFinite(Date.parse(source.observedAt)) &&
+      observed >= Date.parse(release.publishedAt) &&
+      observed >= Date.parse(release.source?.observedAt) &&
       Array.isArray(assetNames) &&
       assetNames.length > 0 &&
       Array.isArray(value) &&
@@ -827,9 +830,16 @@ export function validateAssessmentAttempts(input, batch = []) {
     // It drops the dedicated collector's tree proof, so only use that pin
     // for a fresh check in this batch.
     const pin = pins.get(addonId);
+    const hasZipIds = pin?.release?.zipAssets !== undefined;
+    if (hasZipIds)
+      assert.ok(
+        Date.parse(pin.release.zipAssets?.source?.observedAt) <=
+          Date.parse(source.observedAt),
+        "Grounded ZIP observation postdates the assessment check",
+      );
     if (
       status !== "unavailable" &&
-      (checked.has(addonId) || pin.manifestTree)
+      (checked.has(addonId) || pin.manifestTree || hasZipIds)
     ) {
       const tag = pin.release?.tag;
       assert.ok(

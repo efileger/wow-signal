@@ -407,7 +407,14 @@ async function collectCandidate(candidate, get, currentProject) {
       "Latest stable release has no ZIP asset.",
       release.source,
     );
-  validateGroundedZipAssets(addonId, { assetNames, zipAssets });
+  const releaseFacts = {
+    tag,
+    publishedAt,
+    assetNames,
+    zipAssets,
+    source: release.source,
+  };
+  validateGroundedZipAssets(addonId, releaseFacts);
   const revision = await get(
     `${base}/commits/${encodeURIComponent(tag)}`,
     true,
@@ -490,13 +497,7 @@ async function collectCandidate(candidate, get, currentProject) {
     stableRepositoryPaths: true,
     revision: sha,
     revisionSource: revision.source,
-    release: {
-      tag,
-      publishedAt,
-      assetNames,
-      zipAssets,
-      source: release.source,
-    },
+    release: releaseFacts,
     manifestPath: selection.path,
     manifestTree: { revision: sha, sha: treeSha, source: tree.source },
   };

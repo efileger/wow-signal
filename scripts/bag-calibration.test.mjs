@@ -181,8 +181,10 @@ describe("offline release collection", () => {
 
   it("invalidates the offline cache on a same-name ZIP replacement", async () => {
     const zip = (id) => (pin, _, base) => {
+      pin.release.source = observe(base + "/releases/latest");
+      pin.release.publishedAt = pin.release.source.observedAt;
       pin.release.zipAssets = {
-        source: observe(base + "/releases/latest"),
+        source: pin.release.source,
         value: [{ id, name: "Packs.zip" }],
       };
     };
