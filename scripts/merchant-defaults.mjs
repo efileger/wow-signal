@@ -157,6 +157,8 @@ function aceProfile(target, body, writes) {
         !overwritten(
           statements.filter((t) => t !== assign),
           "self.db",
+          target,
+          target + ".profile",
         )
       )
         return { db: name(f.identifier.base) + ".db", init: line(n) };
@@ -337,29 +339,39 @@ function poorQuality(condition) {
   );
 }
 
-// For an empty-list exit, require a returned local table with a record
-// appended in the producer. A literal list alone may always be empty.
+// For an empty-list exit only recognize a local table whose producer
+// directly appends records. No loop, optional append or intervening write.
 function listResult(producer) {
-  const end = producer?.body.at(-1);
-  if (end?.type !== "ReturnStatement") return -1;
-  const tree = [...nodes(producer.body, false)];
-  const declared = bindings(tree);
-  for (const t of tree) {
-    if (t.type !== "AssignmentStatement" || !t.init[0]?.fields) continue;
-    const { base, index } = t.variables[0];
+  if (!producer || producer.body.length < 3) return -1;
+  const first = producer.body[0];
+  const end = producer.body.at(-1);
+  if (
+    first.type !== "LocalStatement" ||
+    first.variables.length !== 1 ||
+    first.init[0]?.fields?.length !== 0 ||
+    end.type !== "ReturnStatement"
+  )
+    return -1;
+  const list = name(first.variables[0]);
+  for (const stmt of producer.body.slice(1, -1)) {
     if (
-      !base?.isLocal ||
+      stmt.type !== "AssignmentStatement" ||
+      stmt.variables.length !== 1 ||
+      stmt.init.length !== 1 ||
+      !stmt.init[0].fields
+    )
+      return -1;
+    const { base, index } = stmt.variables[0];
+    if (
+      name(base) !== list ||
       index?.operator !== "+" ||
       index.left.operator !== "#" ||
-      name(index.left.argument) !== name(base) ||
+      name(index.left.argument) !== list ||
       index.right.value !== 1
     )
-      continue;
-    const writes = declared.get(name(base));
-    if (writes?.length !== 1 || writes[0].type !== "LocalStatement") continue;
-    return end.arguments.findIndex((n) => n.isLocal && name(n) === name(base));
+      return -1;
   }
-  return -1;
+  return end.arguments.findIndex((n) => name(n) === list);
 }
 
 function transaction(body, key, functions, writes) {
@@ -495,7 +507,25 @@ function transaction(body, key, functions, writes) {
         const api = name(expr.base);
         const bind = (index, kind) => {
           const variable = name(n.variables[index]);
-          if (locals.get(variable)?.length === 1) data.set(variable, kind);
+          // In Lua, parentheses around a call discard additional results.
+          if (
+            index > 0 &&
+            (n.loc.end.column !== expr.loc.end.column ||
+              n.loc.end.line !== expr.loc.end.line)
+          )
+            return;
+          if (locals.get(variable)?.length !== 1) return;
+          if (
+            kind === "item" &&
+            [...nodes(statements, false)].some(
+              (t) =>
+                t.variables?.some((v) => name(v.base) === variable) ||
+                (Array.isArray(t.init) &&
+                  t.init.some((v) => name(v) === variable)),
+            )
+          )
+            return;
+          data.set(variable, kind);
         };
         if (
           expr.base.isLocal &&
@@ -508,6 +538,17 @@ function transaction(body, key, functions, writes) {
           if (index !== -1) bind(index, "list");
         }
         if (writes.has(api)) continue;
+        // Allow the add-on namespace passed through Lua varargs, but
+        // never a locally substituted item API.
+        const owner = writes.get(name(expr.base.base));
+        if (
+          owner &&
+          (owner.length !== 1 ||
+            owner[0].type !== "LocalStatement" ||
+            owner[0].init.length !== 1 ||
+            owner[0].init[0].type !== "VarargLiteral")
+        )
+          continue;
         const args = expr.arguments;
         if (!args.length && api === "GetMoney") bind(0, "money");
         if (!args.length && api === "GetRepairAllCost") {
@@ -696,6 +737,21 @@ export function inspectLua(text) {
     comments: false,
   });
   const all = [...nodes(tree)];
+  // Escaped and long-string keys can replace a recognized field through
+  // an alias. A single opaque write invalidates the whole sampled path.
+  if (
+    all.some(
+      (n) =>
+        n.type === "AssignmentStatement" &&
+        [...nodes(n.variables)].some(
+          (v) =>
+            v.type === "IndexExpression" &&
+            v.index.type === "StringLiteral" &&
+            /\\|^\[/.test(v.index.raw),
+        ),
+    )
+  )
+    return { status: "ambiguous-index", settings: [], guards: [] };
   const writes = bindings(all);
   return {
     settings: settings(tree.body, all, writes),

@@ -139,7 +139,10 @@ funds, item quality, sale value or junk availability. It checks an early
 return in the opposite direction to a transaction guard. For example,
 `money < cost` can skip an unaffordable repair but cannot establish a repair
 path when it guards the call itself. Escaped setting keys, unsupported
-arithmetic and ambiguous comparisons prevent activation claims.
+arithmetic and ambiguous comparisons prevent activation claims. If an
+empty-list check gates the action, only a producer that directly appends
+records to a local table qualifies. A filtered loop can still leave an
+enabled declaration with unknown activation.
 
 A limited default-path rating (1) requires a literal enabled default,
 a recognizable fresh-profile copy or AceDB initialization, and a matching
