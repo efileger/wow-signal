@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import discovery from "../../../../evidence/discovery/github-topics-pilot.json";
 import pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
 import { loadDiscoveryCatalog } from "./discovery-catalog";
-import { comparisons } from "./comparisons";
+import { comparisons, peerRoutes, peerLink } from "./comparisons";
 import type { GroundedSnapshot } from "./grounded-catalog";
 
 it("offers only scored tasks, separating versions and recalculating peers on withdrawal", () => {
@@ -43,4 +43,40 @@ it("offers only scored tasks, separating versions and recalculating peers on wit
   expect(
     comparisons({ ...loadDiscoveryCatalog(discovery, pilot), entries: [] }),
   ).toEqual({ groups: [], manual: [] });
+});
+
+it("links to the scored version only while a peer remains", () => {
+  const snapshot: GroundedSnapshot = structuredClone(pilot);
+  const current = () => loadDiscoveryCatalog(discovery, snapshot);
+  const model = current();
+  const craft = model.entries.find(
+    (entry) => entry.id === pilot.entries[1].addonId,
+  )!;
+  const routes = peerRoutes(model);
+  expect(peerLink(routes, craft, craft.scores[0])).toMatchObject({
+    href: "/compare/professions-documented-fit-v1/#github%3A1416961253",
+    label: "Compare with 1 other",
+  });
+  expect(
+    peerLink(routes, craft, {
+      ...craft.scores[0],
+      method: "documented-fit-v2",
+    }),
+  ).toBeUndefined();
+  expect(
+    peerLink(routes, craft, {
+      task: craft.scores[0].task,
+      method: craft.scores[0].method,
+      score: 50,
+      range: [40, 60],
+    }),
+  ).toBeUndefined();
+  snapshot.entries[2].documentation.methodVersion = "grounded-facts-v2";
+  expect(
+    peerLink(peerRoutes(current()), craft, craft.scores[0]),
+  ).toBeUndefined();
+  snapshot.entries[2].documentation.value = [];
+  expect(
+    peerLink(peerRoutes(current()), craft, craft.scores[0]),
+  ).toBeUndefined();
 });
