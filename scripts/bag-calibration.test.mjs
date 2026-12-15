@@ -179,6 +179,23 @@ describe("offline release collection", () => {
     ).rejects.toThrow(/public repository/);
   });
 
+  it("invalidates the offline cache on a same-name ZIP replacement", async () => {
+    const zip = (id) => (pin, _, base) => {
+      pin.release.source = observe(base + "/releases/latest");
+      pin.release.publishedAt = pin.release.source.observedAt;
+      pin.release.zipAssets = {
+        source: pin.release.source,
+        value: [{ id, name: "Packs.zip" }],
+      };
+    };
+    const first = await release("1", true, undefined, zip(1));
+    const repack = await release("1", true, first, zip(2));
+    expect(repack).toMatchObject({ requests: 5, reusedMerchants: 0 });
+    const repeat = await release("1", true, repack, zip(2));
+    expect(repeat).toMatchObject({ requests: 3, reusedMerchants: 1 });
+    expect(evaluateRelease(repeat)).toEqual(evaluateRelease(repack));
+  });
+
   it("recollects damaged, obsolete and previously unavailable samples", async () => {
     const first = await release("1", true);
     for (const damage of [
