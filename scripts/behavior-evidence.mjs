@@ -64,7 +64,7 @@ function matchesPackage(run, target) {
     run.archiveSha256 === undefined
   )
     return true;
-  const { release, revision } = target;
+  const { release, revision, pin } = target;
   if (!text(run.release) || run.release !== release?.tag) return false;
   if (
     revision &&
@@ -115,7 +115,13 @@ function matchesPackage(run, target) {
     id > 0 &&
     Array.isArray(release.assets) &&
     release.assets.some(
-      (a) => a.id === id && (name ? a.name === name : /\.zip$/i.test(a.name)),
+      (a) =>
+        a.id === id &&
+        (name ? a.name === name : /\.zip$/i.test(a.name)) &&
+        (!pin ||
+          (pin.release?.tag === run.release &&
+            Array.isArray(pin.release.assetNames) &&
+            pin.release.assetNames.includes(a.name))),
     )
   );
 }
@@ -128,10 +134,14 @@ export function summarizeBehaviorEvidence(
   projects = [],
   pins = [],
 ) {
+  const grounded = new Map(pins.map((pin) => [pin.addonId, pin]));
   const targets = new Map(
-    catalog.assessments.map(({ addonId, revision, compatibility }) => [
+    catalog.assessments.map(({ addonId, revision, compatibility, score }) => [
       addonId,
       {
+        // Unscored inventory projects can have a displayed grounded release.
+        // Its identity must also agree with the inventory archive.
+        pin: score === null ? grounded.get(addonId) : undefined,
         sha: revision.value.sha,
         revision: revision.value,
         release: compatibility?.release?.value,
@@ -157,7 +167,7 @@ export function summarizeBehaviorEvidence(
     // Compare the simulation to the displayed revision, keeping the original
     // supplemental observation for projects without a release assessment.
     if (!targets.has(project.id)) {
-      const pin = pins.find((entry) => entry.addonId === project.id);
+      const pin = grounded.get(project.id);
       targets.set(project.id, {
         sha: pin ? pin.revision : project.revision,
         release: pin ? pin.release : { tag: project.release },
@@ -234,7 +244,9 @@ export function summarizeBehaviorEvidence(
         scenarioIds.add(scenario.id);
       }
       const target = targets.get(result.addonId);
-      const sameRevision = result.revision === target.sha;
+      const sameRevision =
+        result.revision === target.sha &&
+        (!target.pin || result.revision === target.pin.revision);
       const packageUnconfirmed =
         sameRevision && !matchesPackage(result, target);
       byAddon.get(result.addonId).push({

@@ -165,6 +165,42 @@ describe("independent simulated evidence", () => {
     ).toBeNull();
   });
 
+  it("requires both releases when the catalog shows grounded evidence for an unscored inventory project", () => {
+    const [run] = akRetest.results;
+    const data = assessEvidence(
+      globalThis.structuredClone(refreshedInventory),
+      observations,
+    );
+    const entry = data.assessments.find((a) => a.addonId === run.addonId);
+    expect(entry.score).toBeNull();
+    const release = entry.compatibility.release.value;
+    const pin = {
+      addonId: run.addonId,
+      revision: run.revision,
+      release: {
+        tag: release.tag,
+        assetNames: release.assets.map((a) => a.name),
+      },
+    };
+    const replay = (changes) =>
+      summarizeBehaviorEvidence(
+        data,
+        [{ source: "evidence/behavior/test.json", data: akRetest }],
+        [],
+        [{ ...pin, ...changes }],
+      )[run.addonId].status;
+    expect(replay({})).toBe("partial");
+    expect(
+      replay({ release: { ...pin.release, assetNames: ["Replaced.zip"] } }),
+    ).toBe("stale");
+    expect(replay({ release: { ...pin.release, tag: "v0.7.0" } })).toBe(
+      "stale",
+    );
+    expect(replay({ revision: previousRevision })).toBe("stale");
+    release.assets[0].id++;
+    expect(replay({})).toBe("stale");
+  });
+
   it("replays the released action-bar pilot if its revision joins the assessed cohort", () => {
     const release = tidyPilot.results[0];
     const tidyCatalog = {

@@ -10,7 +10,7 @@ The static build rejects malformed or different-client inputs. A different revis
 
 When a run identifies a release, its tag must match even at the same commit. Inventory records also require the tested ZIP ID and, where recorded, name. The [probe manifest](../../evidence/fixtures/wowlua/probe-packages.json) supplies archive identities and checksums. The original inventory records predate asset IDs, so the single ZIP on their [matching launch release](../../evidence/snapshots/inventory-launch.json) supplies the ID when the manifest advances. Revision-only records make no package claim.
 
-Supplemental grounded releases expose ZIP names without IDs or checksums. Compare the tested tag, SHA and archive name. A same-name replacement at the same tag and commit cannot be detected from these fields. Provider matching never verifies the bytes of a newly downloaded archive.
+Supplemental grounded releases expose ZIP names without IDs or checksums. Compare the tested tag, SHA and archive name. An unscored inventory entry with a grounded catalog listing must match both the inventory package and the displayed grounded release. A same-name replacement at the same tag and commit cannot be detected from these fields. Provider matching never verifies the bytes of a newly downloaded archive.
 
 Run `npm run test:unit` to exercise the validation and selection rules. The existing artifact/production HTTP contract replays the checked-in records and verifies that visible simulated evidence status, outcome, and revision currency match those records. No add-on code executes in the Astro build or production.
 
