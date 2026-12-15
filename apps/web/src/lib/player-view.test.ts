@@ -25,6 +25,15 @@ describe("player decision guides", () => {
     ).toBe(true);
   });
 
+  it("keeps the launch keyring observation without ruling out grey-item sales", () => {
+    const reviewed = buildCatalog(snapshot, observations).assessments.find(
+      (entry) => entry.addonId === "github:1351558104",
+    )!;
+    expect(playerProfile(reviewed)?.tradeoff).toBe(
+      "Keyring is hidden initially.",
+    );
+  });
+
   it("does not present an old feature or default as a current fact", () => {
     const addon = structuredClone(
       buildCatalog(snapshot, observations).assessments[0],

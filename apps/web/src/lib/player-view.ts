@@ -84,8 +84,7 @@ const profiles: Record<string, Profile> = {
     revision: "dc6c3020aa37c8815cd9bb354d405ee0dfaaebfc",
     style: "unified",
     fit: "Search one window for bags and bank, with favorites and tracked items.",
-    tradeoff:
-      "Keyring is hidden initially; automatic selling is off by default.",
+    tradeoff: "Keyring is hidden initially.",
   },
   "github:1432516620": {
     revision: "fd72880c13eaabf31565829788cbce8afd17c4c3",
