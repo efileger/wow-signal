@@ -10,7 +10,11 @@ import launch from "../evidence/snapshots/inventory-launch.json" with { type: "j
 import reviews from "../evidence/observations/inventory-launch-v0.2.json" with { type: "json" };
 import sample from "../evidence/fixtures/bag-assessment-v1.json" with { type: "json" };
 
+import { merchantDefaults } from "./merchant-defaults.mjs";
+import merchantSample from "../evidence/fixtures/merchant-defaults-v1.json" with { type: "json" };
+
 const method = "bag-trial-v1";
+const merchantMethod = "bag-trial-merchant-v1";
 
 // A narrower claim than "mentions inventory". Require the core combination
 // and evidence of broader scope. Silence cannot establish focused scope (3).
@@ -125,7 +129,7 @@ function verification(pin, assessment, stepsByUrl) {
       };
 }
 
-export function evaluateBags(snapshot) {
+export function evaluateBags(snapshot, sources) {
   const { assessments } = assessGroundedEvidence(snapshot);
   const attempts = new Map(
     snapshot.assessmentAttempts?.map((a) => [a.addonId, a]),
@@ -150,8 +154,13 @@ export function evaluateBags(snapshot) {
     const jobs = assessment.engineering.verification.observedRuns.map(
       (run) => stepsByUrl[run.url] ?? null,
     );
+    const evidence = sources?.[addonId];
+    const defaults = sources ? merchantDefaults(pin, evidence) : null;
+    const inputs = sources
+      ? [merchantMethod, pin, jobs, evidence]
+      : [method, pin, jobs];
     const ratings = {
-      defaultPath: null,
+      defaultPath: defaults?.rating ?? null,
       scope: scope?.rating ?? null,
       differentiation: null,
       releaseVerification: release?.rating ?? null,
@@ -171,13 +180,14 @@ export function evaluateBags(snapshot) {
         revision,
         tag: pin.release.tag,
         inputKey: createHash("sha256")
-          .update(JSON.stringify([method, pin, jobs]))
+          .update(JSON.stringify(inputs))
           .digest("hex"),
         topics,
         ratings,
         ...scoreRatings(ratings),
         rationale: {
           defaultPath:
+            defaults ??
             "No validated fresh-profile settings or first-use observation.",
           scope:
             scope ??
@@ -195,8 +205,8 @@ export function evaluateBags(snapshot) {
   });
 }
 
-export function compareBags(input = sample) {
-  const trials = evaluateBags(input);
+export function compareBags(input = sample, sources) {
+  const trials = evaluateBags(input, sources);
   // Hold the releases fixed and measure the value of the two extra inputs.
   const standard = globalThis.structuredClone(input);
   for (const pin of standard.entries) {
@@ -290,7 +300,7 @@ export function compareBags(input = sample) {
   const paired = rows.filter((r) => r.delta !== null);
   const results = rows.flatMap((r) => r.comparisons);
   return {
-    method,
+    method: sources ? merchantMethod : method,
     task: reference.task,
     reference: reference.methodVersion,
     inputs: [
@@ -298,6 +308,7 @@ export function compareBags(input = sample) {
       "evidence/snapshots/inventory-launch.json",
       "evidence/observations/inventory-launch-v0.2.json",
       simulationSource,
+      ...(sources ? ["evidence/fixtures/merchant-defaults-v1.json"] : []),
     ],
     summary: {
       reviewed: rows.length,
@@ -331,4 +342,17 @@ export function compareBags(input = sample) {
   };
 }
 
-if (import.meta.main) console.log(JSON.stringify(compareBags(), null, 2));
+if (import.meta.main) {
+  const mode = process.argv[2];
+  assert.ok(
+    mode === undefined || mode === "--merchant-defaults",
+    "Unknown trial",
+  );
+  console.log(
+    JSON.stringify(
+      compareBags(sample, mode ? merchantSample : undefined),
+      null,
+      2,
+    ),
+  );
+}

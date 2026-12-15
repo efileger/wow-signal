@@ -22,6 +22,43 @@ Test stale or mismatched revision evidence without inventing an age threshold: v
 
 The numeric vectors run as pure unit tests and the behavior cases as narrow evidence/comparison contract tests in `scripts/assess-evidence.test.mjs`. Run `npm run test:unit`. The fixtures require no provider calls, in-game claims, added dependencies, or live service.
 
+## Merchant defaults in the offline trial
+
+Run `node scripts/bag-assessment.mjs --merchant-defaults` to compare
+`bag-trial-merchant-v1` with the same reviews as the original trial below.
+The [source sample](merchant-defaults-v1.json) records blob IDs, acquisition
+URLs and dates. Follow the cited file path at the reported revision. Line
+numbers identify the setting, initialization, event, guard and API call.
+The trial uses luaparse 0.3.1 for static Lua 5.1 syntax. It runs no add-on
+code and never feeds public scores or cautions.
+
+A limited default-path rating (1) requires a literal enabled default,
+a recognizable fresh-profile copy or AceDB initialization, and a matching
+positive setting check around a transaction in a merchant-open handler.
+A matching disabled guard requires enabling the setting on that path.
+Declarations alone do not establish activation. A disabled flag cannot
+establish usability. Dynamic settings, contradictory writes, unsupported
+syntax or missing inputs leave gaps. This bounded inspection cannot prove
+reachability, resolve arbitrary aliases, inspect every override or establish
+runtime outcomes. The [original trial](#offline-bag-comparison) still runs
+without this evidence.
+
+To collect a new sample at eligible pins, use a new output path and the
+existing read-only GitHub environment. Change the input to a grounded
+snapshot to sample new inventory releases.
+
+```sh
+node --use-env-proxy scripts/collect-merchant-defaults.mjs \
+  evidence/fixtures/bag-assessment-v1.json .cache/merchants.json
+```
+
+Pass the parsed snapshot and collected object to `evaluateBags(snapshot, sources)`.
+Collection checks public identity, reads the selected manifest and samples
+up to eight directly listed core, configuration and merchant Lua files
+(256 KiB per file). It skips XML includes and library folders. Limit a run
+to 50 eligible entries, at most 500 serial reads. A provider error aborts
+before writing output. Unavailable files withhold that project's sample.
+
 ## Offline bag comparison
 
 Run `node scripts/bag-assessment.mjs` from the repository root to print the
