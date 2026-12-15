@@ -21,3 +21,46 @@ The `behaviorCases` describe additional assertions for the assessment adapter an
 Test stale or mismatched revision evidence without inventing an age threshold: v0.1 requires exposing stale evidence and unresolved judgments but does not specify a fixed expiry interval. Similarly, compatibility gating is outside the weighted estimate; ranking uncertainty is not a mandated tie-break algorithm. An absent pillar withholds the estimate; the range remains the mathematical possible interval, not an estimate or statistical confidence interval.
 
 The numeric vectors run as pure unit tests and the behavior cases as narrow evidence/comparison contract tests in `scripts/assess-evidence.test.mjs`. Run `npm run test:unit`. The fixtures require no provider calls, in-game claims, added dependencies, or live service.
+
+## Offline bag comparison
+
+Run `node scripts/bag-assessment.mjs` from the repository root to print the
+`bag-trial-v1` report as JSON. It reads only checked-in files. The trial
+computes its ratings before joining the [v0.2 reviews](../observations/inventory-launch-v0.2.json).
+Match by repository ID, commit, tag, publication date and package names.
+The reference covers all twelve [launch projects](../snapshots/inventory-launch.json).
+Three had only source revisions. These remain in the report without a release
+estimate. See [#142](https://github.com/efileger/wow-signal/issues/142) for results.
+
+The [trial fixture](bag-assessment-v1.json) preserves the nine packaged pins
+and the dates of the later public GitHub observations. For each numeric
+repository ID, public identity was checked before using
+[the release collector](../../scripts/collect-grounded-evidence.mjs) to read
+the pinned TOC, README and commit checks. The file blob IDs identify the
+source bytes. A missing README stays unknown. The sample retains the standard
+inventory v3 excerpts. Separate `additionalLines` contain short search and
+vendor excerpts from the same README for the trial only. The topic baseline
+uses the original v3 excerpts and the [catalog scorer](../../apps/web/src/lib/catalog-scores.ts).
+The `jobs` map records the successful step names for successful Actions jobs
+at the matching commit, keyed by the check run's job URL. The ordinary
+refresh does not collect these extra step details. Compare `standardInputs`
+(ordinary fields), `withJobDetails` (also successful steps) and `paired`
+(both supplements) for the number of estimates on the same pins.
+
+| Criterion            | Trial rule and limits                                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Default path         | Unknown. Requires fresh-profile settings and evidence of first use, including vendor side effects. Feature claims cannot establish defaults.                                                                                   |
+| Scope                | 2 for a documented bag replacement or single view with search and broader category or vendor features. Otherwise unknown. Matching lines are listed in that order. Silence cannot establish focused scope.                     |
+| Differentiation      | Unknown without a comparable task against the stock UI.                                                                                                                                                                        |
+| Release verification | Require a complete passing check sample at the exact commit. Give 1 for packaging alone, 2 for lint plus packaging or a named test step with Lua setup in the same job. Step names alone cannot establish test contents for 3. |
+| Maintenance          | Unknown without dated maintenance and issue-response evidence.                                                                                                                                                                 |
+| Documentation        | Unknown without the player and contributor paths required by [v0.2](../../docs/architecture/README.md#v02-documentation-and-developer-experience).                                                                             |
+
+The existing 60/40 calculation requires evidence in both pillars. Even a
+paired estimate covers only 40% of the full weights. The range shows what
+the missing weights could change. A positive rating against a reviewed zero
+counts as a false positive. With no comparable zeros the rate is undefined.
+A missing review is excluded from agreement counts. Simulations and real
+client results are reported separately and contribute no points. The rules
+were developed on this sample, so agreement here cannot establish accuracy
+on unseen releases. The public site and scheduled jobs never import the trial.
