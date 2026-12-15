@@ -7,6 +7,10 @@ export function catalogPagePath(page: number) {
   return page === 1 ? "/catalog/" : `/catalog/page/${page}/`;
 }
 
+export function catalogHref(id: string, position: number) {
+  return `${catalogPagePath(Math.floor(position / catalogPageSize) + 1)}#${encodeURIComponent(id)}`;
+}
+
 export interface SearchEntry {
   id: string;
   name: string;
