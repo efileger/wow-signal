@@ -14,6 +14,44 @@ Independent arithmetic examples:
 - Asymmetric sparse: purpose contributes 60; engineering contributes 80/9 (verification 1, documentation 0). Known weight is 50 and the full-score range is 80/3 to 230/3. A global known-weight mean would instead give 160/3, which is incorrect.
 - Unknown default: remaining criteria are strong; the estimate is 100, but only 75% of total weight is covered. Replacing unknown with observed zero gives 75 with full coverage.
 
+## Offline documentation bounds
+
+Run `node scripts/reader-evidence.mjs` to add `bag-reader-bounds-v1` alone
+to the original bag trial. Compare the resulting documentation ratings,
+coverage and score differences on matching revisions. This experiment
+does not feed the site or measure readability or actual gameplay.
+
+The [saved evidence](reader-evidence.json) binds each inspection to the
+commit, complete tree, manifest and README blob. Use its one-based README
+line numbers to check the cited instructions and installation section.
+The [v0.2 reader checks](../../docs/architecture/README.md#v02-documentation-and-developer-experience)
+permit two narrow deductions.
+
+- A README consisting solely of a CI badge, with no other player guide or
+  changelog in the tree, supplies no player instructions (0).
+- A single guide with a Forever inventory purpose, an installation path,
+  search instructions and a command table for opening, settings and reset
+  supports a player range of 2–3. Without a documented contributor setup
+  and validation path, the contributor range is 0–1. These bounds force 2.
+
+The check treats code, assets, licenses, CI configuration and bundled
+library notices separately from add-on guides. It withholds on additional
+guide paths, contributor signals, unsupported command forms, unavailable
+files or incomplete trees. A missing README never earns a zero. This
+bounded English-language rule cannot resolve arbitrary prose or verify
+that the commands work.
+
+To collect another sample using the existing read-only GitHub adapter,
+choose a new output path. Collection checks at most 50 eligible pins, six
+requests per pin, 10,000 tree entries and 128 KiB per document, including
+up to two distinct changelog blobs. Pass the parsed result and corresponding
+snapshot entry to `readerRating(pin, evidence)`.
+
+```sh
+node --use-env-proxy scripts/reader-evidence.mjs \
+  evidence/fixtures/bag-assessment-v1.json .cache/readers.json
+```
+
 ## Contract scenarios
 
 The `behaviorCases` describe additional assertions for the assessment adapter and comparison contract once they exist. They are scenario inputs, not the production observation schema; adapt them rather than forcing engine internals to match the fixture layout. `example.invalid` URLs and symbolic revisions are synthetic. The stale release case borrows a rating vector only; it makes no claim about the real Bagnon project. Keep the evidence links, dates, and source types from actual observations when replaying calibration cases.
