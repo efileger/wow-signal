@@ -1,3 +1,4 @@
+import launch from "../../../../evidence/snapshots/inventory-launch.json";
 import type { loadCatalog } from "./catalog";
 
 type Addon = ReturnType<typeof loadCatalog>["assessments"][number];
@@ -109,6 +110,33 @@ const profiles: Record<string, Profile> = {
   },
 };
 
+// A replacement package or retag can leave the source SHA unchanged.
+// Compare only identities, ignoring download counts and collection times.
+function matchesReview(addon: Addon) {
+  const reviewed = launch.addons.find((entry) => entry.id === addon.addonId);
+  const revision = addon.revision.value;
+  if (
+    !reviewed ||
+    reviewed.revision.value.kind !== revision.kind ||
+    reviewed.revision.value.ref !== revision.ref ||
+    reviewed.revision.value.sha !== revision.sha
+  )
+    return false;
+
+  const original = reviewed.release.value;
+  const current = addon.compatibility.release?.value;
+  if (!original || !current) return original === current;
+  return (
+    original.id === current.id &&
+    original.tag === current.tag &&
+    original.publishedAt === current.publishedAt &&
+    original.assets.length === current.assets?.length &&
+    original.assets.every(({ id, name }) =>
+      current.assets.some((asset) => asset.id === id && asset.name === name),
+    )
+  );
+}
+
 export function playerProfile(addon: Addon): Profile | null {
   const profile = profiles[addon.addonId];
   const current = ["scope", "defaultPath"].every((id) =>
@@ -123,6 +151,7 @@ export function playerProfile(addon: Addon): Profile | null {
     differentiation?.status !== "stale" &&
     differentiation?.status !== "conflicting";
   return profile?.revision === addon.revision.value.sha &&
+    matchesReview(addon) &&
     current &&
     uncontradicted
     ? profile

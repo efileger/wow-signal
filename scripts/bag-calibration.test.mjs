@@ -2,7 +2,7 @@ import { compareTrials, evaluateBags } from "./bag-assessment.mjs";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   calibrateBags,
   evaluateRelease,
@@ -66,14 +66,20 @@ it("does not inherit an old supplemental judgment or restore an expired review",
   );
 });
 
-it("collects a new identity and rechecks merchant activation on the next pin", async () => {
+describe("offline release collection", () => {
   const repository = "example/Packs";
-  const base = "/repositories/789";
   const observe = (path) => ({
     url: "https://api.github.com" + path,
     observedAt: "2026-12-15T12:00:00Z",
   });
-  const release = async (tag, enabled) => {
+  const release = async (
+    tag,
+    enabled,
+    previous,
+    change = () => {},
+    number = 789,
+  ) => {
+    const base = "/repositories/" + number;
     const revision = tag.repeat(40);
     const file = (path, text) => ({
       path,
@@ -88,7 +94,7 @@ it("collects a new identity and rechecks merchant activation on the next pin", a
     });
     const provider = {
       [base]: {
-        id: 789,
+        id: number,
         full_name: repository,
         private: false,
         visibility: "public",
@@ -122,7 +128,7 @@ it("collects a new identity and rechecks merchant activation on the next pin", a
     const input = await collectGroundedEvidence(
       [
         {
-          addonId: "github:789",
+          addonId: "github:" + number,
           name: "Packs",
           repository,
           repositoryVisibility: "public",
@@ -136,32 +142,96 @@ it("collects a new identity and rechecks merchant activation on the next pin", a
       ],
       get,
     );
-    return collectTrial(input, get);
+    change(input.entries[0], provider, base);
+    return collectTrial(input, get, previous);
   };
-  const first = await release("1", true);
-  const next = await release("2", false);
-  expect(first.requests).toBe(5);
-  expect(evaluateRelease(first)[0]).toMatchObject({
-    score: null,
-    ratings: { defaultPath: 1, scope: 2 },
+  const id = "github:789";
+
+  it("reuses complete merchant evidence only for matching public pins", async () => {
+    const first = await release("1", true);
+    // Public identity, README and unavailable reader commit stay live.
+    const repeat = await release("1", true, first);
+    expect(repeat.requests).toBe(3);
+    expect(repeat.reusedMerchants).toBe(1);
+    expect(repeat.merchants).toEqual(first.merchants);
+    const transfer = await release("1", false, first, undefined, 987);
+    expect(transfer.requests).toBe(5);
+    expect(transfer.merchants[id]).toBeUndefined();
+    expect(evaluateRelease(transfer)[0].ratings.defaultPath).toBeNull();
+    expect(evaluateRelease(repeat)).toEqual(evaluateRelease(first));
+    for (const change of [
+      (pin) => (pin.release.tag = "retagged"),
+      (pin) => (pin.release.assetNames = ["new.zip"]),
+      (pin) => (pin.manifest.value.optionalDependencies = ["Example"]),
+    ])
+      expect((await release("1", true, first, change)).requests).toBe(5);
+    const removed = await release(
+      "1",
+      true,
+      first,
+      (pin) => (pin.categories = ["utility"]),
+    );
+    expect(removed.merchants).toEqual({});
+    await expect(
+      release("1", true, first, (_, provider, base) => {
+        provider[base].private = true;
+      }),
+    ).rejects.toThrow(/public repository/);
   });
-  expect(evaluateRelease(next)[0]).toMatchObject({
-    score: null,
-    ratings: { defaultPath: null },
-    rationale: {
-      defaultPath: { facts: { repair: { activation: "setting-required" } } },
-    },
+
+  it("recollects damaged, obsolete and previously unavailable samples", async () => {
+    const first = await release("1", true);
+    for (const damage of [
+      (prior) => (prior.method = "old"),
+      (prior) => (prior.merchants[id].extractor = "old"),
+      (prior) => (prior.merchants[id].files[0].settings[0].value = false),
+      (prior) => delete prior.merchantKeys,
+      (prior) => delete prior.merchants[id].files,
+    ]) {
+      const prior = globalThis.structuredClone(first);
+      damage(prior);
+      const recovered = await release("1", true, prior);
+      expect(recovered.requests).toBe(5);
+      expect(recovered.merchants).toEqual(first.merchants);
+    }
+    const missing = await release("1", true, null, (_, provider, base) => {
+      provider[base + "/contents/Core.lua?ref=" + "1".repeat(40)] = null;
+    });
+    expect(missing.merchants[id]).toBeUndefined();
+    expect((await release("1", true, missing)).requests).toBe(5);
   });
-  expect(
-    evaluateRelease({ ...next, merchants: first.merchants })[0].ratings
-      .defaultPath,
-  ).toBeNull();
-  await expect(
-    collectTrial(next.snapshot, async () => {
-      throw new Error("503");
-    }),
-  ).rejects.toThrow("503");
-  expect(evaluateRelease(first)[0].ratings.defaultPath).toBe(1);
+
+  it("rechecks merchant activation on the next pin and preserves earlier evidence on failure", async () => {
+    const first = await release("1", true);
+    const next = await release("2", false, first);
+    expect(first.requests).toBe(5);
+    expect(next.requests).toBe(5);
+    expect(evaluateRelease(first)[0]).toMatchObject({
+      score: null,
+      ratings: { defaultPath: 1, scope: 2 },
+    });
+    expect(evaluateRelease(next)[0]).toMatchObject({
+      score: null,
+      ratings: { defaultPath: null },
+      rationale: {
+        defaultPath: { facts: { repair: { activation: "setting-required" } } },
+      },
+    });
+    expect(
+      evaluateRelease({ ...next, merchants: first.merchants })[0].ratings
+        .defaultPath,
+    ).toBeNull();
+    await expect(
+      collectTrial(
+        next.snapshot,
+        async () => {
+          throw new Error("503");
+        },
+        next,
+      ),
+    ).rejects.toThrow("503");
+    expect(evaluateRelease(first)[0].ratings.defaultPath).toBe(1);
+  });
 });
 
 it("rejects stale trial joins and unbound extra README lines", () => {
