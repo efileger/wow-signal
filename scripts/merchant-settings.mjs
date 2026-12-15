@@ -1,8 +1,9 @@
-// Offline declarations only. Never infer whether the add-on initializes,
-// overrides, registers or actually exercises a setting.
+// Offline declarations and call syntax only. Never infer initialization,
+// overrides, registration or activation of a setting.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import lua from "luaparse";
+import { luaBindings, luaName } from "./merchant-defaults.mjs";
 import { githubRequests } from "./collect-evidence.mjs";
 import { inspectManifest } from "./collect-merchant-defaults.mjs";
 import { assessGroundedEvidence } from "./grounded-assessment.mjs";
@@ -28,11 +29,144 @@ function ambiguousTable(table) {
   return false;
 }
 
+// Inspect only simple positive guard terms. Reject literal conditions,
+// repeated tests and unsupported arithmetic without trying to solve them.
+function terms(n, depth = 0) {
+  if (depth > 8) return [null];
+  if (n.type === "Identifier" || n.type === "MemberExpression")
+    return [luaName(n)];
+  if (
+    n.type === "CallExpression" &&
+    n.arguments.every((a) => a.type === "Identifier")
+  )
+    return [luaName(n.base)];
+  if (n.operator === "~=" && n.right.value === false)
+    return terms(n.left, depth + 1);
+  if (
+    n.operator === ">=" &&
+    n.right.type === "Identifier" &&
+    n.left.type === "CallExpression" &&
+    luaName(n.left.base) === "GetMoney"
+  )
+    return terms(n.left, depth + 1);
+  if (n.type === "LogicalExpression")
+    return [...terms(n.left, depth + 1), ...terms(n.right, depth + 1)];
+  return [null];
+}
+
+// Report syntax inside one function, never an event path or an activation.
+// A method must be defined directly on the same unambiguous local table.
+function alternatives(body, all) {
+  if (
+    !all.some(
+      (n) =>
+        n.type === "CallExpression" &&
+        /^(?:RegisterEvent|On)$/.test(n.base.identifier?.name) &&
+        literal(n.arguments[0]) === "MERCHANT_SHOW",
+    )
+  )
+    return [];
+  const writes = luaBindings(all);
+  const indexed = new Set();
+  const calls = new Map();
+  for (const n of all) {
+    for (const v of n.variables ?? [])
+      if (v.type === "IndexExpression") indexed.add(v.base.name);
+    if (n.type === "CallExpression") {
+      const name = luaName(n.base);
+      calls.set(name, (calls.get(name) ?? 0) + 1);
+    }
+  }
+  function site(arm, branch) {
+    const call = arm.body[0]?.expression;
+    if (call?.type !== "CallExpression") return;
+    const { base, arguments: args } = call;
+    if (args.length && (args.length !== 1 || args[0].value !== true)) return;
+    const callee = luaName(base);
+    if (calls.get(callee) !== 2) return;
+    if (callee === "RepairAllItems") {
+      if (writes.has(callee)) return;
+    } else {
+      const receiver = base.base?.name;
+      const [init] = writes.get(receiver) ?? [];
+      const [definition] = writes.get(callee) ?? [];
+      if (
+        !receiver ||
+        !base.base.isLocal ||
+        callee !== receiver + ":Sell" ||
+        indexed.has(receiver) ||
+        writes.get(receiver)?.length !== 1 ||
+        !body.includes(init) ||
+        init.type !== "LocalStatement" ||
+        init.variables.length !== 1 ||
+        init.init[0]?.type !== "TableConstructorExpression" ||
+        writes.get(callee)?.length !== 1 ||
+        !body.includes(definition) ||
+        definition.type !== "FunctionDeclaration" ||
+        !definition.identifier.base?.isLocal ||
+        writes.has(receiver + ".Sell")
+      )
+        return;
+    }
+    return {
+      callee,
+      arm: {
+        branch,
+        line: arm.loc.start.line,
+        call: call.loc.start.line,
+        argument: args.length ? "true" : "none",
+      },
+    };
+  }
+  const out = [];
+  for (const fn of all) {
+    if (fn.type !== "FunctionDeclaration") continue;
+    for (const stmt of fn.body) {
+      if (stmt.type !== "IfStatement") continue;
+      const [first, second, tail] = stmt.clauses;
+      if (!second?.condition || tail?.condition) continue;
+      const a = site(first, "if");
+      const b = site(second, "elseif");
+      if (!a || a.callee !== b?.callee || a.arm.argument === b.arm.argument)
+        continue;
+      const left = terms(first.condition);
+      const right = terms(second.condition);
+      // A shared table-existence check can precede distinct fields.
+      if (
+        first.condition.operator === "and" &&
+        left[1]?.startsWith(left[0] + ".")
+      )
+        left.shift();
+      if (
+        ![...left, ...right].every(Boolean) ||
+        left.some((t) => right.includes(t))
+      )
+        continue;
+      out.push({ callee: a.callee, arms: [a.arm, b.arm] });
+    }
+  }
+  return out;
+}
+
 export function inspectSettings(text) {
+  return inspectMerchantFile(text).declarations;
+}
+
+export function inspectMerchantFile(text) {
+  const all = [];
   const { body } = lua.parse(text.replace(/^\uFEFF/, ""), {
     locations: true,
+    scope: true,
     comments: false,
+    onCreateNode: (node) => all.push(node),
   });
+  return {
+    declarations: declarations(body),
+    branches: alternatives(body, all),
+  };
+}
+
+function declarations(body) {
   const out = [];
   function record(name, form, field, ambiguous = false) {
     const action = /^(?:auto)?selljunk$/i.test(name)
@@ -141,7 +275,7 @@ export async function collectSettings(snapshot, request) {
     const sample = await inspectManifest(
       pin,
       get,
-      (code) => ({ declarations: inspectSettings(code) }),
+      inspectMerchantFile,
       /(?:^|\/)(?:junk|autoselljunk|autorepair|repair|vendors)\.lua$/i,
     );
     const files = sample?.files ?? [];
@@ -163,6 +297,16 @@ export async function collectSettings(snapshot, request) {
       files: files.map((f) => ({ path: f.path, blob: f.blob })),
       junkSale: pick("junkSale"),
       repair: pick("repair"),
+      branches: files.flatMap(({ path, blob, source, branches }) =>
+        branches.map((b) => ({
+          method: "merchant-branches-v1",
+          tier: "source-structure",
+          ...b,
+          path,
+          blob,
+          source,
+        })),
+      ),
     });
   }
   return {

@@ -52,6 +52,8 @@ function bindings(all) {
   return writes;
 }
 
+export { bindings as luaBindings, name as luaName };
+
 function fieldKey(field) {
   return field.type === "TableKeyString" ? name(field.key) : literal(field.key);
 }
