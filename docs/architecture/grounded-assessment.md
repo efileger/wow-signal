@@ -79,8 +79,17 @@ A document signal is an attributed, bounded README line that mentions a
 category-specific topic (even a stated limitation can mention a topic).
 The v2 and v3 extractors skip Markdown headings, common placeholders and link
 destinations. A missing match leaves the criterion unknown. The generated
-summary and watch-for text are derived from these signals. Inspect the quote
-and linked revision before drawing conclusions. The profession task does not
+summary describes matches. “Check before choosing” lists unmatched topics
+only for tasks with at least one match. Cached assessments with the older
+generic advice are replayed from saved inputs.
+
+Catalog cards link required dependencies to the selected release manifest
+and its observation date. Optional integrations stay in the evidence
+disclosure. A name listed as both required and optional is an open question.
+Missing, stale or conflicting manifests supply no dependency guidance.
+A declaration cannot establish runtime behavior or defaults. New releases
+need no written caution or profile. Inspect the quote and linked revision
+before drawing conclusions. The profession task does not
 assume that a cost-minimizing calculation is optimal with real prices, rank
 prerequisites, inventory, or skill-up probabilities.
 
@@ -171,7 +180,7 @@ coverage and cannot establish feature quality or in-game behavior.
 
 A current manual bag estimate and range take precedence. If that estimate
 expires, only a separately qualifying release can supply a documented fit
-score. The catalog remains alphabetical. The comparison retains its manual
+score. The catalog remains alphabetical. The reviewed bag comparison retains its manual
 60/40 method. Each build derives scores from the active snapshots without
 changing saved evidence. Run `npm run task -- verify` to replay and check
 the method, score and basis on the static cards and in `/catalog/search.json`.

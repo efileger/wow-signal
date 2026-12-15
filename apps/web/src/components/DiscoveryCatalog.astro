@@ -5,6 +5,7 @@ import AddonArtwork from "../components/AddonArtwork.astro";
 import BrowseTools from "./BrowseTools.astro";
 import { ListFilter, ChevronDown, ExternalLink } from "@lucide/astro";
 import { evidenceDate, sourceUrl } from "../lib/catalog";
+import ReleaseRequirements from "./ReleaseRequirements.astro";
 import GroundedReleaseEvidence from "./GroundedReleaseEvidence.astro";
 import { assessmentAttemptLabels } from "../lib/grounded-catalog";
 import BehaviorEvidence from "./BehaviorEvidence.astro";
@@ -81,7 +82,8 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
             Compare scores only for the same task, method and version. Manual
             estimates weigh bag features and engineering. The range shows how
             unknown ratings could change the result. Only these estimates appear
-            in Compare bags.
+            in the reviewed bag comparison.{" "}
+            <a href="/compare/">Find comparisons by task</a>.
           </p>
           <p>
             Documented fit counts the task topics mentioned in a release’s
@@ -149,6 +151,9 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
               ))}
             </div>
             {entry.summary && <p>{entry.summary}</p>}
+            {entry.grounded && (
+              <ReleaseRequirements evidence={entry.grounded} />
+            )}
             <p>
               {compatibility[entry.client]} · {entry.test}
             </p>

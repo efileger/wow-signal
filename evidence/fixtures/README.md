@@ -95,3 +95,35 @@ A missing review is excluded from agreement counts. Simulations and real
 client results are reported separately and contribute no points. The rules
 were developed on this sample, so agreement here cannot establish accuracy
 on unseen releases. The public site and scheduled jobs never import the trial.
+
+### Recollect the trial supplements
+
+To rebuild the extra inputs from public GitHub, use a fresh output path.
+The [collector](../../scripts/collect-bag-inputs.mjs) discards prior supplements
+and keeps the grounded release pins fixed. Set `GITHUB_TOKEN` if needed.
+
+```sh
+node --use-env-proxy scripts/collect-bag-inputs.mjs \
+  evidence/fixtures/bag-assessment-v1.json .cache/bag-trial.json
+node --input-type=module <<'JS'
+import trial from "./.cache/bag-trial.json" with { type: "json" };
+import { compareBags } from "./scripts/bag-assessment.mjs";
+console.log(compareBags(trial).summary);
+JS
+```
+
+For other releases, pass a grounded snapshot instead and use
+`evaluateBags(trial)` from the same module. Only the original cohort can
+be paired with the historical reviews.
+
+The command reports duration and requests (100 serial reads maximum).
+It confirms public repository identity, checks pinned README bytes and
+existing excerpts, and reads jobs from passing check samples at the commit.
+It saves at most 24 extra search and merchant lines of 320 characters each
+and 64 successful step names of 160 characters each per job. Larger samples
+or READMEs over 131,072 UTF-16 code units lose that supplement. Checklist
+items are skipped. A candidate with brackets or a URL withholds the extra
+README sample because a link can hide a contradiction. Missing files
+and jobs leave the original facts intact. Provider errors and mismatched
+evidence abort collection before writing. Keep the output for offline
+replay since historical jobs may expire.
