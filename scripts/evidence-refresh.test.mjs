@@ -25,6 +25,7 @@ it.each([true, false])(
     const env = {
       PATH: process.env.PATH,
       RUNNER_TEMP: cwd,
+      GITHUB_RUN_ID: "31",
       GITHUB_STEP_SUMMARY: join(cwd, "summary"),
       GITHUB_OUTPUT: join(cwd, "output"),
     };
@@ -44,6 +45,7 @@ it.each([true, false])(
       "-qm",
       "baseline",
     );
+    const base = git("rev-parse", "HEAD");
     mkdirSync(join(cwd, "scripts"));
     // Replay the published inputs without contacting GitHub.
     writeFileSync(
@@ -74,15 +76,16 @@ it.each([true, false])(
       });
       expect(result.status, result.stderr).toBe(status);
     };
-    const [inventory, discovery, candidate, upload, publish, report] =
+    const [recovery, inventory, discovery, candidate, upload, publish, report] =
       steps.slice(2);
+    expect(recovery.run).toBe("node scripts/recover-evidence.mjs");
     expect(inventory["continue-on-error"]).toBeFalsy();
     run(inventory, 0);
     run(discovery, 1);
     expect(discovery["continue-on-error"]).toBe(true);
     expect(candidate.env.DISCOVERY).toBe("${{ steps.discovery.outcome }}");
     run(candidate, 0, { DISCOVERY: "failure" });
-    expect(git("diff", "HEAD", "--", "evidence/discovery")).toBe("");
+    expect(git("diff", base, "--", "evidence/discovery")).toBe("");
     expect(upload.if).toBe("steps.candidate.outputs.updated == 'true'");
     expect(publish.if).toBe(upload.if);
     if (changed) {
@@ -98,11 +101,17 @@ it.each([true, false])(
         "refresh.json",
         "snapshots",
       ]);
-      expect(git("diff", "--cached", "--name-only").split("\n")).toEqual([
+      expect(git("log", "-1", "--format=%b")).toBe("Publisher-Run: 31");
+      expect(read("output")).toContain("head=" + git("rev-parse", "HEAD"));
+      expect(upload.with.name).toBe(
+        "evidence-candidate-${{ steps.candidate.outputs.head }}",
+      );
+      expect(git("diff", "--name-only", base, "HEAD").split("\n")).toEqual([
         "evidence/published.json",
         "evidence/" + snapshot,
       ]);
     } else {
+      expect(git("rev-parse", "HEAD")).toBe(base);
       expect(read("output")).not.toContain("updated=true");
       expect(readdirSync(cwd)).not.toContain("candidate");
       expect(git("diff", "--cached", "--name-only")).toBe("");

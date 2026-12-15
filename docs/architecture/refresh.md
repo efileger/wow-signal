@@ -51,3 +51,24 @@ Publication requires an explicitly configured repository-scoped identity as the 
 With an authorized identity, the workflow creates a provider-only PR from `automation/inventory-evidence`, waits for the required `verify`, then uses the existing protected main merge and delivery path. The PR changes only newly collected snapshots and their active pointers; no manual judgments, method, workflow or code may change. The normal delivery then verifies exact replay, the full internal cohort, current scored comparison and assessed catalog. A new revision can remove a public score until a reviewer updates the manual judgments. An open or failed refresh PR needs inspection rather than a duplicate push: fix or close it and clean up its branch before dispatching again. A failed delivery uses the usual [delivery and rollback procedure](delivery.md).
 
 Check the Evidence refresh workflow and the resulting main Delivery run to confirm that automated collection, required verification and production publication all succeeded for a given candidate.
+
+### Interrupted data publication
+
+Both publishers check both automation branches before collecting. A failed
+or cancelled first run can leave a verified PR open. Its local data commit
+records the publisher run ID. The original upload names its artifact with
+the commit SHA. The next run checks the configured publisher's identity,
+the original workflow, repository, current main parent and preparation
+steps, the unique unexpired artifact and the data-only diff. It uses public
+GitHub metadata without downloading artifacts or granting new permissions.
+
+Only one provable candidate can resume. The normal protected merge gate
+still requires successful checks on that exact head. After merging, the
+collector verifies the merge parents and tree and starts from the recovered
+snapshot. Check the latest main Delivery for production status.
+
+If recovery stops, inspect the linked PR and its original run. Older unbound
+artifacts, missing credentials, an advanced base, a changed head, multiple
+attempts, failed checks or unavailable metadata require investigation.
+Retain the last verified snapshot until the usual checks pass. Never force
+a publication or adopt an unverified branch.
