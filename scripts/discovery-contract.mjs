@@ -428,6 +428,23 @@ assert.equal(
   ).length,
   "Each applicable successful check joins once",
 );
+function assertReleaseRequirements(content, requirements) {
+  const required = requirements?.required ?? [];
+  const listed = content.match(
+    /<strong\b[^>]*>Listed as required<\/strong> · ([^<]+)/,
+  );
+  assert.equal(
+    listed?.[1] ?? "",
+    escapedText(required.join(", ")),
+    "Only current required dependencies",
+  );
+  if (required.length || requirements?.conflicting.length)
+    assert.ok(
+      content.includes(`href="${requirements.manifestUrl}"`),
+      "Manifest source for release guidance",
+    );
+}
+
 for (const entry of pinned.entries) {
   if (!eligible.has(entry.addonId)) continue;
   const assessment = groundedAssessments.get(entry.addonId);
@@ -451,16 +468,8 @@ for (const entry of pinned.entries) {
   assert.equal(assessment.tier, "assessed");
   assert.match(content, /README line \d+/);
   assert.doesNotMatch(content, /<strong\b[^>]*>Watch for:/);
-  const required = assessment.requirements?.required ?? [];
-  const listed = content.match(
-    /<strong\b[^>]*>Listed as required<\/strong> · ([^<]+)/,
-  );
-  assert.equal(
-    listed?.[1] ?? "",
-    escapedText(required.join(", ")),
-    "Only current required dependencies",
-  );
-  if (required.length) {
+  assertReleaseRequirements(content, assessment.requirements);
+  if (assessment.requirements?.required.length) {
     const path = entry.manifestPath
       .split("/")
       .map(encodeURIComponent)
@@ -568,9 +577,11 @@ for (const [, task, method, path, label] of links) {
     const score = rows[position];
     assert.ok(card.includes(`href="${score.href}"`));
     assert.ok(card.includes(`>${score.score}/100<`));
-    const criteria = groundedAssessments
-      .get(id)
-      .tasks.find((item) => item.task === task).criteria;
+    const assessment = groundedAssessments.get(id);
+    assertReleaseRequirements(card, assessment.requirements);
+    const criteria = assessment.tasks.find(
+      (item) => item.task === task,
+    ).criteria;
     const rendered = [
       ...card.matchAll(/<dt\b[^>]*>([^<]+)<\/dt><dd\b[^>]*>([^<]+)<\/dd>/g),
     ];
