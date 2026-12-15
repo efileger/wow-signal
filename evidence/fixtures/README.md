@@ -80,6 +80,21 @@ Missing samples remain retryable. Reader guides, README supplements and
 publisher checks follow the fresh collection path. Omit `--reuse` to force
 a complete refresh.
 
+Fresh bundles also contain `documentedOptIns`. Inspect that array directly
+for dated README quotes about junk selling and repairs. The
+`merchant-opt-in-v1` rule accepts a single explicit instruction in plain
+prose or a bullet with at most one continuation line. It keeps grouped
+instructions intact. A statement about a helper can leave the exact trigger
+unspecified. The collector skips ambiguous passages, repeated action
+mentions outside the passage and unsupported markup. An empty result
+leaves the setting unknown.
+
+Use the linked line range, commit and blob to check the publisher's claim.
+Compare with the same release's [source declarations](#offline-merchant-setting-declarations)
+and activation evidence separately. A quote cannot establish what runs,
+whether an emulator exercised it or what a player saw. This array is
+recollected from the existing README read and is outside the score inputs.
+
 This small development sample lacks independent client testing and leaves
 most criteria unresolved, including differentiation and maintenance.
 Keep these estimates out of public scores and scheduled publication.

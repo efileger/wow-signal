@@ -1,0 +1,42 @@
+---
+import { comparisonSlug } from "../lib/comparisons";
+interface Props {
+  slug: string;
+  page: number;
+  totalPages: number;
+}
+const { slug, page, totalPages } = Astro.props;
+const href = (number: number) => `/compare/${comparisonSlug(slug, number)}/`;
+---
+
+{totalPages > 1 && (
+  <nav aria-label="Comparison pages">
+    {page > 1 && (
+      <a rel="prev" href={href(page - 1)} aria-label="Previous page">
+        Previous
+      </a>
+    )}
+    <span>
+      Page {page} of {totalPages}
+    </span>
+    {page < totalPages && (
+      <a rel="next" href={href(page + 1)} aria-label="Next page">
+        Next
+      </a>
+    )}
+  </nav>
+)}
+<style>
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  a {
+    padding: 0.55rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.35rem;
+  }
+</style>
