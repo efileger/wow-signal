@@ -90,7 +90,9 @@ It confirms public repository identity, checks pinned README bytes and
 existing excerpts, and reads jobs from passing check samples at the commit.
 It saves at most 24 extra search and merchant lines of 320 characters each
 and 64 successful step names of 160 characters each per job. Larger samples
-or READMEs over 131,072 UTF-16 code units lose that supplement. Missing files and
-jobs leave the original facts intact. Provider errors and mismatched
+or READMEs over 131,072 UTF-16 code units lose that supplement. Checklist
+items are skipped. A candidate with brackets or a URL withholds the extra
+README sample because a link can hide a contradiction. Missing files
+and jobs leave the original facts intact. Provider errors and mismatched
 evidence abort collection before writing. Keep the output for offline
 replay since historical jobs may expire.

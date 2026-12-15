@@ -201,3 +201,18 @@ it("stops before exceeding the request budget even when jobs are unavailable", a
   ).rejects.toThrow(/budget/);
   expect(requests).toBe(100);
 });
+
+it.each([
+  "Item search.\nItem search is broken [bug](#42).",
+  "Item search.\nItem search is broken [bug](https://example.org/42).",
+  "> - [ ] Item search.",
+  "1. [ ] Item search.",
+  "[Item search][example]",
+  "![Item search](image.png)",
+])("does not infer scope from ambiguous Markdown: %s", async (search) => {
+  const { input, get } = await fixture(
+    `Unified bags.\nSells your junk.\n${search}`,
+  );
+  const { snapshot } = await collectBagInputs(input, get);
+  expect(evaluateBags(snapshot)[0].ratings.scope).toBeNull();
+});

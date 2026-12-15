@@ -56,8 +56,8 @@ function supplementReadme(pin, { value: file, source }) {
     if (
       fenced ||
       seen.has(i + 1) ||
-      quote.includes("](") ||
-      /^(?:[#<]|[-+*]?\s*\[[ xX]?\])/.test(quote)
+      /^[#<]/.test(quote) ||
+      /^(?:>\s*)*(?:[-+*]|\d+[.)])?\s*\[\s*(?:x\s*)?\]/i.test(quote)
     )
       continue;
     if (
@@ -66,7 +66,14 @@ function supplementReadme(pin, { value: file, source }) {
       )
     )
       continue;
-    if (quote.length > 320 || extra.length === 24) return;
+    // A link label can look like a claim, and dropping an entire linked
+    // line can hide a contradiction. Withhold the supplement in either case.
+    if (
+      quote.length > 320 ||
+      extra.length === 24 ||
+      /\[|\]|https?:/i.test(quote)
+    )
+      return;
     extra.push({ line: i + 1, quote });
   }
   docs.additionalLines = extra;
