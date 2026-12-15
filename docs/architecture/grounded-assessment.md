@@ -180,7 +180,7 @@ coverage and cannot establish feature quality or in-game behavior.
 
 A current manual bag estimate and range take precedence. If that estimate
 expires, only a separately qualifying release can supply a documented fit
-score. The catalog remains alphabetical. The comparison retains its manual
+score. The catalog remains alphabetical. The reviewed bag comparison retains its manual
 60/40 method. Each build derives scores from the active snapshots without
 changing saved evidence. Run `npm run task -- verify` to replay and check
 the method, score and basis on the static cards and in `/catalog/search.json`.
