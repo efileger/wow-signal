@@ -163,7 +163,8 @@ overrides and returns before registration. An existing-profile return is
 accepted only at the start of initialization. An AceDB profile requires
 a matching direct initializer call in `OnInitialize`. Across files,
 both methods must use the second add-on argument as their namespace.
-The shared name and call are source evidence. Runtime identity and
+The profile file lists direct owner fields to flag conflicting lifecycle
+methods or callbacks. The shared name and call are source evidence. Runtime identity and
 execution remain unverified.
 
 The rule checks bindings, initialization and transaction conditions. It

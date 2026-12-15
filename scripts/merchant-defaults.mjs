@@ -749,7 +749,9 @@ function registration(statement, body, functions, writes, starts) {
   const initializer = calls[0].expression.base.identifier.name;
   if (defines(writes, "self", initializer)) return;
   if (!defines(writes, id, initializer))
-    return owner.shared ? { handler, initializer, shared: true } : undefined;
+    return owner.shared
+      ? { handler, initializer, callback, shared: true }
+      : undefined;
   if (method(initializer)) return { handler, initializer };
 }
 
@@ -874,10 +876,35 @@ export function inspectLua(text) {
   )
     return { status: "ambiguous-index", settings: [], guards: [] };
   const writes = bindings(all);
-  return {
-    settings: settings(tree.body, all, writes),
-    guards: guards(tree.body, writes),
-  };
+  const fields = settings(tree.body, all, writes);
+  const result = { settings: fields, guards: guards(tree.body, writes) };
+  // A later file can replace a lifecycle method or the named handler.
+  // Keep only direct field names on owners that supply a shared profile.
+  const owners = new Set(
+    fields.filter((f) => f.shared).map((f) => f.db.split(".")[0]),
+  );
+  if (owners.size) {
+    const names = new Set();
+    for (const key of writes.keys()) {
+      const [base, field, nested] = key.split(/[.:]/);
+      if (field && !nested && (owners.has(base) || base === "self"))
+        names.add(field);
+    }
+    result.ownerFields = [...names];
+  }
+  return result;
+}
+
+function sharedProfile(file, setting, action) {
+  return (
+    setting.shared === true &&
+    action.shared === true &&
+    typeof action.callback === "string" &&
+    Array.isArray(file.ownerFields) &&
+    !["OnInitialize", "OnEnable", action.callback].some((key) =>
+      file.ownerFields.includes(key),
+    )
+  );
 }
 
 const validLine = (value) => Number.isSafeInteger(value) && value > 0;
@@ -951,6 +978,7 @@ export function merchantDefaults(pin, sample) {
       continue;
     }
     const [setting] = matches;
+    const file = sample.files.find((f) => f.path === setting.path);
     const guard = actions.find(
       (a) =>
         a.key === setting.key &&
@@ -961,8 +989,7 @@ export function merchantDefaults(pin, sample) {
           : typeof a.initializer === "string" &&
             a.initializer === setting.initializer &&
             /^Init(?:Config|DB|ialize)?$/i.test(a.initializer) &&
-            (a.path === setting.path ||
-              (a.shared === true && setting.shared === true))),
+            (a.path === setting.path || sharedProfile(file, setting, a))),
     );
     facts[feature] = {
       status: guard ? "merchant-guard" : "declaration",

@@ -324,9 +324,13 @@ it("keeps declarations unlinked after owner changes or exits before registration
     const config = namespace + set(profile);
     const core = namespace + startup + enable;
     expect(activation(config, core)).toBe(expected);
-    expect(activation(config + "\nfunction A:RegisterEvent() end", core)).toBe(
-      "unknown",
-    );
+    for (const method of ["RegisterEvent", "OnInitialize", "OnEnable", "Trade"])
+      expect
+        .soft(
+          activation(config + "\nfunction A:" + method + "() end", core),
+          method,
+        )
+        .toBe("unknown");
     for (const broken of [
       core.replace(namespace, "local A={}\n"),
       core.replace(namespace, "local addonName, A=(...)\n"),

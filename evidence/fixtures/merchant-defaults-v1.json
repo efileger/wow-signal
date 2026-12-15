@@ -240,7 +240,28 @@
             "shared": true
           }
         ],
-        "guards": []
+        "guards": [],
+        "ownerFields": [
+          "addonName",
+          "version",
+          "DB_DEFAULTS",
+          "InitConfig",
+          "dbObject",
+          "db",
+          "OnProfileChanged",
+          "GetActiveProfile",
+          "GetProfileList",
+          "SetProfile",
+          "CreateProfile",
+          "CopyProfile",
+          "ResetProfile",
+          "DeleteProfile",
+          "ToggleMovers",
+          "IsMoversUnlocked",
+          "ResetPosition",
+          "RegisterWithMasterConfig",
+          "OpenSettings"
+        ]
       },
       {
         "path": "BleakfibersBags-Forever/Core.lua",
@@ -255,6 +276,7 @@
             "key": "autoSellJunk",
             "db": "BFB.db",
             "initializer": "InitConfig",
+            "callback": "OnMerchantShow",
             "shared": true,
             "event": 56,
             "guard": 105,
@@ -264,6 +286,7 @@
             "key": "autoRepair",
             "db": "BFB.db",
             "initializer": "InitConfig",
+            "callback": "OnMerchantShow",
             "shared": true,
             "event": 56,
             "guard": 138,
