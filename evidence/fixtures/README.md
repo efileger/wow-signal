@@ -22,6 +22,33 @@ Test stale or mismatched revision evidence without inventing an age threshold: v
 
 The numeric vectors run as pure unit tests and the behavior cases as narrow evidence/comparison contract tests in `scripts/assess-evidence.test.mjs`. Run `npm run test:unit`. The fixtures require no provider calls, in-game claims, added dependencies, or live service.
 
+## Check executable Lua suites offline
+
+Run `node scripts/executable-verification.mjs` to compare release verification
+before and after `lua-suite-v1` on the [bag trial](#offline-bag-comparison).
+It replays [saved citations](executable-verification.json) without changing
+the original trial, public ratings or publishing jobs.
+
+To collect fresh citations from a trial snapshot containing successful job
+steps, use a new output path.
+
+```sh
+node --use-env-proxy scripts/executable-verification.mjs --collect \
+  evidence/fixtures/bag-assessment-v1.json .cache/suite-evidence.json
+```
+
+The collector checks up to two candidate jobs per release and stops at 100
+GitHub reads. It requires a successful push run at the public repository
+and commit, an unmodified checkout step and a direct, required Lua test
+command. The source check looks for an inventory assertion, a failure
+helper and a final nonzero failure exit. It parses up to 64 KiB of workflow
+and 1 MiB of suite source per job without running third-party code. It
+retains blob IDs and line references. To evaluate another trial, pass each
+`evaluateBags` row and the parsed citation array to `executableVerification`.
+A supported job earns 3. Missing or unsupported evidence leaves the previous
+rating unchanged, including unknowns. Static inspection cannot establish
+every code path, coverage, packaging order or in-game behavior.
+
 ## Offline bag comparison
 
 Run `node scripts/bag-assessment.mjs` from the repository root to print the

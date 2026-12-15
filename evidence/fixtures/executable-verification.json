@@ -1,0 +1,32 @@
+[
+  {
+    "method": "lua-suite-v1",
+    "addonId": "github:1379284941",
+    "revision": "bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+    "job": "https://github.com/ajkatz/AKForeverBags/actions/runs/43508297314/job/132171588273",
+    "run": {
+      "url": "https://api.github.com/repositories/1379284941/actions/runs/43508297314",
+      "observedAt": "2026-12-15T18:42:11.636Z"
+    },
+    "workflow": {
+      "path": ".github/workflows/release.yml",
+      "sha": "7d0f9e9aaa98b140eba2b8f2abe6f47e68f307da",
+      "source": {
+        "url": "https://api.github.com/repositories/1379284941/contents/.github/workflows/release.yml?ref=bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+        "observedAt": "2026-12-15T18:42:12.307Z"
+      }
+    },
+    "command": "lua5.4 tests/run.lua",
+    "step": "Scenario tests",
+    "suite": {
+      "path": "tests/run.lua",
+      "sha": "e03d180eacd8fcb688aeb150a11b5747f40ee859",
+      "source": {
+        "url": "https://api.github.com/repositories/1379284941/contents/tests/run.lua?ref=bb6a7250ad2c32a0093f60beb8f6c4fbf4768d0c",
+        "observedAt": "2026-12-15T18:42:12.491Z"
+      },
+      "assertion": 135,
+      "failure": 1536
+    }
+  }
+]
