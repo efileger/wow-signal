@@ -92,6 +92,7 @@ function alternatives(body, all) {
       const [definition] = writes.get(callee) ?? [];
       if (
         !receiver ||
+        !base.base.isLocal ||
         callee !== receiver + ":Sell" ||
         indexed.has(receiver) ||
         writes.get(receiver)?.length !== 1 ||
@@ -102,6 +103,7 @@ function alternatives(body, all) {
         writes.get(callee)?.length !== 1 ||
         !body.includes(definition) ||
         definition.type !== "FunctionDeclaration" ||
+        !definition.identifier.base?.isLocal ||
         writes.has(receiver + ".Sell")
       )
         return;
@@ -154,6 +156,7 @@ export function inspectMerchantFile(text) {
   const all = [];
   const { body } = lua.parse(text.replace(/^\uFEFF/, ""), {
     locations: true,
+    scope: true,
     comments: false,
     onCreateNode: (node) => all.push(node),
   });

@@ -328,8 +328,9 @@ start adjacent `if` and `elseif` arms in one function. It records the guard
 and call lines and distinguishes no argument from literal `true`. Follow
 the cited blob at that revision to review both arms. The registration
 may be unrelated. The same name need not reach the same runtime target.
-This evidence cannot establish reachability, settings, activation or
-client outcomes. An empty list leaves those questions open.
+The parser checks the two guards but does not trace conditions outside
+their function. This evidence cannot establish reachability, settings,
+activation or client outcomes. An empty list leaves those questions open.
 
 The collector reads up to 50 eligible releases and eight selected, explicit
 Lua paths per manifest. It includes configuration and merchant filenames,

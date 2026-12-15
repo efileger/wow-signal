@@ -213,6 +213,7 @@ it("reports sibling call syntax without inferring activation or assigning scores
 });
 
 it("ignores unrelated actions, labels, substitutions and unsupported branches", () => {
+  const [init, method, ...calls] = seller.split("\n");
   for (const input of [
     "-- frame:RegisterEvent('MERCHANT_SHOW')\nlocal help=[[" + seller + "]]",
     seller.replace("RegisterEvent", "SetLabel"),
@@ -224,6 +225,8 @@ it("ignores unrelated actions, labels, substitutions and unsupported branches", 
     seller.replaceAll(":Sell(", ":Preview("),
     seller.replaceAll(":Sell(", ".Sell("),
     seller.replace("local Shop = {}", "local Shop = Other"),
+    [...calls, init, method].join("\n"),
+    [method, init, ...calls].join("\n"),
     seller.replace("frame:", "Shop.Sell = Other.Sell frame:"),
     seller.replace("frame:", 'Shop["Se\\108l"] = Other.Sell frame:'),
     seller.replace("Shop:Sell(true)", "local alias=Shop alias:Sell(true)"),
