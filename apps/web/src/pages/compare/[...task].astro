@@ -57,8 +57,19 @@ const { model, group, groups, manual } = Astro.props;
           </p>
           <div class="grid" data-method={group.method}>
             {group.rows.map(({ entry, score, task, release, href }) => (
-              <article data-id={entry.id}>
+              <article data-id={entry.id} id={entry.id} tabindex="-1">
                 <h3>{entry.name}</h3>
+                <p class="context">
+                  <b>
+                    {group.task} · {group.method.replace("documented-fit-", "")}
+                  </b>
+                  <br />
+                  Scores only count README topics. Quality and in-game behavior
+                  remain unverified by this method.{" "}
+                  <a href={`/compare/${group.slug}/`}>
+                    See all {group.rows.length} add-ons
+                  </a>
+                </p>
                 <p>Pinned release {release.releaseTag}</p>
                 <p class="score">
                   <strong>{score.score}/100</strong> · {score.matched}/
@@ -199,6 +210,16 @@ const { model, group, groups, manual } = Astro.props;
     grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
     gap: 1rem;
     margin: 1.5rem 0;
+  }
+  article:target {
+    outline: 2px solid var(--accent);
+    scroll-margin-block: 1rem;
+  }
+  .context {
+    color: var(--secondary);
+  }
+  article:not(:target) .context {
+    display: none;
   }
   article {
     background: var(--surface);

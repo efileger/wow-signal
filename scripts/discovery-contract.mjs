@@ -336,6 +336,7 @@ const displayDate = (value) =>
     dateStyle: "medium",
     timeZone: "UTC",
   }).format(new Date(value));
+const directLinks = [];
 for (const [position, id] of ids.entries()) {
   const content = html.slice(
     rows[position].index,
@@ -399,9 +400,12 @@ for (const [position, id] of ids.entries()) {
   );
   const visibleScores = [
     ...content.matchAll(
-      /<span\b[^>]*data-score-method="([^"]+)"[^>]*>([^<]+)<\/span>/g,
+      /<span\b[^>]*data-score-method="([^"]+)"[^>]*>([^<]+)<\/span>(?:<a href="([^"]+)")?/g,
     ),
-  ].map(([, method, label]) => [method, label]);
+  ].map(([, method, label, href], position) => {
+    if (href) directLinks.push([id, expected[position].task, method, href]);
+    return [method, label];
+  });
   assert.deepEqual(
     visibleScores,
     expected.map((score) => [score.method, escapedText(scoreText(score))]),
@@ -567,6 +571,7 @@ assert.equal(
   /<main\b[\s\S]*href="\/"[\s\S]*<\/main>/.test(hub),
   scored.size > 0,
 );
+const expectedLinks = [];
 for (const [, task, method, path, label] of links) {
   const key = JSON.stringify([task, method]);
   const rows = peers.get(key);
@@ -595,6 +600,12 @@ for (const [, task, method, path, label] of links) {
   );
   for (const [position, [, id, card]] of cards.entries()) {
     const score = rows[position];
+    expectedLinks.push([id, task, method, `${path}#${encodeURIComponent(id)}`]);
+    assert.ok(
+      cards[position][0].includes(` id="${id}" tabindex="-1"`),
+      "Focusable project target",
+    );
+    assert.match(card, /Scores only count README topics/);
     assert.ok(card.includes(`href="${score.href}"`));
     assert.ok(card.includes(`>${score.score}/100<`));
     const assessment = groundedAssessments.get(id);
@@ -619,4 +630,9 @@ for (const [, task, method, path, label] of links) {
       }
   }
 }
+assert.deepEqual(
+  directLinks.toSorted(),
+  expectedLinks.toSorted(),
+  "Only matching peer groups link directly from each catalog score",
+);
 console.log(`Task comparisons passed (${links.length} groups)`);
