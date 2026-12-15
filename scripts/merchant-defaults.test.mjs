@@ -63,6 +63,104 @@ it("checks the merchant event, positive guard and transaction together", () => {
     expect(inspect(text).guards).toEqual([]);
 });
 
+it("requires one intact binding from initialization to the merchant API", () => {
+  const sell = "C_MerchantFrame.SellAllJunkItems()";
+  const sale = example
+    .replaceAll("autoRepair", "autoSellJunk")
+    .replace("RepairAllItems()", sell);
+  const helper =
+    "local function act() RepairAllItems() end\n" +
+    example.replace("RepairAllItems()", "act()");
+  const linked = (text) => {
+    const { settings, guards } = inspect(text);
+    return settings.some(
+      (s) => s.init && guards.some((g) => g.key === s.key && g.db === s.db),
+    );
+  };
+  expect(linked(sale)).toBe(true);
+  expect(linked(helper)).toBe(true);
+  expect(
+    linked(
+      sale.replace(
+        sell,
+        "local merchant=C_MerchantFrame if merchant then merchant.SellAllJunkItems() end",
+      ),
+    ),
+  ).toBe(true);
+  for (const text of [
+    "local C_MerchantFrame = {}\n" + sale,
+    "local Watch=function() end\n" + sale,
+    "local other={autoSellJunk=false} local db=other\n" + sale,
+    sale.replace("for k,v", "defaults[key]=false for k,v"),
+    sale.replace("Watch(", "db[key]=false Watch("),
+    sale.replace(
+      "if db.auto",
+      "do if not db.optIn then return end end if db.auto",
+    ),
+    sale.replace("for k,v", "db=profile.other for k,v"),
+    sale
+      .replace("local defaults = { autoSellJunk = true }", "")
+      .replace("Watch(", "local defaults={autoSellJunk=true} Watch("),
+    sale.replace(sell, "for i=1,consent do " + sell + " end"),
+    sale.replace(sell, "for i=1,0 do " + sell + " end"),
+    example.replace(
+      "RepairAllItems()",
+      "local x=GetMoney(db.optIn) if x then RepairAllItems() end",
+    ),
+    sale.replace(sell, "if merchantConsent then " + sell + " end"),
+    sale.replace("if db.auto", "local db = {} if db.auto"),
+    sale.replace("for k,v", "defaults = {} for k,v"),
+    sale.replace("for k,v", "local defaults = {} for k,v"),
+    sale.replace(
+      sell,
+      "local api=C_MerchantFrame api={} api.SellAllJunkItems()",
+    ),
+    sale.replace(
+      sell,
+      "local api=C_MerchantFrame local api={} api.SellAllJunkItems()",
+    ),
+    sale.replace("function()", "function(db)"),
+    sale.replace("Watch(", "db={} Watch("),
+    example.replace(
+      "RepairAllItems()",
+      "if allowRepair then RepairAllItems() end",
+    ),
+    example.replace(
+      "RepairAllItems()",
+      "if canRepair and repairConsent then RepairAllItems() end",
+    ),
+    example.replace(
+      "RepairAllItems()",
+      "local canRepair = db.optIn if canRepair then RepairAllItems() end",
+    ),
+    example.replace(
+      "RepairAllItems()",
+      "if info['allowRepair'] then RepairAllItems() end",
+    ),
+    helper.replace(
+      "act() RepairAllItems()",
+      "act() local canRepair = db.optIn if not canRepair then return end RepairAllItems()",
+    ),
+    example.replace("RepairAllItems()", "if 0 > 0 then RepairAllItems() end"),
+    helper.replace("if db.auto", "local act=function() end if db.auto"),
+    helper.replace("Watch(", "act=function() end Watch("),
+  ])
+    expect.soft(linked(text), text).toBe(false);
+});
+
+it("rejects a replaced event handler or profile", () => {
+  const ace = `
+  local defaults={profile={autoRepair=true}}
+  function A:InitDB() self.saved=AceDB:New("A",defaults) self.db=self.saved.profile end
+  function A:OnEnable() self:RegisterEvent("MERCHANT_SHOW", "Trade") end
+  function A:Trade() if self.db.autoRepair then RepairAllItems() end end`;
+  expect(inspect(ace).guards).toHaveLength(1);
+  expect
+    .soft(inspect(ace.replace("if self.db", "self.db={} if self.db")).guards)
+    .toEqual([]);
+  expect.soft(inspect(ace + "\nfunction A:Trade() end").guards).toEqual([]);
+});
+
 it("replays both transaction paths and withholds a clean bill of health for disabled flags", () => {
   const report = compareBags(sample, saved);
   expect(report.summary).toMatchObject({
@@ -118,6 +216,8 @@ it("withholds ratings for contradictory, changed or unavailable source", () => {
   };
   for (const input of [
     null,
+    { ...original, extractor: undefined },
+    { ...original, extractor: "older" },
     { ...original, revision: "0".repeat(40) },
     { ...original, files: [conflicting] },
     {

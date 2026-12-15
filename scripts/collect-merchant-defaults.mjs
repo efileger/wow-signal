@@ -5,7 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { githubRequests } from "./collect-evidence.mjs";
 import { evaluateBags } from "./bag-assessment.mjs";
 import { evidencePaths } from "./grounded-assessment.mjs";
-import { inspectLua } from "./merchant-defaults.mjs";
+import { extractor, inspectLua } from "./merchant-defaults.mjs";
 
 function decode(file, path) {
   if (
@@ -106,7 +106,13 @@ export async function collectMerchantDefaults(snapshot, get) {
       }
     }
     if (files.length === paths.length)
-      entries[addonId] = { revision, manifest: value.sha, source, files };
+      entries[addonId] = {
+        extractor,
+        revision,
+        manifest: value.sha,
+        source,
+        files,
+      };
   }
   return entries;
 }

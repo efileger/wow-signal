@@ -3,6 +3,8 @@
 import lua from "luaparse";
 import { evidencePaths } from "./grounded-assessment.mjs";
 
+export const extractor = "merchant-paths-v2";
+
 const keys = /^(?:autoSellJunk|sellJunk|autoRepair|repair)$/;
 const line = (node) => node.loc.start.line;
 const literal = (node) =>
@@ -26,6 +28,25 @@ function* nodes(root, descendFunctions = true) {
   if (root.type) yield root;
   for (const child of Object.values(root))
     yield* nodes(child, descendFunctions);
+}
+
+// Refuse ambiguous names across a file. luaparse's isLocal alone cannot
+// distinguish two nested locals with the same spelling or a reassignment.
+function bindings(all) {
+  const writes = new Map();
+  for (const n of all) {
+    const targets =
+      n.type === "FunctionDeclaration"
+        ? [n.identifier, ...n.parameters]
+        : (n.variables ?? [n.variable]);
+    for (const target of targets) {
+      const key = name(target);
+      if (!key) continue;
+      if (!writes.has(key)) writes.set(key, []);
+      writes.get(key).push(n);
+    }
+  }
+  return writes;
 }
 
 function fieldKey(field) {
@@ -100,22 +121,49 @@ function aceProfile(target, body) {
 }
 
 // Keep the initialization site, not just a table called defaults.
-function initialize(target, profile, all, body) {
+function initialize(target, profile, writes, body) {
+  if (writes.get(target)?.length !== 1 || writes.has(target + ".profile"))
+    return {};
   if (profile) return aceProfile(target, body);
-  // A prefilled database defeats the nil-only copy on a fresh profile.
+  const statements = startup(body);
+  const db = writes.get("db") ?? [];
+  const locals = db.filter((n) => n.type === "LocalStatement");
+  if (locals.length > 1 || locals.some((n) => !body.includes(n))) return {};
+  const assigned = db.filter(
+    (n) => n.type !== "LocalStatement" || n.init.length,
+  );
+  const fresh = (n) => {
+    const source = n.init[0];
+    if (source?.fields?.length === 0) return true;
+    if (source?.type !== "Identifier") return false;
+    const prior = statements[statements.indexOf(n) - 1];
+    const fallback = prior?.init?.[0];
+    return (
+      writes.get(source.name)?.length === 1 &&
+      name(prior?.variables?.[0]) === source.name &&
+      fallback?.operator === "or" &&
+      name(fallback.left) === source.name &&
+      fallback.right.fields?.length === 0
+    );
+  };
   if (
-    all.some((n) =>
-      n.variables?.some(
-        (v, i) =>
-          name(v) === "db" &&
-          [...nodes(n.init?.[i], false)].some((t) => t.fields?.length),
-      ),
+    assigned.length > 1 ||
+    assigned.some(
+      (n) =>
+        !statements.includes(n) ||
+        (n.type !== "LocalStatement" && n.type !== "AssignmentStatement") ||
+        n.variables.length !== 1 ||
+        !fresh(n),
     )
   )
     return {};
-  for (const n of startup(body)) {
+  for (const n of statements) {
     if (
       n.type !== "ForGenericStatement" ||
+      statements.indexOf(writes.get(target)[0]) >= statements.indexOf(n) ||
+      n.body.length !== 1 ||
+      db.some((write) => statements.indexOf(write) >= statements.indexOf(n)) ||
+      writes.has("pairs") ||
       n.variables.length !== 2 ||
       name(n.iterators[0]?.base) !== "pairs" ||
       name(n.iterators[0]?.arguments?.[0]) !== target
@@ -131,19 +179,35 @@ function initialize(target, profile, all, body) {
     const set = clause?.body[0];
     if (
       condition?.operator === "==" &&
+      clause.body.length === 1 &&
+      n.body[0].clauses.length === 1 &&
       slot(condition.left) &&
       condition.right.type === "NilLiteral" &&
       slot(set?.variables?.[0]) &&
       name(set.init[0]) === v
-    )
+    ) {
+      // A separate indexed write during startup can override any setting.
+      for (const s of statements) {
+        if (s === n) continue;
+        for (const t of nodes(s, false))
+          if (
+            t.variables?.some(
+              (v) =>
+                v.type === "IndexExpression" &&
+                ["db", target].includes(name(v.base)),
+            )
+          )
+            return {};
+      }
       return { db: "db", init: line(n) };
+    }
   }
   return {};
 }
 
 // Only direct defaults or the AceDB profile. Deliberately ignore unrelated
 // nested options, guild funding preferences and junk icons.
-function settings(body, all) {
+function settings(body, all, writes) {
   const facts = [];
   for (const statement of body) {
     const target = name(statement.variables?.[0]);
@@ -164,7 +228,7 @@ function settings(body, all) {
           key,
           value,
           line: line(f),
-          ...initialize(target, profile, all, body),
+          ...initialize(target, profile, writes, body),
         });
       }
     }
@@ -189,7 +253,9 @@ function positiveKey(node) {
   }
   if (
     ["self.db", "db", "CanMerchantRepair"].includes(name(node)) ||
-    (node.type === "CallExpression" && name(node.base) === "CanMerchantRepair")
+    (node.type === "CallExpression" &&
+      !node.arguments.length &&
+      name(node.base) === "CanMerchantRepair")
   )
     return "";
   const key = name(node).match(/^(?:self\.)?db\.(\w+)$/)?.[1];
@@ -206,96 +272,158 @@ function poorQuality(condition) {
   );
 }
 
-function transaction(body, key, functions) {
+function transaction(body, key, functions, writes) {
   // A direct helper invocation can wrap a merchant API. Never follow a
   // reference used as a button callback or a nested function definition.
   const blocks = [body];
   for (const s of body) {
     if (s.type !== "CallStatement") continue;
     const helper = functions.find(
-      (f) => f.isLocal && name(f.identifier) === name(s.expression.base),
+      (f) =>
+        f.isLocal &&
+        s.expression.base.isLocal &&
+        writes.get(name(f.identifier))?.length === 1 &&
+        name(f.identifier) === name(s.expression.base),
     );
     if (helper) blocks.push(helper.body);
   }
-  // Withhold when an early exit depends on something other than merchant
-  // availability, funds, repair cost or an empty junk list.
-  for (const block of blocks) {
-    for (const n of block) {
-      if (![...nodes(n, false)].some((t) => t.type === "ReturnStatement"))
-        continue;
-      const condition = n.clauses?.[0]?.condition;
-      if (
-        !condition ||
-        [...nodes(condition)].some(
-          (t) =>
-            t.type === "BooleanLiteral" ||
-            (t.type === "Identifier" &&
-              !/^(CanMerchantRepair|canRepair|cost|repairCost|GetMoney|junk)$/i.test(
-                t.name,
-              )),
-        )
-      )
-        return;
+  // Follow only recognized API reads. A local named canRepair could
+  // equally be another user preference. No arbitrary aliases or indexing.
+  function conditionKnown(c, merchant, data) {
+    switch (c.type) {
+      case "LogicalExpression":
+      case "BinaryExpression":
+        return (
+          conditionKnown(c.left, merchant, data) &&
+          (c.right.value === 0 || conditionKnown(c.right, merchant, data))
+        );
+      case "UnaryExpression":
+        return conditionKnown(c.argument, merchant, data);
+      case "CallExpression":
+        return !c.arguments.length && conditionKnown(c.base, merchant, data);
+      case "MemberExpression":
+        if (merchant.has(name(c.base)))
+          return /^(SellAllJunkItems|GetNumJunkItems|IsSellAllJunkEnabled)$/.test(
+            name(c.identifier),
+          );
+        if (data.has(name(c.base)))
+          return /^(quality|hyperlink|isLocked)$/.test(name(c.identifier));
+        return (
+          name(c) === "C_Container.UseContainerItem" &&
+          !writes.has("C_Container")
+        );
+      case "Identifier":
+        return (
+          merchant.has(c.name) ||
+          data.has(c.name) ||
+          (/^(CanMerchantRepair|GetMoney|C_Container|UseContainerItem)$/.test(
+            c.name,
+          ) &&
+            !writes.has(c.name))
+        );
+      default:
+        return false;
     }
   }
-  function find(statements, junk = false, aliases = []) {
-    const merchantAliases = new Set(["C_MerchantFrame", ...aliases]);
+
+  function find(statements, junk = false, aliases = [], values = []) {
+    const data = new Set(values);
+    const slotCounts = new Set();
+    const merchantAliases = new Set(aliases);
+    if (
+      !writes.has("C_MerchantFrame") &&
+      !writes.has("C_MerchantFrame.SellAllJunkItems")
+    )
+      merchantAliases.add("C_MerchantFrame");
     for (const n of statements) {
-      if (n.type === "ReturnStatement") return null;
       if (
-        n.type === "LocalStatement" &&
-        name(n.init[0]) === "C_MerchantFrame" &&
-        !n.init[0].isLocal
+        n.type !== "IfStatement" &&
+        [...nodes(n, false)].some((t) => t.type === "ReturnStatement")
       )
-        merchantAliases.add(name(n.variables[0]));
+        return null;
+      if (n.type === "LocalStatement" && n.init.length === 1) {
+        const [expr] = n.init;
+        const id = name(n.variables[0]);
+        if (
+          name(expr) === "C_MerchantFrame" &&
+          merchantAliases.has("C_MerchantFrame") &&
+          writes.get(id)?.length === 1 &&
+          !writes.has(id + ".SellAllJunkItems")
+        )
+          merchantAliases.add(id);
+        if (expr.type === "CallExpression" && !writes.has(name(expr.base))) {
+          const api = name(expr.base);
+          if (
+            /^(?:\w+\.)?GetNumSlots$/.test(api) &&
+            writes.get(id)?.length === 1
+          )
+            slotCounts.add(id);
+          if (
+            !(
+              /^(GetMoney|GetRepairAllCost)$/.test(api) &&
+              !expr.arguments.length
+            ) &&
+            !/^(?:\w+\.)?GetItemInfo$/.test(api)
+          )
+            continue;
+          for (const variable of n.variables) {
+            if (writes.get(name(variable))?.length === 1)
+              data.add(name(variable));
+          }
+        }
+      }
       if (n.type === "CallStatement") {
         const base = n.expression.base;
         const api = name(base);
         if (/repair/i.test(key)) {
-          if (api === "RepairAllItems" && !base.isLocal) return n;
+          if (api === "RepairAllItems" && !writes.has(api)) return n;
         } else if (
           (base.identifier?.name === "SellAllJunkItems" &&
             merchantAliases.has(name(base.base))) ||
           (junk &&
             /^(?:C_Container\.)?UseContainerItem$/.test(api) &&
-            !base.isLocal &&
-            !base.base?.isLocal)
+            !writes.has(api) &&
+            !writes.has(name(base.base)))
         )
           return n;
       }
       if (n.type === "ForNumericStatement") {
-        const result = find(n.body, junk);
+        // Limit loops to literal increasing ranges and counted slots.
+        if (
+          n.step ||
+          n.start.type !== "NumericLiteral" ||
+          !(
+            (n.end.type === "NumericLiteral" && n.end.value >= n.start.value) ||
+            slotCounts.has(name(n.end))
+          )
+        )
+          continue;
+        const result = find(n.body, junk, merchantAliases, data);
         if (result) return result;
       }
       if (n.type !== "IfStatement") continue;
       // Do not search else branches, callbacks or additional user gates.
       const { condition, body } = n.clauses[0];
-      const terms = [...nodes(condition)];
-      if (
-        terms.some(
-          (t) =>
-            t.type === "BooleanLiteral" ||
-            t.type === "NilLiteral" ||
-            (t.type === "Identifier" &&
-              /(?:^db$|settings|options|profile|config|enabled$|optIn|confirm|KeyDown$)/i.test(
-                t.name,
-              ) &&
-              t.name !== "IsSellAllJunkEnabled"),
+      const known = conditionKnown(condition, merchantAliases, data);
+      if ([...nodes(n, false)].some((t) => t.type === "ReturnStatement")) {
+        // A helper may skip an empty junk list or unaffordable repairs.
+        // An unknown exit can gate every subsequent statement.
+        const empty =
+          condition.operator === "==" &&
+          condition.left.operator === "#" &&
+          name(condition.left.argument) === "junk" &&
+          condition.right.value === 0;
+        if (
+          n.clauses.length !== 1 ||
+          body.at(-1).type !== "ReturnStatement" ||
+          (!known && !empty)
         )
-      )
+          return null;
         continue;
-      if (
-        terms.some(
-          (t) =>
-            t.type === "Identifier" &&
-            !/money|repair|cost|merchant|item|container|quality|junk|price|locked|info|hyperlink/i.test(
-              t.name,
-            ),
-        )
-      )
-        continue;
+      }
+      if (!known) continue;
       const quality = poorQuality(condition);
-      const result = find(body, junk || quality, merchantAliases);
+      const result = find(body, junk || quality, merchantAliases, data);
       if (result) return result;
     }
     return null;
@@ -306,19 +434,33 @@ function transaction(body, key, functions) {
   }
 }
 
-function guards(body) {
+function guards(body, writes) {
   const facts = [];
   const functions = body.filter((f) => f.type === "FunctionDeclaration");
   for (const n of startup(body)) {
     if (n.type !== "CallStatement") continue;
     const call = n.expression;
     if (literal(call.arguments?.[0]) !== "MERCHANT_SHOW") continue;
+    const registration = writes.get(name(call.base));
+    if (
+      registration &&
+      (registration.length !== 1 ||
+        registration[0].type !== "FunctionDeclaration" ||
+        ![...nodes(registration[0].body, false)].some(
+          (t) =>
+            t.type === "MemberExpression" &&
+            t.identifier.name === "RegisterEvent",
+        ))
+    )
+      continue;
     const callback = call.arguments[1];
     const handler =
       name(call.base) === "self:RegisterEvent" && literal(callback)
         ? functions.find(
             (f) =>
               f.identifier?.indexer === ":" &&
+              writes.get(name(f.identifier))?.length === 1 &&
+              !writes.has(name(f.identifier).replace(":", ".")) &&
               f.identifier.identifier.name === literal(callback) &&
               functions.some(
                 (owner) =>
@@ -331,8 +473,13 @@ function guards(body) {
           ? callback
           : null;
     for (const statement of handler?.body ?? []) {
-      if (statement.type === "ReturnStatement") break;
-      if (statement.type !== "IfStatement") continue;
+      if (statement.type !== "IfStatement") {
+        if (
+          [...nodes(statement, false)].some((t) => t.type === "ReturnStatement")
+        )
+          break;
+        continue;
+      }
       const clause = statement.clauses[0];
       // A required modifier or separate opt-in may return before the
       // transaction. A positive modifier bypass leaves the normal path open.
@@ -352,7 +499,18 @@ function guards(body) {
       const positive = positiveKey(clause.condition);
       if (!positive) continue;
       const { key, db } = positive;
-      const action = transaction(clause.body, key, functions);
+      if (
+        writes.has("CanMerchantRepair") &&
+        [...nodes(clause.condition)].some(
+          (t) => name(t) === "CanMerchantRepair",
+        )
+      )
+        continue;
+      if (db === "self.db") {
+        const bound = bindings(nodes(handler));
+        if (bound.has("self") || bound.has(db)) continue;
+      }
+      const action = transaction(clause.body, key, functions, writes);
       if (action)
         facts.push({
           key,
@@ -373,7 +531,11 @@ export function inspectLua(text) {
     comments: false,
   });
   const all = [...nodes(tree)];
-  return { settings: settings(tree.body, all), guards: guards(tree.body) };
+  const writes = bindings(all);
+  return {
+    settings: settings(tree.body, all, writes),
+    guards: guards(tree.body, writes),
+  };
 }
 
 const validLine = (value) => Number.isSafeInteger(value) && value > 0;
@@ -388,7 +550,7 @@ function valid(source, url, blob) {
 export function merchantDefaults(pin, sample) {
   const unknown = { rating: null, reason: "No matching source sample." };
   if (
-    !sample ||
+    sample?.extractor !== extractor ||
     sample.status ||
     !Array.isArray(sample.files) ||
     sample.files.length > 8 ||
