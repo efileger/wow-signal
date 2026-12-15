@@ -108,6 +108,13 @@ it("rejects an ignored failure, checkout override, unrelated suite, dead text an
     await collect(workflow.replace("tests/run.lua", "tests/../run.lua")),
     await collect(workflow.replace("@v7", "@v7\n        with: {ref: other}")),
     await collect(workflow, suite.replace("openBag", "openWindow")),
+    await collect(workflow, suite.replace("openBag", "bagel")),
+    await collect(workflow, suite.replace("openBag() == true", "openBag")),
+    await collect(workflow, suite.replace("not ok", "notok")),
+    await collect(
+      workflow,
+      suite.replace("failures + 1", "failures + 1; failures=0"),
+    ),
     await collect(workflow, suite.replace("check(mock", "-- check(mock")),
     await collect(workflow, suite.replace("exit(1)", "exit(0)")),
     await collect(workflow, suite.replace("failures + 1", "failures + 0")),
@@ -139,6 +146,13 @@ it("replays a saved source citation only on its eligible test job", () => {
   expect(supported.map((t) => t.addonId)).toEqual([pin.addonId]);
   const { evidence: p } = executableVerification(trial);
   expect(p.suite.assertion).toBe(135);
+  expect(
+    executableVerification(trial, [{ ...p, step: "Run tests" }]),
+  ).toBeNull();
+  const changed = globalThis.structuredClone(snapshot);
+  const job = changed.jobs[p.job];
+  job.successfulSteps[job.successfulSteps.indexOf(p.step)] = "Run tests";
+  expect(executableVerification(evaluateBags(changed)[0])).toBeNull();
   expect(executableVerification(trial, [p, p])).toBeNull();
   expect(
     executableVerification(trial, [{ ...p, command: "echo tests/run.lua" }]),
@@ -163,6 +177,8 @@ if #failures > 0 then os.exit(1) end`;
   for (const broken of [
     protectedSuite.replace("pcall(fn)", "pcall(print)"),
     protectedSuite.replace("= name end", "= nil end"),
+    protectedSuite.replace("= name end", "= name; failures={} end"),
+    protectedSuite.replace("eq(client", "local eq=print; eq(client"),
     protectedSuite.replace("if ok", "ok=true; if ok"),
     protectedSuite.replace('example("open",', 'example("open",function() end,'),
   ])

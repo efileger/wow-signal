@@ -45,7 +45,11 @@ helper and a final nonzero failure exit. It parses up to 64 KiB of workflow
 and 1 MiB of suite source per job without running third-party code. It
 retains blob IDs and line references. To evaluate another trial, pass each
 `evaluateBags` row and the parsed citation array to `executableVerification`.
-A supported job earns 3. Missing or unsupported evidence leaves the previous
+The SHA-256 digest binds each citation to the original trial input key, job,
+step, command, source blobs and lines. A changed snapshot entry or job
+record, even a new observation time, requires fresh collection for that
+entry. A complete rerun costs at most six reads per eligible entry within
+the shared 100-read limit. A supported job earns 3. Missing or unsupported evidence leaves the previous
 rating unchanged, including unknowns. Static inspection cannot establish
 every code path, coverage, packaging order or in-game behavior.
 

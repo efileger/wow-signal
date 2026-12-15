@@ -89,22 +89,33 @@ function testCommand(text, name, steps) {
   return null;
 }
 
-// Only inspect top-level tests and direct scenario bodies. Avoid treating
-// strings, comments or a helper declaration as a test invocation.
+// Count assignments and declarations across nested scopes too. A helper
+// that is replaced, or a failure counter that can be reset, is ambiguous.
 function inspectSuite(text) {
+  const writes = new Map();
   let exits = 0;
   const { body } = lua.parse(text, {
     luaVersion: "5.3",
     locations: true,
     ranges: true,
     comments: false,
-    onCreateNode(node) {
+    scope: true,
+    onCreateNode(n) {
       if (
-        node.type === "CallExpression" &&
-        node.base.base?.name === "os" &&
-        node.base.identifier?.name === "exit"
+        n.type === "CallExpression" &&
+        n.base.base?.name === "os" &&
+        n.base.identifier?.name === "exit"
       )
         exits++;
+      const bound =
+        n.type === "FunctionDeclaration"
+          ? [n.identifier, ...n.parameters]
+          : (n.variables ??
+            (n.type === "ForNumericStatement" ? [n.variable] : []));
+      for (const id of bound) {
+        const key = id?.name ?? id?.base?.name;
+        if (key) writes.set(key, (writes.get(key) ?? 0) + 1);
+      }
     },
   });
   const code = (node) => text.slice(...node.range);
@@ -112,33 +123,71 @@ function inspectSuite(text) {
   const match =
     exit &&
     /^if\s+(#?)(\w+)\s*>\s*0\s+then\s+os\.exit\(1\)\s+end$/.exec(code(exit));
-  if (!match || exits !== 1) return null;
+  if (
+    !match ||
+    exits !== 1 ||
+    ["error", "pcall", "xpcall", "os"].some((k) => writes.has(k))
+  )
+    return null;
   const [, length, counter] = match;
+  if (
+    writes.get(counter) !== 2 ||
+    !body.some(
+      (n) =>
+        n.type === "LocalStatement" &&
+        n.variables.some(
+          (v, i) =>
+            v.name === counter &&
+            n.init[i] &&
+            code(n.init[i]) === (length ? "{}" : "0"),
+        ),
+    )
+  )
+    return null;
   const compact = (node) => (node ? code(node).replace(/\s/g, "") : "");
-  const increment = counter + "=" + counter + "+1";
-  const helpers = new Set();
+  const helpers = new Map();
   const wrappers = new Set();
   for (const f of body.filter(
     (n) => n.type === "FunctionDeclaration" && n.isLocal,
   )) {
+    const name = f.identifier.name;
+    if (writes.get(name) !== 1) continue;
     const [first] = f.body;
     const [arg, expected] = f.parameters.map((p) => p.name);
+    if (!arg || arg === expected) continue;
     const clause = first?.clauses?.[0];
-    const condition = compact(clause?.condition);
+    const condition = clause?.condition;
     const onFailure = clause?.body[0];
     if (
-      first?.type === "IfStatement" &&
-      (condition === "not" + arg || condition === arg + "~=" + expected) &&
-      (onFailure?.expression?.base?.name === "error" ||
-        (!length && compact(onFailure) === increment))
-    )
-      helpers.add(f.identifier.name);
-    // Also recognize a protected callback whose failure is recorded in
-    // the same collection checked by the terminal nonzero exit.
+      f.body.length === 1 &&
+      first.type === "IfStatement" &&
+      first.clauses.length === 1 &&
+      clause.body.length === 1
+    ) {
+      if (
+        !length &&
+        condition.operator === "not" &&
+        condition.argument.name === arg &&
+        compact(onFailure) === counter + "=" + counter + "+1"
+      )
+        helpers.set(name, "check");
+      if (
+        length &&
+        expected &&
+        condition.operator === "~=" &&
+        condition.left.name === arg &&
+        condition.right.name === expected &&
+        onFailure.expression?.base?.name === "error"
+      )
+        helpers.set(name, "equal");
+    }
+    // A protected callback must record the error path in the collection
+    // checked by the terminal exit. Intermediate checks run on success only.
     const call = first?.init?.[0];
     const ok = first?.variables?.[0]?.name;
     const [passed, failed] = f.body.at(-1)?.clauses ?? [];
     if (
+      length &&
       ["pcall", "xpcall"].includes(call?.base?.name) &&
       first.type === "LocalStatement" &&
       ok &&
@@ -155,53 +204,64 @@ function inspectSuite(text) {
         ) &&
       passed?.condition?.name === ok &&
       failed?.type === "ElseClause" &&
-      compact(failed.body[0]) ===
-        (length ? counter + "[#" + counter + "+1]=" + arg : increment)
+      compact(failed.body[0]) === counter + "[#" + counter + "+1]=" + arg
     )
-      wrappers.add(f.identifier.name);
+      wrappers.add(name);
   }
-  const tracked = new Set([
-    ...helpers,
-    ...wrappers,
-    counter,
-    "os",
-    "error",
-    "xpcall",
-    "pcall",
-  ]);
-  const seen = new Set();
-  for (const stmt of body) {
-    for (const id of stmt.variables ?? [stmt.identifier]) {
-      if (!tracked.has(id?.name)) continue;
-      if (seen.has(id.name) || stmt.type === "AssignmentStatement") return null;
-      seen.add(id.name);
+  for (const { expression: call } of body) {
+    if (!call?.base.isLocal) continue;
+    const tests = length
+      ? wrappers.has(call.base.name) &&
+        call.arguments.length === 2 &&
+        call.arguments[0].type === "StringLiteral"
+        ? (call.arguments[1].body ?? [])
+        : []
+      : [{ expression: call }];
+    for (const { expression: e } of tests) {
+      if (
+        e?.type !== "CallExpression" ||
+        !e.base.isLocal ||
+        !helpers.has(e.base.name)
+      )
+        continue;
+      const [first, second] = e.arguments;
+      const comparison = helpers.get(e.base.name) === "check";
+      if (comparison && first?.operator !== "==") continue;
+      const invoke = comparison ? first.left : first;
+      const expected = comparison ? first.right : second;
+      if (
+        !["NumericLiteral", "BooleanLiteral"].includes(expected?.type) ||
+        invoke?.type !== "CallExpression" ||
+        invoke.base.type !== "MemberExpression"
+      )
+        continue;
+      const field = invoke.base.identifier.name.replace(
+        /([a-z])([A-Z])/g,
+        "$1 $2",
+      );
+      if (/\b(?:bags?|inventory|backpack|reagent slots?)\b/i.test(field))
+        return { assertion: e.loc.start.line, failure: exit.loc.start.line };
     }
   }
-  if (
-    !seen.has(counter) ||
-    ["os", "error", "pcall", "xpcall"].some((k) => seen.has(k))
-  )
-    return null;
-  const testCalls = body.flatMap((stmt) => {
-    const call = stmt.expression;
-    return wrappers.has(call?.base?.name) &&
-      call.arguments.length === 2 &&
-      call.arguments[0].type === "StringLiteral"
-      ? (call.arguments.at(-1)?.body ?? [])
-      : [stmt];
-  });
-  for (const { expression: e } of testCalls) {
-    if (e?.type !== "CallExpression" || !helpers.has(e.base.name)) continue;
-    const arg = e.arguments[0];
-    const value = arg?.type === "BinaryExpression" ? arg.left : arg;
-    const field = value?.type === "CallExpression" ? value.base : value;
-    if (
-      field?.type === "MemberExpression" &&
-      /Bag|^bag|Inventory|Backpack|[Rr]eagentSlots?/.test(field.identifier.name)
-    )
-      return { assertion: e.loc.start.line, failure: exit.loc.start.line };
-  }
   return null;
+}
+
+function evidenceKey(trial, p) {
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        trial.inputKey,
+        p.job,
+        p.step,
+        p.command,
+        p.workflow.path,
+        p.workflow.sha,
+        p.suite.sha,
+        p.suite.assertion,
+        p.suite.failure,
+      ]),
+    )
+    .digest("hex");
 }
 
 async function inspectJob(snapshot, trial, job, get) {
@@ -282,7 +342,7 @@ export async function collectExecutableVerification(snapshot, request) {
     for (const job of jobs.slice(0, 2)) {
       const proof = await inspectJob(snapshot, trial, job, get);
       if (proof) {
-        proofs.push(proof);
+        proofs.push({ ...proof, inputDigest: evidenceKey(trial, proof) });
         break;
       }
     }
@@ -320,7 +380,8 @@ export function executableVerification(trial, evidence = saved) {
     ![p.suite.assertion, p.suite.failure].every(
       (n) => Number.isSafeInteger(n) && n > 0,
     ) ||
-    p.suite.failure <= p.suite.assertion
+    p.suite.failure <= p.suite.assertion ||
+    p.inputDigest !== evidenceKey(trial, p)
   )
     return null;
   return {
