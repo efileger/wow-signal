@@ -428,6 +428,25 @@ assert.equal(
   ).length,
   "Each applicable successful check joins once",
 );
+function assertReportedDefaults(content, tasks, revision) {
+  const excerpts = tasks.flatMap((task) => task.reportedDefaults);
+  const quotes = [
+    ...content.matchAll(
+      /<q\b[^>]*data-default-line="(\d+)"[^>]*>([^<]+)<\/q>/g,
+    ),
+  ];
+  assert.deepEqual(
+    quotes.map((match) => match.slice(1)),
+    excerpts.map(({ line, quote }) => [String(line), escapedText(quote)]),
+    "Only attributable README settings for the selected tasks",
+  );
+  if (excerpts.length) {
+    assert.ok(content.includes(`/tree/${revision}#readme"`));
+    assert.ok(content.includes(`datetime="${excerpts[0].source.observedAt}"`));
+    assert.match(content, /No independent verification of these defaults/);
+  }
+}
+
 function assertReleaseRequirements(content, requirements) {
   const required = requirements?.required ?? [];
   const listed = content.match(
@@ -469,6 +488,7 @@ for (const entry of pinned.entries) {
   assert.match(content, /README line \d+/);
   assert.doesNotMatch(content, /<strong\b[^>]*>Watch for:/);
   assertReleaseRequirements(content, assessment.requirements);
+  assertReportedDefaults(content, assessment.tasks, entry.revision);
   if (assessment.requirements?.required.length) {
     const path = entry.manifestPath
       .split("/")
@@ -579,9 +599,9 @@ for (const [, task, method, path, label] of links) {
     assert.ok(card.includes(`>${score.score}/100<`));
     const assessment = groundedAssessments.get(id);
     assertReleaseRequirements(card, assessment.requirements);
-    const criteria = assessment.tasks.find(
-      (item) => item.task === task,
-    ).criteria;
+    const selected = assessment.tasks.find((item) => item.task === task);
+    assertReportedDefaults(card, [selected], assessment.revision);
+    const { criteria } = selected;
     const rendered = [
       ...card.matchAll(/<dt\b[^>]*>([^<]+)<\/dt><dd\b[^>]*>([^<]+)<\/dd>/g),
     ];

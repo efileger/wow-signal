@@ -88,8 +88,17 @@ and its observation date. Optional integrations stay in the evidence
 disclosure. A name listed as both required and optional is an open question.
 Missing, stale or conflicting manifests supply no dependency guidance.
 A declaration cannot establish runtime behavior or defaults. New releases
-need no written caution or profile. Inspect the quote and linked revision
-before drawing conclusions. The profession task does not
+need no written caution or profile.
+
+For v2 and v3 README samples, catalog cards and task comparisons can quote
+an explicit starting setting or opt-in requirement. The rule accepts narrow
+sentence or named table formats that match one task. It skips ambiguous
+statements and withholds competing declarations unless they are distinct
+named rows. A bounded sample cannot rule out conflicting context elsewhere.
+Check the linked revision for the full README. These statements carry no
+independent test credit and have no effect on scores.
+
+The profession task does not
 assume that a cost-minimizing calculation is optimal with real prices, rank
 prerequisites, inventory, or skill-up probabilities.
 

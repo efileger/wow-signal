@@ -2,6 +2,7 @@
 import "../../styles/theme.css";
 import { ArrowRight, ArrowLeft } from "@lucide/astro";
 import SiteHeader from "../../components/SiteHeader.astro";
+import ReportedDefaults from "../../components/ReportedDefaults.astro";
 import ReleaseRequirements from "../../components/ReleaseRequirements.astro";
 import { loadDiscoveryCatalog } from "../../lib/discovery-catalog";
 import { comparisons } from "../../lib/comparisons";
@@ -99,6 +100,7 @@ const { model, group, groups, manual } = Astro.props;
                   </a>
                 </details>
                 <ReleaseRequirements evidence={release} />
+                <ReportedDefaults evidence={release} task={task} />
                 <p>
                   {model.compatibility[entry.client]} · {entry.test}
                 </p>
