@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import originalInventory from "../evidence/behavior/inventory-wowlua.json";
 import akRetest from "../evidence/behavior/akforeverbags-v0-6-0.json";
+import launch from "../evidence/snapshots/inventory-launch.json";
 import refreshedInventory from "../evidence/snapshots/inventory-2026-11-30T00-33-41.254Z.json";
 import observations from "../evidence/observations/inventory-launch-v0.2.json";
 import { assessEvidence } from "./assess-evidence.mjs";
@@ -56,6 +57,82 @@ function run(outcomes = ["pass"], overrides = {}) {
 const summary = (...documents) => summarizeBehaviorEvidence(catalog, documents);
 
 describe("independent simulated evidence", () => {
+  it("retains the simulation as history after a same-commit release change", () => {
+    const doc = {
+      source: "evidence/behavior/inventory-wowlua.json",
+      data: originalInventory,
+    };
+    for (const result of originalInventory.results) {
+      const replay = (change) => {
+        const assessed = assessEvidence(
+          globalThis.structuredClone(launch),
+          observations,
+        );
+        const addon = assessed.assessments.find(
+          (a) => a.addonId === result.addonId,
+        );
+        change(addon.compatibility.release, addon.revision.value);
+        const before = globalThis.structuredClone(addon);
+        const status = summarizeBehaviorEvidence(assessed, [doc])[
+          result.addonId
+        ];
+        expect(addon).toEqual(before);
+        return status;
+      };
+      expect(
+        replay((release) => {
+          release.value.assets[0].downloads++;
+          release.source.observedAt = "2026-12-15T00:00:00Z";
+        }).status,
+      ).toBe("partial");
+      for (const change of [
+        (release, revision) => {
+          release.value.tag = revision.ref = "retag";
+        },
+        (_release, revision) => {
+          revision.kind = "default-branch";
+        },
+        (release) => {
+          release.value = null;
+        },
+        (release) => {
+          release.value.assets = [];
+        },
+        (release) => {
+          release.value.assets[0].id++;
+        },
+        (release) => {
+          release.value.assets[0].name = "other.zip";
+        },
+      ]) {
+        expect(replay(change)).toMatchObject({
+          status: "stale",
+          label: expect.stringMatching(/package/i),
+          runs: [
+            {
+              stale: true,
+              release: result.release,
+              scenarios: result.scenarios,
+            },
+          ],
+        });
+      }
+    }
+  });
+
+  it("withholds package credit when recorded provenance conflicts with probe pins", () => {
+    for (const patch of [{ assetId: 1 }, { archiveSha256: "f".repeat(64) }]) {
+      const data = globalThis.structuredClone(akRetest);
+      Object.assign(data.results[0], patch);
+      const doc = { source: "evidence/behavior/test.json", data };
+      const replay = summarizeBehaviorEvidence(
+        assessEvidence(refreshedInventory, observations),
+        [doc],
+      );
+      expect(replay[data.results[0].addonId].status).toBe("stale");
+    }
+  });
+
   it("replays the new AKForeverBags release without carrying old behavior or score forward", () => {
     const catalog = assessEvidence(refreshedInventory, observations);
     const addonId = akRetest.results[0].addonId;
@@ -88,6 +165,42 @@ describe("independent simulated evidence", () => {
     ).toBeNull();
   });
 
+  it("requires both releases when the catalog shows grounded evidence for an unscored inventory project", () => {
+    const [run] = akRetest.results;
+    const data = assessEvidence(
+      globalThis.structuredClone(refreshedInventory),
+      observations,
+    );
+    const entry = data.assessments.find((a) => a.addonId === run.addonId);
+    expect(entry.score).toBeNull();
+    const release = entry.compatibility.release.value;
+    const pin = {
+      addonId: run.addonId,
+      revision: run.revision,
+      release: {
+        tag: release.tag,
+        assetNames: release.assets.map((a) => a.name),
+      },
+    };
+    const replay = (changes) =>
+      summarizeBehaviorEvidence(
+        data,
+        [{ source: "evidence/behavior/test.json", data: akRetest }],
+        [],
+        [{ ...pin, ...changes }],
+      )[run.addonId].status;
+    expect(replay({})).toBe("partial");
+    expect(
+      replay({ release: { ...pin.release, assetNames: ["Replaced.zip"] } }),
+    ).toBe("stale");
+    expect(replay({ release: { ...pin.release, tag: "v0.7.0" } })).toBe(
+      "stale",
+    );
+    expect(replay({ revision: previousRevision })).toBe("stale");
+    release.assets[0].id++;
+    expect(replay({})).toBe("stale");
+  });
+
   it("replays the released action-bar pilot if its revision joins the assessed cohort", () => {
     const release = tidyPilot.results[0];
     const tidyCatalog = {
@@ -95,7 +208,23 @@ describe("independent simulated evidence", () => {
       assessments: [
         {
           addonId: release.addonId,
-          revision: { value: { sha: release.revision } },
+          revision: {
+            value: {
+              sha: release.revision,
+              kind: "release-tag",
+              ref: release.release,
+            },
+          },
+          compatibility: {
+            release: {
+              value: {
+                tag: release.release,
+                assets: [
+                  { id: release.assetId, name: "Tidy-v0.3.5-forever.zip" },
+                ],
+              },
+            },
+          },
         },
       ],
     };
@@ -139,7 +268,19 @@ describe("independent simulated evidence", () => {
       summarizeBehaviorEvidence(catalog, documents, [
         { ...project, revision: tested.revision },
       ])[project.id].status,
-    ).toBe("partial");
+    ).toBe("stale");
+    const pinned = { addonId: project.id, revision: tested.revision };
+    const fromPin = (release) =>
+      summarizeBehaviorEvidence(catalog, documents, behaviorProjects, [
+        { ...pinned, release },
+      ])[project.id].status;
+    const assetNames = ["Tidy-v0.3.5-forever.zip"];
+    expect(fromPin({ tag: tested.release, assetNames })).toBe("partial");
+    expect(fromPin({ tag: "retag", assetNames })).toBe("stale");
+    expect(fromPin({ tag: tested.release, assetNames: ["new.zip"] })).toBe(
+      "stale",
+    );
+    expect(fromPin(null)).toBe("stale");
     // A newer release must not inherit the matching simulation of the
     // historical identity record, even after a successful assessment.
     expect(

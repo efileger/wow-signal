@@ -12,6 +12,7 @@ export interface BehaviorEvidenceView {
     revision: string;
     release?: string;
     stale: boolean;
+    packageUnconfirmed: boolean;
     client: {
       name: string;
       interface: number;
