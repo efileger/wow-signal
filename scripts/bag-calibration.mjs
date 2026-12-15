@@ -7,6 +7,7 @@ import { compareBags, compareTrials, evaluateBags } from "./bag-assessment.mjs";
 import { scoreRatings } from "./assess-evidence.mjs";
 import { collectBagInputs } from "./collect-bag-inputs.mjs";
 import { githubRequests } from "./collect-evidence.mjs";
+import { extractor, merchantDefaults } from "./merchant-defaults.mjs";
 import { collectMerchantDefaults } from "./collect-merchant-defaults.mjs";
 import {
   collectExecutableVerification,
@@ -21,7 +22,15 @@ import guides from "../evidence/fixtures/reader-evidence.json" with { type: "jso
 const method = "bag-trial-v2";
 const saved = { method, snapshot, merchants, checks, guides };
 
-export async function collectTrial(input, request) {
+// Detect accidental damage as well as a new release or extraction rule.
+// Keep the actual observation dates. A cache hit is not a fresh source read.
+function merchantKey(pin, sample) {
+  return createHash("sha256")
+    .update(JSON.stringify([method, extractor, pin, sample]))
+    .digest("hex");
+}
+
+export async function collectTrial(input, request, previous) {
   // Avoid re-reading the same public metadata or pinned README within a run.
   const cache = new Map();
   let requests = 0;
@@ -38,10 +47,57 @@ export async function collectTrial(input, request) {
     return result;
   };
   const { snapshot } = await collectBagInputs(input, get);
-  const merchants = await collectMerchantDefaults(snapshot, get);
+  // Only reuse completed Lua inspections for eligible pins whose public
+  // repository identity collectBagInputs has just checked in this run.
+  const eligible = new Set(evaluateBags(snapshot).map((t) => t.addonId));
+  assert.ok(
+    eligible.size <= 50 && snapshot.entries.length <= 500,
+    "Oversize trial",
+  );
+  const reused = {};
+  if (previous?.method === method) {
+    for (const pin of input.entries) {
+      const id = pin.addonId;
+      const sample = previous.merchants?.[id];
+      const repo = cache.get("/repositories/" + id.slice(7))?.value;
+      if (
+        eligible.has(id) &&
+        repo?.id === Number(id.slice(7)) &&
+        sample?.files?.length &&
+        previous.merchantKeys?.[id] === merchantKey(pin, sample) &&
+        merchantDefaults(pin, sample).tier === "source"
+      )
+        reused[id] = globalThis.structuredClone(sample);
+    }
+  }
+  const due = (p) => !Object.hasOwn(reused, p.addonId);
+  const fresh = await collectMerchantDefaults(
+    {
+      ...snapshot,
+      entries: snapshot.entries.filter(due),
+      assessmentAttempts: snapshot.assessmentAttempts?.filter(due),
+    },
+    get,
+  );
+  const merchants = { ...reused, ...fresh };
+  const merchantKeys = {};
+  for (const pin of input.entries) {
+    const id = pin.addonId;
+    if (merchants[id]?.files.length)
+      merchantKeys[id] = merchantKey(pin, merchants[id]);
+  }
   const checks = await collectExecutableVerification(snapshot, get);
   const guides = await collectReaderEvidence(snapshot, get);
-  return { method, snapshot, merchants, checks, guides, requests };
+  return {
+    method,
+    snapshot,
+    merchants,
+    merchantKeys,
+    reusedMerchants: Object.keys(reused).length,
+    checks,
+    guides,
+    requests,
+  };
 }
 
 export function evaluateRelease(bundle) {
@@ -174,10 +230,15 @@ export function calibrateBags(bundle = saved, path) {
 }
 
 if (import.meta.main) {
-  const [mode, path, out] = process.argv.slice(2);
+  const [mode, path, out, ...options] = process.argv.slice(2);
   const read = async () => JSON.parse(await readFile(path, "utf8"));
   if (mode === "--collect") {
     assert.ok(path && out, "Supply a grounded snapshot and new output path");
+    assert.ok(
+      options.length === 0 ||
+        (options.length === 2 && options[0] === "--reuse" && options[1]),
+      "Expected --reuse <prior-bundle>",
+    );
     const start = Date.now();
     const bundle = await collectTrial(
       await read(),
@@ -186,11 +247,16 @@ if (import.meta.main) {
         clock: () => new Date(),
         token: process.env.GITHUB_TOKEN,
       }),
+      options.length ? JSON.parse(await readFile(options[1], "utf8")) : null,
     );
     await writeFile(out, JSON.stringify(bundle, null, 2) + "\n", {
       flag: "wx",
     });
-    console.log({ requests: bundle.requests, durationMs: Date.now() - start });
+    console.log({
+      requests: bundle.requests,
+      reusedMerchants: bundle.reusedMerchants,
+      durationMs: Date.now() - start,
+    });
   } else {
     assert.ok(
       !mode || (["--compare", "--evaluate"].includes(mode) && path),
