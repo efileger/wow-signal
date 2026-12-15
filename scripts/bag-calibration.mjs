@@ -150,6 +150,43 @@ export function evaluateRelease(bundle) {
   });
 }
 
+// Only call on the reviewed, same-task rows from compareTrials. Compare
+// unrounded point estimates, never presentation order or an ID tie-break.
+export function compareEstimates(rows) {
+  const scored = rows.filter(
+    ({ review, trial }) =>
+      Number.isFinite(trial?.score) && Number.isFinite(review.score),
+  );
+  const tolerance = 1e-6;
+  const order = (a, b) => (Math.abs(a - b) <= tolerance ? 0 : Math.sign(a - b));
+  const counts = {
+    pairs: 0,
+    agreed: 0,
+    reversed: 0,
+    trialTieOnly: 0,
+    reviewTieOnly: 0,
+    bothTied: 0,
+    separated: 0,
+  };
+  for (const [i, a] of scored.entries()) {
+    for (const b of scored.slice(i + 1)) {
+      counts.pairs++;
+      const trial = order(a.trial.score, b.trial.score);
+      const review = order(a.review.score, b.review.score);
+      if (!trial && !review) counts.bothTied++;
+      else if (!trial) counts.trialTieOnly++;
+      else if (!review) counts.reviewTieOnly++;
+      else if (trial === review) counts.agreed++;
+      else counts.reversed++;
+      const [aMin, aMax] = a.trial.range;
+      const [bMin, bMax] = b.trial.range;
+      if (bMin - aMax > tolerance || aMin - bMax > tolerance)
+        counts.separated++;
+    }
+  }
+  return counts;
+}
+
 function metrics({ summary, rows }) {
   const {
     reviewedCriteria,
@@ -164,6 +201,7 @@ function metrics({ summary, rows }) {
   const trials = rows.flatMap((r) => (r.trial ? [r.trial] : []));
   return {
     ...summary,
+    pairwise: compareEstimates(rows),
     pairedCriteria,
     criteria: Object.fromEntries(
       Object.keys(rows[0].review.ratings).map((id) => {
@@ -218,6 +256,10 @@ export function calibrateBags(bundle = saved, path) {
     summary: metrics(result),
     common: {
       paired: common.length,
+      pairwise: {
+        before: compareEstimates(common.map((r) => prior.get(r.addonId))),
+        after: compareEstimates(common),
+      },
       before: error((r) => prior.get(r.addonId).delta),
       after: error((r) => r.delta),
     },
