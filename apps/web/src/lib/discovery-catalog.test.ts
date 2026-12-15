@@ -57,6 +57,62 @@ describe("public assessments", () => {
     ).toBe(true);
   });
 
+  it("derives release requirements without a profile and withdraws old declarations", () => {
+    const snapshot = structuredClone(groundedPilot);
+    const pin = snapshot.entries.find((entry) => entry.addonId === craft)!;
+    const discovery = structuredClone(pilot);
+    const project = discovery.projects.find((entry) => entry.id === craft)!;
+    pin.addonId = project.id = "github:9876543210";
+    const read = () =>
+      loadDiscoveryCatalog(discovery, snapshot).entries.find(
+        (entry) => entry.id === pin.addonId,
+      )!;
+    expect(
+      loadDiscoveryCatalog(discovery, snapshot).profiles.has(pin.addonId),
+    ).toBe(false);
+    const first = read();
+    expect(first.grounded?.requirements).toMatchObject({
+      required: [],
+      optional: ["AuctionDB", "Auctionator"],
+      conflicting: [],
+    });
+    expect(first.grounded?.tasks[0].unknownTopics).toEqual([]);
+
+    // A previous declaration must disappear before the new manifest arrives.
+    const manifest = pin.manifest;
+    Object.assign(manifest.value, { requiredDependencies: ["OldData"] });
+    expect(read().grounded?.requirements?.required).toEqual(["OldData"]);
+    const changed = "b".repeat(40);
+    for (const source of [pin.release.source, pin.revisionSource]) {
+      source.url = source.url.replace(pin.release.tag, "v-next");
+    }
+    pin.release.tag = "v-next";
+    pin.revision = changed;
+    for (const field of [pin.documentation, pin.checks]) {
+      field.source.url = field.source.url.replace(field.revision, changed);
+      field.revision = changed;
+    }
+    expect(read().grounded?.requirements).toBeNull();
+    Object.assign(manifest.value, {
+      requiredDependencies: ["auctionDB", "PriceData"],
+    });
+    manifest.source.url = manifest.source.url.replace(
+      manifest.revision,
+      changed,
+    );
+    manifest.revision = changed;
+    const next = read();
+    expect(next.grounded?.requirements).toMatchObject({
+      required: ["PriceData"],
+      conflicting: ["auctionDB"],
+      optional: ["Auctionator"],
+      manifestUrl: `https://github.com/${pin.repository}/blob/${changed}/${pin.manifestPath}`,
+    });
+    expect(next.scores).toEqual(first.scores);
+    Object.assign(manifest, { status: "conflicting" });
+    expect(read().grounded?.requirements).toBeNull();
+  });
+
   it("withdraws unavailable and incomplete assessments and restores a successful recheck", () => {
     const snapshot: GroundedSnapshot = {
       ...groundedPilot,

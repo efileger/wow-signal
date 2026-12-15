@@ -49,13 +49,15 @@ interface GroundedAssessment {
   requirements: {
     required: string[];
     optional: string[];
+    conflicting: string[];
+    manifestUrl: string;
     source: Source;
   } | null;
   tasks: {
     task: string;
     category: string;
     summary: string;
-    watchFor: string;
+    unknownTopics: string[];
     criteria: {
       id: string;
       label: string;
