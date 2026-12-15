@@ -19,6 +19,7 @@ import {
   taskProfiles,
   validateAssessmentAttempts,
   validateGroundedEntry,
+  validateGroundedZipAssets,
 } from "./grounded-assessment.mjs";
 
 export const assessmentBudget = 50;
@@ -393,15 +394,20 @@ async function collectCandidate(candidate, get, currentProject) {
       assets.every((asset) => typeof asset?.name === "string" && !!asset.name),
     "Invalid stable release response",
   );
-  const assetNames = assets
-    .map((asset) => asset.name)
-    .filter((name) => /\.zip$/i.test(name))
-    .sort();
+  const zipAssets = {
+    source: release.source,
+    value: assets
+      .filter(({ name }) => /\.zip$/i.test(name))
+      .map(({ id, name }) => ({ id, name }))
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
+  };
+  const assetNames = zipAssets.value.map(({ name }) => name);
   if (!assetNames.length)
     return unavailable(
       "Latest stable release has no ZIP asset.",
       release.source,
     );
+  validateGroundedZipAssets(addonId, { assetNames, zipAssets });
   const revision = await get(
     `${base}/commits/${encodeURIComponent(tag)}`,
     true,
@@ -441,18 +447,26 @@ async function collectCandidate(candidate, get, currentProject) {
         prior[field]?.status !== "conflicting",
     )
   ) {
+    // A replaced ZIP can keep the same name, tag and source commit.
+    // Refresh its own dated evidence independently of revision-pinned facts.
+    let entry = prior;
+    if (!isDeepStrictEqual(prior.release.zipAssets?.value, zipAssets.value))
+      entry = {
+        ...prior,
+        release: { ...prior.release, assetNames, zipAssets },
+      };
     if (pending) {
       const checks = await collectGroundedChecks(prior, get);
-      const entry = { ...prior, checks };
-      validateGroundedEntry(entry);
-      if (resolvesChecks(prior.checks, checks))
-        return {
-          status: "collected",
-          reason: null,
-          source: revision.source,
-          entry,
-        };
+      validateGroundedEntry({ ...entry, checks });
+      if (resolvesChecks(prior.checks, checks)) entry = { ...entry, checks };
     }
+    if (entry !== prior)
+      return {
+        status: "collected",
+        reason: null,
+        source: revision.source,
+        entry,
+      };
     return { status: "unchanged", reason: null, source: revision.source };
   }
   const tree = await get(`${base}/git/trees/${treeSha}?recursive=1`, true);
@@ -476,7 +490,13 @@ async function collectCandidate(candidate, get, currentProject) {
     stableRepositoryPaths: true,
     revision: sha,
     revisionSource: revision.source,
-    release: { tag, publishedAt, assetNames, source: release.source },
+    release: {
+      tag,
+      publishedAt,
+      assetNames,
+      zipAssets,
+      source: release.source,
+    },
     manifestPath: selection.path,
     manifestTree: { revision: sha, sha: treeSha, source: tree.source },
   };

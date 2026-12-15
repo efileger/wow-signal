@@ -420,6 +420,31 @@ function checkStatus(checks, totalCount) {
   return successes.length ? "passed" : "unknown";
 }
 
+export function validateGroundedZipAssets(addonId, { assetNames, zipAssets }) {
+  const { source, value } = zipAssets ?? {};
+  assert.ok(
+    source?.url ===
+      `https://api.github.com/repositories/${addonId.slice(7)}/releases/latest` &&
+      typeof source.observedAt === "string" &&
+      Number.isFinite(Date.parse(source.observedAt)) &&
+      Array.isArray(assetNames) &&
+      assetNames.length > 0 &&
+      Array.isArray(value) &&
+      value.length === assetNames.length &&
+      value.every(
+        (zip, i) =>
+          Number.isSafeInteger(zip?.id) &&
+          zip.id > 0 &&
+          typeof zip.name === "string" &&
+          /\.zip$/i.test(zip.name) &&
+          zip.name === assetNames[i] &&
+          (!i || zip.name > assetNames[i - 1]),
+      ) &&
+      new Set(value.map((z) => z.id)).size === value.length,
+    "Invalid grounded ZIP identities",
+  );
+}
+
 export function validateGroundedEntry(entry) {
   assert.ok(
     sha(entry.revision) &&
@@ -431,6 +456,9 @@ export function validateGroundedEntry(entry) {
     "Invalid grounded assessment entry",
   );
   evidencePaths(entry);
+  // Historical name-only pins predate ZIP identity collection.
+  if (entry.release?.zipAssets !== undefined)
+    validateGroundedZipAssets(entry.addonId, entry.release);
   if (entry.manifestTree !== undefined) {
     const tree = entry.manifestTree;
     assert.ok(

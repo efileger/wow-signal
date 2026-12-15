@@ -99,6 +99,20 @@ async function prepare(projects, previous = pilot, bags = inventory) {
   };
 }
 
+function withKnownZipIds() {
+  const snapshot = globalThis.structuredClone(pilot);
+  for (const entry of snapshot.entries) {
+    entry.release.zipAssets = {
+      source: {
+        ...entry.release.source,
+        url: `https://api.github.com/repositories/${entry.addonId.slice(7)}/releases/latest`,
+      },
+      value: entry.release.assetNames.map((name, i) => ({ id: i + 1, name })),
+    };
+  }
+  return snapshot;
+}
+
 function provider(now, cases = {}, previous = pilot) {
   const paths = [];
   const request = async (path, optional) => {
@@ -140,9 +154,10 @@ function provider(now, cases = {}, previous = pilot) {
               assets:
                 mode === "no-zip"
                   ? []
-                  : (prior?.release.assetNames.map((name) => ({ name })) ?? [
-                      { name: "AddOn.zip" },
-                    ]),
+                  : (prior?.release.assetNames.map((name, i) => ({
+                      id: i + 1,
+                      name,
+                    })) ?? [{ id: 1, name: "AddOn.zip" }]),
               draft: false,
               prerelease: false,
             };
@@ -390,6 +405,7 @@ it("requires a current Forever manifest and task evidence for a supplemental rel
   const manual = globalThis.structuredClone(pin);
   const [advanced] = manual.entries;
   delete advanced.manifestTree;
+  delete advanced.release.zipAssets;
   for (const source of [advanced.release.source, advanced.revisionSource])
     source.url = source.url.replace(
       `repositories/${id.slice(7)}`,
@@ -410,6 +426,7 @@ it("requires a current Forever manifest and task evidence for a supplemental rel
       entry.repository = "different/name";
     },
     (entry) => {
+      delete entry.release.zipAssets;
       entry.release.assetNames = [];
     },
     (entry) => {
@@ -733,7 +750,7 @@ it("re-extracts empty legacy excerpts at the same SHA exactly once when due", as
 });
 
 it("rechecks only v2 pins affected by the v3 rules when due", async () => {
-  const previous = globalThis.structuredClone(pilot);
+  const previous = withKnownZipIds();
   for (const entry of previous.entries)
     entry.documentation.methodVersion = "grounded-facts-v2";
   previous.entries[1].categories.push("inventory");
@@ -781,7 +798,7 @@ async function queuedJob({
 } = {}) {
   const discovery = discoveryOf([project(540)]);
   const state = await prepare(discovery.projects, { ...pilot, entries: [] });
-  const run = (week, checks) => {
+  const run = (week, checks, assetId = 1) => {
     const now = due + week * 7 * 86_400_000;
     const { request } = provider(
       now,
@@ -792,6 +809,8 @@ async function queuedJob({
       now: () => now,
       request: async (path, optional) => {
         const response = await request(path, optional);
+        if (path.endsWith("/releases/latest"))
+          response.value.assets[0].id = assetId;
         if (path.includes("/check-runs")) {
           if (checks instanceof Error) throw checks;
           response.value = checks;
@@ -853,6 +872,24 @@ it.each([
     });
   },
 );
+
+it("refreshes ZIP identities independently of pending checks", async () => {
+  const { run, read, initial } = await queuedJob();
+  expect(await run(1, sample(), 2)).toMatchObject({
+    requests: 4,
+    collected: 1,
+  });
+  const [waiting] = (await read()).entries;
+  expect(waiting.checks).toEqual(initial.entries[0].checks);
+  expect(waiting.release.zipAssets.value[0].id).toBe(2);
+  expect(await run(2, sample(completed), 3)).toMatchObject({
+    requests: 4,
+    collected: 1,
+  });
+  const [finished] = (await read()).entries;
+  expect(finished.checks.value.runs[0].conclusion).toBe("success");
+  expect(finished.release.zipAssets.value[0].id).toBe(3);
+});
 
 it("keeps unresolved check evidence and dates until the same job can be verified", async () => {
   const { run, read, initial } = await queuedJob();
@@ -940,7 +977,7 @@ it("recovers a missing README without dropping the pending check at that revisio
 });
 
 it("reuses unchanged evidence without new dates and replaces only changed revision while retaining old checkpoint", async () => {
-  const current = globalThis.structuredClone(pilot);
+  const current = withKnownZipIds();
   for (const entry of current.entries)
     entry.documentation.methodVersion = methodVersion;
   const state = await prepare([], current);
@@ -1012,7 +1049,7 @@ it("binds collected and later unchanged attempt links to the exact encoded relea
 it.each(["collected", "unchanged"])(
   "preserves the last good pointer on %s attempt link corruption",
   async (status) => {
-    const previous = globalThis.structuredClone(pilot);
+    const previous = withKnownZipIds();
     // The unchanged case rechecks earlier pins without a manifest tree.
     if (status === "unchanged")
       for (const entry of previous.entries)
@@ -1088,6 +1125,7 @@ it("preserves historical replay and lets a manual refresh update a new stable-pa
     },
   });
   expect(entry.manifestTree).toBeUndefined();
+  expect(entry.release.zipAssets).toBeUndefined();
   expect(refreshed.snapshot.assessmentAttempts).toEqual(
     next.assessmentAttempts,
   );
@@ -1278,4 +1316,118 @@ it("replays the offline bag trial across weekly queue checks without a project p
   });
   expect((await run(3, 0)).trial).toEqual([]);
   expect((await run(4, 3)).trial[0].score).toBeCloseTo(160 / 3);
+});
+
+it("detects a same-name ZIP replacement without re-reading pinned source or moving scores", async () => {
+  const p = project(601);
+  const state = await prepare([p], { ...pilot, entries: [] });
+  const read = async () =>
+    json(join(state.directory, (await json(state.pointer)).snapshot));
+  const run = async (week, assets) => {
+    const now = due + week * 7 * 86_400_000;
+    const { request } = provider(now);
+    return assessDiscoveredPublished({
+      ...state,
+      now: () => now,
+      request: async (...args) => {
+        const result = await request(...args);
+        if (args[0].endsWith("/releases/latest")) {
+          if (assets instanceof Error) throw assets;
+          result.value.assets = assets;
+        }
+        return result;
+      },
+    });
+  };
+  const a = { id: 11, name: "AddOn.zip" },
+    b = { id: 13, name: "Extra.ZIP" };
+  expect(await run(0, [b, a, { name: "readme.txt" }])).toMatchObject({
+    requests: 7,
+    collected: 1,
+  });
+  const first = await read();
+  const pin = first.entries[0];
+  expect(pin.release.zipAssets).toEqual({
+    source: pin.release.source,
+    value: [a, b],
+  });
+  const card = (s) =>
+    loadDiscoveryCatalog(discoveryOf([p]), s).entries.find(
+      (e) => e.id === p.id,
+    );
+  expect(card(first).scores).toHaveLength(1);
+  expect(await run(1, [a, { ...b, download_count: 999 }])).toMatchObject({
+    requests: 3,
+    unchanged: 1,
+    reused: 1,
+  });
+  const saved = await read();
+  expect(saved.entries).toEqual(first.entries);
+  for (const bad of [
+    new Error("HTTP 503"),
+    [a, { ...a, id: b.id }],
+    [a, { ...b, id: a.id }],
+    [{ name: a.name }],
+    [{ ...a, id: -1 }],
+    [{ ...a, id: 1.25 }],
+    [{ ...a, id: Number.MAX_SAFE_INTEGER + 1 }],
+  ]) {
+    await expect(run(2, bad)).rejects.toThrow(/503|ZIP/);
+    expect(await read()).toEqual(saved);
+  }
+  const replacement = { ...a, id: 21 };
+  expect(await run(2, [b, replacement])).toMatchObject({
+    requests: 3,
+    collected: 1,
+  });
+  const changed = await read();
+  const next = changed.entries[0];
+  expect(next.release.zipAssets.value).toEqual([replacement, b]);
+  expect(next.release.zipAssets.source.observedAt).not.toEqual(
+    pin.release.zipAssets.source.observedAt,
+  );
+  expect({
+    ...next,
+    release: { ...next.release, zipAssets: pin.release.zipAssets },
+  }).toEqual(pin);
+  expect(card(changed).scores).toEqual(card(first).scores);
+  expect(await run(3, [])).toMatchObject({ requests: 2, unavailable: 1 });
+  expect(card(await read())).toBeUndefined();
+  expect(await run(4, [replacement, b])).toMatchObject({
+    requests: 3,
+    unchanged: 1,
+  });
+  expect(card(await read()).scores).toEqual(card(first).scores);
+});
+
+it("upgrades a name-only release in three reads and rejects unbound package facts", async () => {
+  const pin = globalThis.structuredClone(pilot.entries[0]);
+  pin.documentation.methodVersion = methodVersion;
+  const previous = { ...pilot, entries: [pin] };
+  const state = await prepare([], previous);
+  const now = due + 7 * 86_400_000;
+  const changed = await assessDiscoveredPublished({
+    ...state,
+    now: () => now,
+    request: provider(now, {}, previous).request,
+  });
+  expect(changed).toMatchObject({ requests: 3, collected: 1 });
+  const next = await json(join(state.directory, changed.snapshot));
+  const first = next.entries[0];
+  expect(first.release.zipAssets.value).toEqual([
+    { name: pin.release.assetNames[0], id: 1 },
+  ]);
+  expect({ ...first, release: pin.release }).toEqual(pin);
+  for (const change of [
+    (z) => (z.source.url += "other"),
+    (z) => (z.source.observedAt = "invalid"),
+    (z) => (z.value[0].id = 0),
+    (z) => (z.value[0].name = "renamed.zip"),
+    (z) => z.value.push(z.value[0]),
+  ]) {
+    const copy = globalThis.structuredClone(next);
+    change(copy.entries[0].release.zipAssets);
+    expect(() => assessGroundedEvidence(copy)).toThrow(/ZIP/);
+  }
+  expect(await readFile(state.snapshot, "utf8")).toBe(state.original);
 });
