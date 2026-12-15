@@ -282,13 +282,24 @@ increases. One additional batch may use just the added slots. It skips all
 identities already attempted that UTC day, including unavailable results.
 The pointer records the published batch limit and whether this was a top-up.
 Review `limit`, `alreadyAttempted`, new attempts, due projects deferred by
-the cap (`deferred`), changed pins, reuse, exceptions, requests and duration.
+the cap (`deferred`), changed pins, reuse, exceptions, total `requests`
+(including `retries`) and duration.
 An attempt alone does not establish a usable assessment.
+
+The dedicated batch has a budget of seven serial GitHub reads per selected
+identity, up to 350 total. A read that hits its 15-second deadline or
+returns HTTP 502, 503 or 504 can retry once after one second. The batch
+allows at most two retries and only spends savings from completed identities.
+After counting the retry, seven reads must remain for every unfinished
+identity, including the current one. The first identity has no spare budget.
+Exhausted quota and `Retry-After` prevent an immediate retry. Other network
+errors, authentication failures and malformed responses abort the batch.
+If recovery fails, the prior snapshot remains active until a later successful run.
 
 A README 404 leaves task evidence unknown. At the next due check, even
 an unchanged release goes through the bounded collection again if its README
 was unavailable. A successfully read README with no matching topics remains
-reusable. A transport error or provider outage still aborts the batch.
+reusable.
 
 The daily queue records ZIP names in `release.assetNames` and their provider
 identities in `release.zipAssets`. Its `source` dates the latest-release API
@@ -322,13 +333,10 @@ Forever/Camelot variant in a complete bounded tree. When there are multiple
 TOCs and no such variant, every ZIP name must independently match exactly
 one and the same top-level manifest (`Name.toc` or `Name/Name.toc`, allowing a
 version suffix on the ZIP). Above 10,000 tree entries only a previously
-selected exact regular path can qualify. Truncated trees never qualify. At most seven serial
-provider requests per selected identity (350 per full batch). This does not
+selected exact regular path can qualify. Truncated trees never qualify. This does not
 install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
 scores remain separate; the current v0.2 manual score is unchanged. A
-missing release or ambiguous manifest is an assessment exception, while
-transport, rate-limit or malformed provider responses abort before
-publication and preserve the last complete snapshot.
+missing release or ambiguous manifest is an assessment exception.
 
 Check the hosted **Grounded assessment** run, candidate artifact, data-only
 PR and resulting main Delivery run. The artifact contains the pointer,
