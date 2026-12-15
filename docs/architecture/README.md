@@ -10,7 +10,7 @@ The pre-commit hook runs checks against the work tree and Gitleaks against the i
 
 ## Designing for catalog autonomy
 
-Apply the [catalog autonomy principle](../product/vision.md#catalog-autonomy-is-a-core-principle) to each new catalog feature. The [daily assessment](grounded-assessment.md#dedicated-daily-assessment) already generates documented fit scores. The reviewed bag estimates and profiles still depend on manual judgments.
+Apply the [catalog autonomy principle](../product/vision.md#catalog-autonomy-is-a-core-principle) to each new catalog feature. The site build calculates documented fit scores from evidence collected by the [daily assessment](grounded-assessment.md#dedicated-daily-assessment). The reviewed bag estimates and profiles still depend on manual judgments.
 
 - **Can a new add-on use the feature?** Follow an unfamiliar eligible project through discovery, assessment and publication. A supported task should work without a project-specific rule, hand-written caution or new navigation link.
 - **What happens on the next release?** Replay the same evidence to check reproducibility, then change the revision. Reassess affected criteria and retire unsupported claims. For example, a reviewed warning about automatic junk sales applies only to the revision it describes.
