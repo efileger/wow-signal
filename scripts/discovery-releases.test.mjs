@@ -33,7 +33,10 @@ it("bounds public release reads, includes different facets, rotates unchecked pr
     clock,
     fetcher: async (url, options) => {
       calls.push(url);
-      expect(options.headers).not.toHaveProperty("Authorization");
+      expect(new globalThis.Headers(options.headers).has("authorization")).toBe(
+        false,
+      );
+      expect(options.redirect).toBe("error");
       const [, id] = url.match(/repositories\/(\d+)\/releases\/latest$/);
       return response(release(`author/project-${id}`));
     },
@@ -71,10 +74,55 @@ it("bounds public release reads, includes different facets, rotates unchecked pr
   expect(projects.every((p) => !p.latestRelease)).toBe(true);
 });
 
-it("rejects rate-limited, mismatched repository, draft and malformed stable release responses", async () => {
+it.each([
+  [403, {}, "unexplained"],
+  [
+    403,
+    { "X-RateLimit-Remaining": "5", "X-RateLimit-Reset": "123" },
+    "unexplained",
+  ],
+  [
+    403,
+    { "X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "123" },
+    "throttled",
+  ],
+  [403, { "Retry-After": "60" }, "throttled"],
+  [429, {}, "throttled"],
+])(
+  "stops on HTTP %i with %j and reports only safe diagnostics",
+  async (status, headers, reason) => {
+    let requests = 0;
+    const result = collectDiscoveryReleases(projects, {
+      clock,
+      fetcher: async () => {
+        requests++;
+        return new globalThis.Response("private response", {
+          status,
+          headers: { ...headers, Authorization: "secret" },
+        });
+      },
+    });
+    await expect(result).rejects.toThrow(
+      `Release discovery failed for github:1: HTTP ${status} (${reason}). Retry-After: ${headers["Retry-After"] ?? "unknown"}, X-RateLimit-Remaining: ${headers["X-RateLimit-Remaining"] ?? "unknown"}, X-RateLimit-Reset: ${headers["X-RateLimit-Reset"] ?? "unknown"}`,
+    );
+    await expect(result).rejects.not.toThrow(/secret|private response/);
+    expect(requests).toBe(1);
+  },
+);
+
+it("keeps malformed release bodies out of the log", async () => {
+  await expect(
+    collectDiscoveryReleases(projects, {
+      clock,
+      fetcher: async () => new globalThis.Response("private response"),
+    }),
+  ).rejects.toThrow(/^Invalid release JSON for github:1 \(HTTP 200\)$/);
+});
+
+it("rejects mismatched repository, draft and malformed stable release responses", async () => {
   const project = projects[0];
   for (const value of [
-    response(null, 429),
+    response({ ...release(project.project), draft: true }),
     response(release("different/repository")),
     response({ ...release(project.project), prerelease: true }),
     response({ ...release(project.project), published_at: "" }),
@@ -84,7 +132,7 @@ it("rejects rate-limited, mismatched repository, draft and malformed stable rele
         clock,
         fetcher: async () => value,
       }),
-    ).rejects.toThrow(/429|Invalid or conflicting/);
+    ).rejects.toThrow(/Invalid or conflicting/);
   }
   expect(project).not.toHaveProperty("latestRelease");
 });
