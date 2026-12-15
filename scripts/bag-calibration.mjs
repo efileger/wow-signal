@@ -46,7 +46,7 @@ export async function collectTrial(input, request, previous) {
       cache.set(path, result);
     return result;
   };
-  const { snapshot } = await collectBagInputs(input, get);
+  const { snapshot, documentedOptIns } = await collectBagInputs(input, get);
   // Only reuse completed Lua inspections for eligible pins whose public
   // repository identity collectBagInputs has just checked in this run.
   const eligible = new Set(evaluateBags(snapshot).map((t) => t.addonId));
@@ -94,6 +94,7 @@ export async function collectTrial(input, request, previous) {
     merchants,
     merchantKeys,
     reusedMerchants: Object.keys(reused).length,
+    documentedOptIns,
     checks,
     guides,
     requests,

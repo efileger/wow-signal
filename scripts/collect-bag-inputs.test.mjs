@@ -128,6 +128,7 @@ it("withholds missing and unrelated jobs without losing a previous snapshot on f
   expect(await collectBagInputs(snapshot, get)).toEqual({
     snapshot,
     requests: 3,
+    documentedOptIns: [],
   });
   const missing = await collectBagInputs(snapshot, async (path) =>
     path === base ? get(path) : { value: null, source: source(path) },
@@ -215,4 +216,114 @@ it.each([
   );
   const { snapshot } = await collectBagInputs(input, get);
   expect(evaluateBags(snapshot)[0].ratings.scope).toBeNull();
+});
+
+it("collects dated opt-in quotes apart from the scoring inputs without more reads", async () => {
+  for (const [quote, topic] of [
+    ["Auto-repair is disabled by default.", "repair"],
+    ["The addon can sell junk, but it is disabled by default.", "junk-sale"],
+    [
+      "- Repairing gear, sorting bags, and marking icons, all off by default.",
+      "repair",
+    ],
+    ["It can repair gear too, but that’s off until you turn it on.", "repair"],
+    [
+      "Sells junk at merchants. It can repair your gear, but that's off until you turn it on.",
+      "repair",
+    ],
+    ["- Auto-sell junk must be enabled in settings.", "junk-sale"],
+    [
+      "- **Options:** selling junk, sorting items,\n  and optional highlights, all off until you turn them on.",
+      "junk-sale",
+    ],
+  ]) {
+    const { input, get, readme } = await fixture("Unified bags.\n\n" + quote);
+    const { snapshot, requests, documentedOptIns } = await collectBagInputs(
+      input,
+      get,
+    );
+    expect(requests).toBe(3);
+    expect(documentedOptIns).toEqual([
+      {
+        method: "merchant-opt-in-v1",
+        tier: "documented",
+        topic,
+        addonId: "github:678",
+        repository,
+        revision,
+        tag: "v1",
+        source: source(base + "/readme?ref=" + revision),
+        blob: readme.sha,
+        url: readme.html_url + "#L3" + (quote.includes("\n") ? "-L4" : ""),
+        quote,
+      },
+    ]);
+    expect(evaluateBags(snapshot)[0].ratings.defaultPath).toBeNull();
+    expect(JSON.stringify(snapshot)).not.toContain("merchant-opt-in-v1");
+    snapshot.entries[0].documentation.status = "conflicting";
+    expect((await collectBagInputs(snapshot, get)).documentedOptIns).toEqual(
+      [],
+    );
+  }
+});
+
+it("does not turn a capability, ambiguous opt-in, example, or contradiction into a default", async () => {
+  const sale = "Junk selling is off by default.";
+  for (const text of [
+    "Automatically repairs gear.",
+    "Optional auto-repair.",
+    "Auto-repair is not off by default.",
+    "It can repair gear and show alerts, but that's off until you turn it on.",
+    "An icon for selling junk is off by default.",
+    "- Selling junk is enabled, repairs are off by default.",
+    "- Selling junk and optional labels are off by default.",
+    "- Selling junk,\n- labels and icons, all off until you turn them on.",
+    "- [ ] " + sale,
+    "> " + sale,
+    "~~~\n" + sale + "\n~~~",
+    "<!--\n" + sale + "\n-->",
+    "    " + sale,
+    "## Roadmap\n\n" + sale,
+    "## Examples\n\n" + sale,
+    "## Planned\n### Details\n\n" + sale,
+    "Old versions:\n" + sale,
+    "Examples:\n- " + sale,
+    "## Unsupported\n\n- " + sale,
+    "It sells junk and repairs your gear. It can sell junk, but it is off by default.",
+    sale + "\n\nJunk selling is enabled.",
+    sale + "\n\nAutoSellJunk starts on.",
+    sale + "\nexcept for new installs.",
+    sale + "\n\nThis is no longer true.",
+    "- Icons for selling junk, labels and highlights, all off by default.",
+  ]) {
+    const { input, get } = await fixture("Unified bags.\n\n" + text);
+    expect((await collectBagInputs(input, get)).documentedOptIns, text).toEqual(
+      [],
+    );
+  }
+});
+
+it("withholds unbound or outdated opt-in evidence", async () => {
+  const { get, input, pin } = await fixture(
+    "Unified bags.\n\nJunk selling is off by default.",
+  );
+  pin.release.publishedAt = "2026-11-30T00:00:00Z";
+  const good = await collectBagInputs(input, get);
+  expect(good.documentedOptIns).toHaveLength(1);
+  for (const patch of [
+    { observedAt: "invalid" },
+    { observedAt: "2019-12-01T00:00:00Z" },
+    { url: "https://api.github.com/repositories/123/readme?ref=" + revision },
+  ]) {
+    const next = await collectBagInputs(good.snapshot, async (path) => {
+      const result = await get(path);
+      if (path.includes("/readme?ref=")) Object.assign(result.source, patch);
+      return result;
+    });
+    expect(next.documentedOptIns).toEqual([]);
+  }
+  const missing = await collectBagInputs(good.snapshot, async (path) =>
+    path.includes("/readme?ref=") ? { value: null } : get(path),
+  );
+  expect(missing.documentedOptIns).toEqual([]);
 });
