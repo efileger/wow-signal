@@ -370,6 +370,8 @@ async function collectCandidate(candidate, get, currentProject) {
     prior.release.publishedAt === publishedAt &&
     isDeepStrictEqual([...prior.release.assetNames].sort(), assetNames) &&
     isDeepStrictEqual(prior.categories, categories) &&
+    // A README 404 is inconclusive even at a fixed SHA. An empty sample is valid.
+    prior.documentation?.value != null &&
     canReuseDocumentation(prior) &&
     prior.manifest?.value != null &&
     ["manifest", "documentation", "checks"].every(
