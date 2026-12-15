@@ -51,6 +51,7 @@ function fixture(cleanup, grounded = true, extra = false) {
   };
   const run = {
     id: 31,
+    created_at: "2026-04-01T00:00:00Z",
     head_sha: base,
     head_branch: "main",
     status: "completed",
@@ -72,8 +73,21 @@ function fixture(cleanup, grounded = true, extra = false) {
     expired: false,
     workflow_run: { id: 31, head_sha: base, repository_id: 12 },
   };
-  const state = { pr, run, artifact, merges: 0, blocked: false, open: true };
+  const state = {
+    pr,
+    run,
+    artifact,
+    merges: 0,
+    blocked: false,
+    open: true,
+    creates: 0,
+    history: [{ updated: "2026-03-31T00:00:00Z", ref: branch, head: base }],
+    associated: [],
+    calls: [],
+    workflow: "example/test/" + run.path + "@refs/heads/main",
+  };
   const command = (tool, ...args) => {
+    state.calls.push([tool, ...args]);
     if (tool === "git") return git(...args);
     if (tool === "bash") {
       expect(args).toEqual([
@@ -98,13 +112,42 @@ function fixture(cleanup, grounded = true, extra = false) {
       return "";
     }
     expect(tool).toBe("gh");
+    if (args[1] === "repos/example/test/pulls") {
+      expect(args).toContain("POST");
+      expect(args).toContain("base=main");
+      expect(args).toContain("head=" + branch);
+      state.creates++;
+      state.open = true;
+      if (state.interrupted) throw new Error("response unavailable");
+      return JSON.stringify({ number: 19 });
+    }
+    if (args[1]?.startsWith("repos/example/test/compare/")) {
+      expect(args[1]).toBe(
+        "repos/example/test/compare/" +
+          git("rev-parse", branch) +
+          "..." +
+          git("rev-parse", "HEAD"),
+      );
+      return JSON.stringify({
+        status: state.status ?? (state.merges ? "ahead" : "behind"),
+      });
+    }
+    if (args[1] === "repos/example/test/commits/" + head + "/pulls")
+      return JSON.stringify(state.associated);
+    if (
+      args[1] ===
+      "repos/example/test/pulls?state=all&sort=updated&direction=desc&per_page=30"
+    ) {
+      if (state.race) git("update-ref", "refs/heads/" + state.race, base);
+      return JSON.stringify(state.history);
+    }
     if (args[0] === "pr")
       return JSON.stringify(
         state.open && (state.competing || args.includes(branch))
           ? [{ number: 19, isCrossRepository: false }]
           : [],
       );
-    if (args[1] === "user") return '{"id":10}';
+    if (args[1] === "user") return state.noUser ? "{}" : '{"id":10}';
     expect(args[1]).toBe("repos/example/test/pulls/19");
     return JSON.stringify(pr);
   };
@@ -136,7 +179,7 @@ function fixture(cleanup, grounded = true, extra = false) {
   return {
     state,
     git,
-    invoke: () => recover("example/test", 12, command, read),
+    invoke: () => recover("example/test", 12, command, read, state.workflow),
   };
 }
 
@@ -161,6 +204,129 @@ it("leaves unrelated changes intact and never retries rejected checks", async ({
     state.blocked = !extra;
     await expect(invoke()).rejects.toThrow(extra ? /data|scope/ : /verify/);
     expect(state.merges).toBe(0);
+  }
+});
+
+for (const grounded of [true, false])
+  it(
+    "recovers after a local push interrupted before PR creation " + grounded,
+    async ({ onTestFinished }) => {
+      const { state, git, invoke } = fixture(onTestFinished, grounded);
+      state.open = false;
+      const { ref, sha } = state.pr.head;
+      git("branch", "-m", ref, "candidate");
+      await invoke();
+      expect(
+        state.calls
+          .filter(([tool]) => tool === "gh")
+          .map(([, cmd, op]) => [cmd, op]),
+      ).toEqual([
+        ["pr", "list"],
+        ["pr", "list"],
+      ]);
+      expect(state.calls.filter(([, cmd]) => cmd === "ls-remote")).toHaveLength(
+        1,
+      );
+      // origin is the disposable repository itself. Stop immediately after push.
+      git("push", "--quiet", "origin", "candidate:refs/heads/" + ref);
+      await invoke();
+      expect(git("rev-parse", "HEAD^2")).toBe(sha);
+      expect(git("rev-parse", "HEAD^{tree}")).toBe(
+        git("rev-parse", sha + "^{tree}"),
+      );
+      await invoke();
+      expect([state.creates, state.merges]).toEqual([1, 1]);
+    },
+  );
+
+it("leaves unproven or previously closed branches for inspection", async ({
+  onTestFinished,
+}) => {
+  for (const change of [
+    (s) => (s.artifact.expired = true),
+    (s) => (s.metadataFailure = true),
+    (s) => (s.run.head_sha = "c".repeat(40)),
+    (s) => (s.run.created_at = undefined),
+    (s) => (s.noUser = true),
+    (s) => (s.status = "diverged"),
+    (s) => (s.associated = null),
+    (s) => (s.associated = [{ state: "closed" }]),
+    (s) => (s.history = []),
+    (s) => (s.history[0].updated = null),
+    (s) => (s.history[0].head = s.pr.head.sha),
+    (s) =>
+      s.history.unshift({
+        updated: s.run.created_at,
+        ref: s.pr.head.ref,
+        head: s.pr.base.sha,
+      }),
+    (s) =>
+      (s.history = Array(30).fill({
+        updated: s.run.created_at,
+        ref: "other",
+        head: s.pr.base.sha,
+      })),
+    (s) => (s.race = s.pr.head.ref),
+  ]) {
+    const { state, git, invoke } = fixture(onTestFinished);
+    state.open = false;
+    change(state);
+    await expect(invoke()).rejects.toThrow(
+      /tree\/automation\/grounded-assessment/,
+    );
+    expect([state.creates, state.merges]).toEqual([0, 0]);
+    expect(git("rev-parse", "HEAD")).toBe(state.pr.base.sha);
+  }
+});
+
+it("checks the pushed commit's real parent before creating a PR", async ({
+  onTestFinished,
+}) => {
+  const { state, git, invoke } = fixture(onTestFinished);
+  state.open = false;
+  git("switch", "-q", state.pr.head.ref);
+  git("commit", "--allow-empty", "-qm", "extra", "-m", "Publisher-Run: 31");
+  git("switch", "-q", "main");
+  await expect(invoke()).rejects.toThrow(/parent changed/);
+  expect([state.creates, state.merges]).toEqual([0, 0]);
+});
+
+it("does not retry an uncertain create and can resume its open PR later", async ({
+  onTestFinished,
+}) => {
+  const { state, invoke } = fixture(onTestFinished);
+  state.open = false;
+  state.interrupted = true;
+  await expect(invoke()).rejects.toThrow(/response unavailable/);
+  expect([state.creates, state.merges]).toEqual([1, 0]);
+  await invoke();
+  expect([state.creates, state.merges]).toEqual([1, 1]);
+});
+
+it("preserves unrelated data and lets the other publisher collect", async ({
+  onTestFinished,
+}) => {
+  const { state, git, invoke } = fixture(onTestFinished, true, true);
+  state.open = false;
+  await expect(invoke()).rejects.toThrow(/scope/);
+  state.workflow =
+    "example/test/.github/workflows/evidence-refresh.yml@refs/heads/main";
+  await invoke();
+  expect([state.creates, state.merges]).toEqual([0, 0]);
+  expect(git("rev-parse", state.pr.head.ref)).toBe(state.pr.head.sha);
+});
+
+it("stops on changed PR metadata or unsuccessful verification after creation", async ({
+  onTestFinished,
+}) => {
+  for (const blocked of [true, false]) {
+    const { state, git, invoke } = fixture(onTestFinished);
+    state.open = false;
+    state.blocked = blocked;
+    if (!blocked) state.pr.head.sha = "c".repeat(40);
+    await expect(invoke()).rejects.toThrow(blocked ? /verify/ : /head/);
+    expect([state.creates, state.merges]).toEqual([1, 0]);
+    expect(git("rev-parse", "main")).toBe(state.pr.base.sha);
   }
 });
 

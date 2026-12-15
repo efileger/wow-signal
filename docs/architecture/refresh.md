@@ -62,12 +62,24 @@ the original workflow, repository, current main parent and preparation
 steps, the unique unexpired artifact and the data-only diff. It uses public
 GitHub metadata without downloading artifacts or granting new permissions.
 
+If a push succeeded before the PR opened, the next run also checks the
+remote branches when neither publisher has an open PR. A branch already
+merged into main needs no recovery. For an unmerged candidate, the same
+proof must pass before creating a PR. The commit must have no associated
+PR, and the 30 most recently updated PRs must cover the period since the
+original run began with no activity on that branch, including closed PRs.
+The publisher rechecks the remote refs before creating the PR and checks
+its author, base and exact head afterward. A failed request ends the
+attempt. A later run can resume a PR that opened despite a lost response.
+
 Only one provable candidate can resume. The normal protected merge gate
 still requires successful checks on that exact head. After merging, the
 collector verifies the merge parents and tree and starts from the recovered
 snapshot. Check the latest main Delivery for production status.
 
-If recovery stops, inspect the linked PR and its original run. Older unbound
+If recovery stops, inspect the linked branch or PR and its original run.
+An unproven branch stays in place. Its own publisher stops, while the
+other publisher logs a warning and can continue. Older unbound
 artifacts, missing credentials, an advanced base, a changed head, multiple
 attempts, failed checks or unavailable metadata require investigation.
 If the recovering run is itself interrupted after opening a new PR, its
