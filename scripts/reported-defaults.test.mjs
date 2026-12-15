@@ -57,6 +57,9 @@ function fixture(...quotes) {
 
 it("follows a new identity and expires opt-in advice until the next attributed release", () => {
   expect(replay(fixture("Auto-repair is opt-in."))).toHaveLength(1);
+  expect(
+    replay(fixture("Auto repair, junk sales and fast auto loot start off.")),
+  ).toHaveLength(1);
   const pin = fixture("Auto-repair requires explicit opt-in.");
   expect(replay(pin)[0].quote).toBe(pin.documentation.value[0].quote);
   pin.revision = pin.manifestTree.revision = "b".repeat(40);
@@ -82,7 +85,12 @@ it.each([
   "Auto-repair is available but chat is on by default.",
   "Auto-repair is on by default, unless",
   "Auto-repair starts off and is on by default.",
+  "Unlike auto-repair, chat is on by default.",
+  "Auto-repair is off, chat is on by default.",
+  "We plan to make sure auto-repair is on by default.",
+  "Auto-repair should be off, chat starts on.",
   "| Tooltip | Mentions auto-repair. On by default. |",
+  "| Tooltip | Mentions auto-repair (on by default) |",
   "Auto-repair is on by default...",
   "Auto-repair is off by default?",
   "Auto-repair was on by default.",
@@ -92,6 +100,14 @@ it.each([
   "[Auto-repair](https://example.org/) is on by default.",
 ])("withholds uncertain or unrelated text %s", (quote) => {
   expect(replay(fixture(quote))).toEqual([]);
+});
+
+it.each([
+  "Auto-repair requires explicit activation.",
+  "You must enable auto-repair manually.",
+  "Auto-repair needs to be switched on.",
+])("withholds competing instructions: %s", (other) => {
+  expect(replay(fixture("Auto-repair is on by default.", other))).toEqual([]);
 });
 
 it("withholds contradictory prose or rows and ambiguous line references", () => {
@@ -107,7 +123,7 @@ it("withholds contradictory prose or rows and ambiguous line references", () => 
     replay(
       fixture(
         "| Auto-repair | Repairs your gear (on by default) |",
-        "| **Auto-repair** | Repairs your gear (off by default) |",
+        "| **Auto repair** | Repairs your gear (off by default) |",
       ),
     ),
   ).toEqual([]);
