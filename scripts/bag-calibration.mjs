@@ -1,5 +1,6 @@
 // Offline only. Keep the assessment independent of the launch review join.
 import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { compareBags, compareTrials, evaluateBags } from "./bag-assessment.mjs";
@@ -47,6 +48,26 @@ export function evaluateRelease(bundle) {
   assert.equal(bundle.method, method, "Wrong trial method");
   const { snapshot, merchants, checks, guides } = bundle;
   const pins = new Map(snapshot.entries.map((p) => [p.addonId, p]));
+  for (const pin of pins.values()) {
+    const docs = pin.documentation;
+    if (!docs?.additionalLines?.length) continue;
+    const extra = docs.additionalSource;
+    // Only the original, unchanged #142 documentation predates the
+    // separate provenance field. Never accept new unbound excerpts.
+    const legacy = saved.snapshot.entries.find(
+      (p) => p.addonId === pin.addonId && p.revision === pin.revision,
+    );
+    assert.ok(
+      extra
+        ? extra.url ===
+            `https://api.github.com/repositories/${pin.addonId.slice(7)}/readme?ref=${pin.revision}` &&
+            /^[0-9a-f]{40}$/.test(extra.blob) &&
+            (!docs.blob || docs.blob === extra.blob) &&
+            Number.isFinite(Date.parse(extra.observedAt))
+        : isDeepStrictEqual(docs, legacy?.documentation),
+      "Unbound README supplement",
+    );
+  }
   // The job proof binds to the original trial's inputs, before merchant evidence.
   const original = new Map(evaluateBags(snapshot).map((t) => [t.addonId, t]));
   return evaluateBags(snapshot, merchants ?? {}).map((trial) => {

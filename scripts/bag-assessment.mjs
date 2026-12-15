@@ -243,6 +243,12 @@ export function compareTrials(
     const packaged =
       revision.value.kind === "release-tag" &&
       release?.assets.some((a) => /\.zip$/i.test(a.name));
+    if (trial) {
+      assert.ok(
+        pin && trial.revision === pin.revision && trial.tag === pin.release.tag,
+        "Wrong trial pin",
+      );
+    }
     if (pin) {
       assert.equal(pin.revision, revision.value.sha, "Wrong reviewed revision");
       assert.equal(pin.release.tag, release?.tag, "Wrong reviewed release");

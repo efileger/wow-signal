@@ -1,3 +1,4 @@
+import { compareTrials, evaluateBags } from "./bag-assessment.mjs";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
@@ -161,4 +162,35 @@ it("collects a new identity and rechecks merchant activation on the next pin", a
     }),
   ).rejects.toThrow("503");
   expect(evaluateRelease(first)[0].ratings.defaultPath).toBe(1);
+});
+
+it("rejects stale trial joins and unbound extra README lines", () => {
+  const trials = evaluateBags(snapshot);
+  for (const patch of [{ revision: "a".repeat(40) }, { tag: "different" }]) {
+    const copy = globalThis.structuredClone(trials);
+    Object.assign(copy[0], patch);
+    expect(() => compareTrials(snapshot, copy, "test", [])).toThrow(
+      /trial pin/,
+    );
+  }
+  const input = globalThis.structuredClone(snapshot);
+  const pin = input.entries.find(
+    (p) => p.documentation.additionalLines?.length,
+  );
+  const doc = pin.documentation;
+  const bundle = { method: "bag-trial-v2", snapshot: input };
+  const source = { ...doc.source, blob: doc.blob };
+  doc.additionalSource = source;
+  expect(evaluateRelease(bundle)).toHaveLength(trials.length);
+  for (const patch of [
+    { url: source.url.replace(pin.revision, "b".repeat(40)) },
+    { blob: "a".repeat(40) },
+    { observedAt: "unknown" },
+  ]) {
+    doc.additionalSource = { ...source, ...patch };
+    expect(() => evaluateRelease(bundle)).toThrow(/README supplement/);
+  }
+  delete doc.additionalSource;
+  doc.additionalLines[0].quote = "Different content.";
+  expect(() => evaluateRelease(bundle)).toThrow(/README supplement/);
 });
