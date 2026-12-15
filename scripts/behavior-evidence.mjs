@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import packages from "../evidence/fixtures/wowlua/probe-packages.json" with { type: "json" };
+import launch from "../evidence/snapshots/inventory-launch.json" with { type: "json" };
 
 const text = (value) => typeof value === "string" && value.trim().length > 0;
 const validTime = (value) =>
@@ -53,6 +55,71 @@ function summarize(runs) {
   return "passed";
 }
 
+// Legacy revision-only records have no package claim. For packaged runs
+// compare the actual tested asset, ignoring changing counts and timestamps.
+function matchesPackage(run, target) {
+  if (
+    run.release === undefined &&
+    run.assetId === undefined &&
+    run.archiveSha256 === undefined
+  )
+    return true;
+  const { release, revision } = target;
+  if (!text(run.release) || run.release !== release?.tag) return false;
+  if (
+    revision &&
+    (revision.kind !== "release-tag" || revision.ref !== run.release)
+  )
+    return false;
+  const probe = Object.values(packages).find(
+    (p) =>
+      p.addonId === run.addonId &&
+      p.revision === run.revision &&
+      p.release === run.release,
+  );
+  if (
+    probe &&
+    ((run.archiveSha256 !== undefined &&
+      probe.archiveSha256 !== run.archiveSha256) ||
+      (run.assetId !== undefined && probe.assetId !== run.assetId))
+  )
+    return false;
+
+  // Supplemental assessments retain ZIP names, not GitHub asset IDs.
+  if (!revision)
+    return (
+      !!probe &&
+      Array.isArray(release.assetNames) &&
+      release.assetNames.includes(probe.archive)
+    );
+
+  // Original launch runs predate assetId. The matching snapshot pins a
+  // single ZIP even after the probe manifest advances to a newer release.
+  const original = launch.addons.find(
+    (a) =>
+      a.id === run.addonId &&
+      a.revision.value.sha === run.revision &&
+      a.release.value?.tag === run.release,
+  )?.release.value;
+  if (
+    original &&
+    (release.id !== original.id || release.publishedAt !== original.publishedAt)
+  )
+    return false;
+  const zips = original?.assets.filter((a) => /\.zip$/i.test(a.name));
+  const legacy = zips?.length === 1 ? zips[0] : null;
+  const id = run.assetId ?? probe?.assetId ?? legacy?.id;
+  const name = probe?.archive ?? legacy?.name;
+  return (
+    Number.isSafeInteger(id) &&
+    id > 0 &&
+    Array.isArray(release.assets) &&
+    release.assets.some(
+      (a) => a.id === id && (name ? a.name === name : /\.zip$/i.test(a.name)),
+    )
+  );
+}
+
 // Evidence is supplemental to the existing scoring and real-client compatibility
 // contract. This file accepts only the v1 simulated-run format.
 export function summarizeBehaviorEvidence(
@@ -61,10 +128,14 @@ export function summarizeBehaviorEvidence(
   projects = [],
   pins = [],
 ) {
-  const revisions = new Map(
-    catalog.assessments.map(({ addonId, revision }) => [
+  const targets = new Map(
+    catalog.assessments.map(({ addonId, revision, compatibility }) => [
       addonId,
-      revision.value.sha,
+      {
+        sha: revision.value.sha,
+        revision: revision.value,
+        release: compatibility?.release?.value,
+      },
     ]),
   );
   const projectIds = new Set();
@@ -85,12 +156,15 @@ export function summarizeBehaviorEvidence(
     projectIds.add(project.id);
     // Compare the simulation to the displayed revision, keeping the original
     // supplemental observation for projects without a release assessment.
-    if (!revisions.has(project.id)) {
+    if (!targets.has(project.id)) {
       const pin = pins.find((entry) => entry.addonId === project.id);
-      revisions.set(project.id, pin?.revision ?? project.revision);
+      targets.set(project.id, {
+        sha: pin ? pin.revision : project.revision,
+        release: pin ? pin.release : { tag: project.release },
+      });
     }
   }
-  const byAddon = new Map([...revisions.keys()].map((id) => [id, []]));
+  const byAddon = new Map([...targets.keys()].map((id) => [id, []]));
   const sources = new Set();
   for (const { source, data } of documents) {
     assert.ok(
@@ -127,7 +201,7 @@ export function summarizeBehaviorEvidence(
     const seen = new Set();
     for (const result of data.results) {
       assert.ok(
-        revisions.has(result.addonId) &&
+        targets.has(result.addonId) &&
           !seen.has(result.addonId) &&
           typeof result.revision === "string" &&
           /^[a-f0-9]{40}$/.test(result.revision),
@@ -159,6 +233,10 @@ export function summarizeBehaviorEvidence(
         );
         scenarioIds.add(scenario.id);
       }
+      const target = targets.get(result.addonId);
+      const sameRevision = result.revision === target.sha;
+      const packageUnconfirmed =
+        sameRevision && !matchesPackage(result, target);
       byAddon.get(result.addonId).push({
         ...result,
         source,
@@ -166,7 +244,8 @@ export function summarizeBehaviorEvidence(
         client: data.client,
         harness: data.harness,
         scenarioVersion: data.scenarioVersion,
-        stale: result.revision !== revisions.get(result.addonId),
+        packageUnconfirmed,
+        stale: !sameRevision || packageUnconfirmed,
       });
     }
   }
@@ -178,7 +257,11 @@ export function summarizeBehaviorEvidence(
           a.source.localeCompare(b.source),
       );
       const status = summarize(runs);
-      return [id, { status, label: labels[status], runs }];
+      const label =
+        status === "stale" && runs.some((r) => r.packageUnconfirmed)
+          ? "Historical simulation · Current package unconfirmed"
+          : labels[status];
+      return [id, { status, label, runs }];
     }),
   );
 }

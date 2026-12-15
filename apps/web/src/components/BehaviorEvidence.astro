@@ -27,7 +27,12 @@ const outcomeLabels = {
     >
       <p>
         <strong>
-          {run.stale ? "Different revision · " : ""}Simulated test record
+          {run.packageUnconfirmed
+            ? "Package unconfirmed · "
+            : run.stale
+              ? "Different revision · "
+              : ""}
+          Simulated test record
         </strong>{" "}
         · {evidenceDate(run.observedAt)}
       </p>
