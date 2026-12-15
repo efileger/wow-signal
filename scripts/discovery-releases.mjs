@@ -47,6 +47,8 @@ export async function collectDiscoveryReleases(projects, { fetcher, clock }) {
       },
       redirect: "error",
       signal: AbortSignal.timeout(15_000),
+    }).catch(() => {
+      throw new Error(`Release discovery request failed for ${entry.id}`);
     });
     const source = { url, observedAt: clock().toISOString() };
     if (response.status === 404) {
@@ -54,11 +56,24 @@ export async function collectDiscoveryReleases(projects, { fetcher, clock }) {
       observations.set(entry.id, { status: "unavailable", source });
       continue;
     }
-    assert.ok(
-      response.ok,
-      `Release discovery failed: GitHub returned ${response.status} (Retry-After: ${response.headers.get("retry-after") ?? "unknown"})`,
-    );
-    const data = await response.json();
+    if (!response.ok) {
+      const retry = response.headers.get("retry-after");
+      const remaining = response.headers.get("x-ratelimit-remaining");
+      const reset = response.headers.get("x-ratelimit-reset");
+      const throttled =
+        response.status === 429 ||
+        (response.status === 403 && (remaining === "0" || retry));
+      throw new Error(
+        `Release discovery failed for ${entry.id}: HTTP ${response.status} (${throttled ? "throttled" : "unexplained"}). ` +
+          `Retry-After: ${retry ?? "unknown"}, X-RateLimit-Remaining: ${remaining ?? "unknown"}, X-RateLimit-Reset: ${reset ?? "unknown"}`,
+      );
+    }
+    // JSON parser errors can include fragments of the response body.
+    const data = await response.json().catch(() => {
+      throw new Error(
+        `Invalid release JSON for ${entry.id} (HTTP ${response.status})`,
+      );
+    });
     assert.ok(
       Number.isSafeInteger(data?.id) &&
         data.id > 0 &&
