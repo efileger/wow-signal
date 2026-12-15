@@ -1,0 +1,63 @@
+---
+import { evidenceDate, sourceUrl } from "../lib/catalog";
+import type { GroundedView } from "../lib/grounded-catalog";
+
+interface Props {
+  evidence: GroundedView;
+  task?: GroundedView["tasks"][number];
+}
+const { evidence, task } = Astro.props;
+const excerpts =
+  task?.reportedDefaults ??
+  evidence.tasks.flatMap((item) => item.reportedDefaults);
+const checked = excerpts[0]?.source.observedAt;
+---
+
+{checked && (
+  <details>
+    <summary
+      aria-label={`Defaults reported in the README for ${evidence.name}`}
+    >
+      Defaults reported in the README
+    </summary>
+    <p>
+      No independent verification of these defaults. See the full README for
+      context.
+    </p>
+    {excerpts.map(({ line, quote }) => (
+      <p>
+        Line {line} · <q data-default-line={line}>{quote}</q>
+      </p>
+    ))}
+    <a
+      href={sourceUrl(
+        `https://github.com/${evidence.repository}/tree/${evidence.revision}#readme`,
+      )}
+    >
+      {evidence.releaseTag} README
+    </a>{" "}
+    ·{" "}
+    <span>
+      Checked <time datetime={checked}>{evidenceDate(checked)}</time>
+    </span>
+  </details>
+)}
+
+<style>
+  details {
+    color: var(--muted);
+    margin-block: 0.4rem;
+  }
+  summary {
+    padding: 0.35rem 0;
+  }
+  p {
+    margin: 0.4rem 0;
+  }
+  span {
+    display: inline-block;
+  }
+  q {
+    color: var(--secondary);
+  }
+</style>

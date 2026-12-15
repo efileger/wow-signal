@@ -58,6 +58,7 @@ interface GroundedAssessment {
     category: string;
     summary: string;
     unknownTopics: string[];
+    reportedDefaults: { line: number; quote: string; source: Source }[];
     criteria: {
       id: string;
       label: string;
