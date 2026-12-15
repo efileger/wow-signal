@@ -420,6 +420,16 @@ it("collects from only the pinned TOC and invalidates a changed setting without 
     list("if db.optIn then rows[#rows+1]={bag,slot} end"),
     list("if false then rows[#rows+1]={bag,slot} end"),
     list("rows[#rows+1]={bag,slot} rows[1]=nil"),
+    ...[
+      "junk[1]=nil",
+      "local alias=junk alias[1]=nil",
+      "table.remove(junk)",
+    ].map((mutation) =>
+      list("rows[#rows+1]={bag,slot}").replace(
+        "junk=scan()",
+        "junk=scan() " + mutation,
+      ),
+    ),
     items("info.quality == 0").replace(
       "if info.quality",
       "info.quality=4 if info.quality",

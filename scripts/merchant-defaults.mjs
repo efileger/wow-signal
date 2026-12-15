@@ -516,10 +516,12 @@ function transaction(body, key, functions, writes) {
             return;
           if (locals.get(variable)?.length !== 1) return;
           if (
-            kind === "item" &&
+            (kind === "item" || kind === "list") &&
             [...nodes(statements, false)].some(
               (t) =>
                 t.variables?.some((v) => name(v.base) === variable) ||
+                (t.type === "CallExpression" &&
+                  t.arguments.some((arg) => name(arg) === variable)) ||
                 (Array.isArray(t.init) &&
                   t.init.some((v) => name(v) === variable)),
             )
