@@ -108,6 +108,29 @@ it("rejects an ignored failure, checkout override, unrelated suite, dead text an
     await collect(workflow.replace("tests/run.lua", "tests/../run.lua")),
     await collect(workflow.replace("@v7", "@v7\n        with: {ref: other}")),
     await collect(workflow, suite.replace("openBag", "openWindow")),
+    await collect(
+      workflow,
+      suite
+        .replace("check(mock", "goto skip; check(mock")
+        .replace("if failures", "::skip:: if failures"),
+    ),
+    await collect(
+      workflow,
+      suite.replace(
+        "check(mock",
+        "if not mock.available then return end; check(mock",
+      ),
+    ),
+    await collect(
+      workflow,
+      suite.replace("check(mock", "do return end; check(mock"),
+    ),
+    await collect(
+      workflow,
+      suite
+        .replace("local failures = 0", "")
+        .replace("check(mock", "local failures = 0; check(mock"),
+    ),
     await collect(workflow, suite.replace("openBag", "bagel")),
     await collect(workflow, suite.replace("openBag() == true", "openBag")),
     await collect(workflow, suite.replace("not ok", "notok")),
@@ -176,6 +199,15 @@ if #failures > 0 then os.exit(1) end`;
   ).toBe(3);
   for (const broken of [
     protectedSuite.replace("pcall(fn)", "pcall(print)"),
+    protectedSuite.replace(
+      "eq(client",
+      "if not client.available then return end; eq(client",
+    ),
+    protectedSuite.replace("= name end", "= name; table.remove(failures) end"),
+    protectedSuite.replace(
+      "= name end",
+      "= name; local alias=failures; wipe(alias) end",
+    ),
     protectedSuite.replace("= name end", "= nil end"),
     protectedSuite.replace("= name end", "= name; failures={} end"),
     protectedSuite.replace("eq(client", "local eq=print; eq(client"),

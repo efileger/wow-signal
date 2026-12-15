@@ -89,10 +89,21 @@ function testCommand(text, name, steps) {
   return null;
 }
 
+// Returns inside an unrelated function do not leave the suite or callback.
+function canSkip(body) {
+  return body.some(
+    (stmt) =>
+      ["ReturnStatement", "GotoStatement"].includes(stmt.type) ||
+      (stmt.type !== "FunctionDeclaration" && canSkip(stmt.body ?? [])) ||
+      stmt.clauses?.some((c) => canSkip(c.body)),
+  );
+}
+
 // Count assignments and declarations across nested scopes too. A helper
 // that is replaced, or a failure counter that can be reset, is ambiguous.
 function inspectSuite(text) {
   const writes = new Map();
+  const references = new Map();
   let exits = 0;
   const { body } = lua.parse(text, {
     luaVersion: "5.3",
@@ -101,6 +112,12 @@ function inspectSuite(text) {
     comments: false,
     scope: true,
     onCreateNode(n) {
+      if (n.type === "Identifier")
+        references.set(n.name, (references.get(n.name) ?? 0) + 1);
+      // Reading a length cannot leak the underlying table to a mutator.
+      if (n.type === "UnaryExpression" && n.operator === "#" && n.argument.name)
+        references.set(n.argument.name, references.get(n.argument.name) - 1);
+
       if (
         n.type === "CallExpression" &&
         n.base.base?.name === "os" &&
@@ -125,23 +142,28 @@ function inspectSuite(text) {
     /^if\s+(#?)(\w+)\s*>\s*0\s+then\s+os\.exit\(1\)\s+end$/.exec(code(exit));
   if (
     !match ||
+    canSkip(body) ||
     exits !== 1 ||
     ["error", "pcall", "xpcall", "os"].some((k) => writes.has(k))
   )
     return null;
   const [, length, counter] = match;
+  const declaration = body.find(
+    (n) =>
+      n.type === "LocalStatement" &&
+      n.variables.some(
+        (v, i) =>
+          v.name === counter &&
+          n.init[i] &&
+          code(n.init[i]) === (length ? "{}" : "0"),
+      ),
+  );
+  // Only the declaration and the append may reference a failure table
+  // directly. Additional references could remove or clear failures.
   if (
+    !declaration ||
     writes.get(counter) !== 2 ||
-    !body.some(
-      (n) =>
-        n.type === "LocalStatement" &&
-        n.variables.some(
-          (v, i) =>
-            v.name === counter &&
-            n.init[i] &&
-            code(n.init[i]) === (length ? "{}" : "0"),
-        ),
-    )
+    (length && references.get(counter) !== 2)
   )
     return null;
   const compact = (node) => (node ? code(node).replace(/\s/g, "") : "");
@@ -151,7 +173,7 @@ function inspectSuite(text) {
     (n) => n.type === "FunctionDeclaration" && n.isLocal,
   )) {
     const name = f.identifier.name;
-    if (writes.get(name) !== 1) continue;
+    if (f.range[0] < declaration.range[0] || writes.get(name) !== 1) continue;
     const [first] = f.body;
     const [arg, expected] = f.parameters.map((p) => p.name);
     if (!arg || arg === expected) continue;
@@ -217,6 +239,7 @@ function inspectSuite(text) {
         ? (call.arguments[1].body ?? [])
         : []
       : [{ expression: call }];
+    if (length && canSkip(tests)) continue;
     for (const { expression: e } of tests) {
       if (
         e?.type !== "CallExpression" ||
