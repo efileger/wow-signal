@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { it, expect, onTestFinished as afterTest } from "vitest";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -239,44 +239,46 @@ for (const grounded of [true, false])
     },
   );
 
-it("leaves unproven or previously closed branches for inspection", async ({
-  onTestFinished,
-}) => {
-  for (const change of [
-    (s) => (s.artifact.expired = true),
-    (s) => (s.metadataFailure = true),
-    (s) => (s.run.head_sha = "c".repeat(40)),
-    (s) => (s.run.created_at = undefined),
-    (s) => (s.noUser = true),
-    (s) => (s.status = "diverged"),
-    (s) => (s.associated = null),
-    (s) => (s.associated = [{ state: "closed" }]),
-    (s) => (s.history = []),
-    (s) => (s.history[0].updated = null),
-    (s) => (s.history[0].head = s.pr.head.sha),
+it.each([
+  ["expired artifact", (s) => (s.artifact.expired = true)],
+  ["unavailable run metadata", (s) => (s.metadataFailure = true)],
+  ["wrong run base", (s) => (s.run.head_sha = "c".repeat(40))],
+  ["missing run date", (s) => (s.run.created_at = undefined)],
+  ["unknown publisher", (s) => (s.noUser = true)],
+  ["diverged branch", (s) => (s.status = "diverged")],
+  ["missing commit associations", (s) => (s.associated = null)],
+  ["closed associated PR", (s) => (s.associated = [{ state: "closed" }])],
+  ["empty history", (s) => (s.history = [])],
+  ["missing update date", (s) => (s.history[0].updated = null)],
+  ["previous PR head", (s) => (s.history[0].head = s.pr.head.sha)],
+  [
+    "recent activity on the branch",
     (s) =>
       s.history.unshift({
         updated: s.run.created_at,
         ref: s.pr.head.ref,
         head: s.pr.base.sha,
       }),
+  ],
+  [
+    "truncated history",
     (s) =>
       (s.history = Array(30).fill({
         updated: s.run.created_at,
         ref: "other",
         head: s.pr.base.sha,
       })),
-    (s) => (s.race = s.pr.head.ref),
-  ]) {
-    const { state, git, invoke } = fixture(onTestFinished);
-    state.open = false;
-    change(state);
-    await expect(invoke()).rejects.toThrow(
-      /tree\/automation\/grounded-assessment/,
-    );
-    expect([state.creates, state.merges]).toEqual([0, 0]);
-    expect(git("rev-parse", "HEAD")).toBe(state.pr.base.sha);
-  }
+  ],
+  ["changed remote head", (s) => (s.race = s.pr.head.ref)],
+])("leaves the branch for inspection on %s", async (_, change) => {
+  const { state, git, invoke } = fixture(afterTest);
+  state.open = false;
+  change(state);
+  await expect(invoke()).rejects.toThrow(
+    /tree\/automation\/grounded-assessment/,
+  );
+  expect([state.creates, state.merges]).toEqual([0, 0]);
+  expect(git("rev-parse", "HEAD")).toBe(state.pr.base.sha);
 });
 
 it("checks the pushed commit's real parent before creating a PR", async ({
