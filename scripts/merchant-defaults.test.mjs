@@ -211,3 +211,28 @@ it("collects from only the pinned TOC and invalidates a changed setting without 
   ])
     expect((await collect(code)).rating).toBeNull();
 });
+
+it("rejects optional initialization, prefilled databases, extra gates and negated quality", () => {
+  const loop = example.split("\n")[2];
+  const helper =
+    "local function act() if not db.optIn then return end RepairAllItems() end\n";
+  const junk = example
+    .replaceAll("autoRepair", "sellJunk")
+    .replace(
+      "RepairAllItems()",
+      "if not (info.quality == 0) then UseContainerItem(bag,slot) end",
+    );
+  for (const text of [
+    example.replace(loop, "if db.optIn then " + loop + " end"),
+    example.replace(loop, "local function reset() " + loop + " end"),
+    "local db={ autoRepair=false }\n" + example,
+    helper + example.replace("RepairAllItems()", "act()"),
+    junk,
+  ]) {
+    const facts = inspect(text);
+    expect(
+      facts.guards.length && facts.settings.some((s) => s.init && s.value),
+      text,
+    ).toBeFalsy();
+  }
+});

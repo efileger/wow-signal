@@ -32,9 +32,39 @@ function fieldKey(field) {
   return field.type === "TableKeyString" ? name(field.key) : literal(field.key);
 }
 
+function startup(body) {
+  const statements = [...body];
+  for (const s of body) {
+    if (
+      s.type === "FunctionDeclaration" &&
+      /:On(?:Enable|Initialize)$/.test(name(s.identifier))
+    )
+      statements.push(...s.body);
+    if (
+      s.type === "AssignmentStatement" &&
+      /\.(PLAYER_LOGIN|ADDON_LOADED)$/.test(name(s.variables[0])) &&
+      s.init[0]?.type === "FunctionDeclaration"
+    )
+      statements.push(...s.init[0].body);
+  }
+
+  return statements;
+}
+
 // Keep the fresh-profile initialization site, not just a table called
 // defaults. Limit this to two recognizable database idioms.
-function initialize(target, profile, all) {
+function initialize(target, profile, all, body) {
+  const direct = startup(body);
+  // A prefilled database defeats the nil-only copy on a fresh profile.
+  if (
+    !profile &&
+    all.some((n) =>
+      n.variables?.some(
+        (v, i) => name(v) === "db" && n.init?.[i]?.fields?.length,
+      ),
+    )
+  )
+    return {};
   for (const n of all) {
     if (
       profile &&
@@ -62,6 +92,7 @@ function initialize(target, profile, all) {
     if (
       profile ||
       n.type !== "ForGenericStatement" ||
+      !direct.includes(n) ||
       n.variables.length !== 2 ||
       name(n.iterators[0]?.base) !== "pairs" ||
       name(n.iterators[0]?.arguments?.[0]) !== target
@@ -110,7 +141,7 @@ function settings(body, all) {
           key,
           value,
           line: line(f),
-          ...initialize(target, profile, all),
+          ...initialize(target, profile, all, body),
         });
       }
     }
@@ -142,6 +173,16 @@ function positiveKey(node) {
   return keys.test(key) ? { key, db: name(node.base) } : null;
 }
 
+function poorQuality(condition) {
+  if (condition.operator === "and")
+    return poorQuality(condition.left) || poorQuality(condition.right);
+  return (
+    condition.operator === "==" &&
+    name(condition.left).endsWith(".quality") &&
+    condition.right.value === 0
+  );
+}
+
 function transaction(body, key, functions) {
   // A direct helper invocation can wrap a merchant API. Never follow a
   // reference used as a button callback or a nested function definition.
@@ -152,6 +193,27 @@ function transaction(body, key, functions) {
       (f) => f.isLocal && name(f.identifier) === name(s.expression.base),
     );
     if (helper) blocks.push(helper.body);
+  }
+  // Withhold when an early exit depends on something other than merchant
+  // availability, funds, repair cost or an empty junk list.
+  for (const block of blocks) {
+    for (const n of block) {
+      if (![...nodes(n, false)].some((t) => t.type === "ReturnStatement"))
+        continue;
+      const condition = n.clauses?.[0]?.condition;
+      if (
+        !condition ||
+        [...nodes(condition)].some(
+          (t) =>
+            t.type === "BooleanLiteral" ||
+            (t.type === "Identifier" &&
+              !/^(CanMerchantRepair|canRepair|cost|repairCost|GetMoney|junk)$/i.test(
+                t.name,
+              )),
+        )
+      )
+        return;
+    }
   }
   function find(statements, junk = false, aliases = []) {
     const merchantAliases = new Set(["C_MerchantFrame", ...aliases]);
@@ -209,19 +271,7 @@ function transaction(body, key, functions) {
         )
       )
         continue;
-      const quality =
-        !terms.some(
-          (t) =>
-            t.operator === "or" ||
-            (t.operator === "not" && name(t.argument).endsWith(".quality")),
-        ) &&
-        terms.some(
-          (t) =>
-            t.type === "BinaryExpression" &&
-            t.operator === "==" &&
-            name(t.left).endsWith(".quality") &&
-            t.right.value === 0,
-        );
+      const quality = poorQuality(condition);
       const result = find(body, junk || quality, merchantAliases);
       if (result) return result;
     }
@@ -236,21 +286,7 @@ function transaction(body, key, functions) {
 function guards(body) {
   const facts = [];
   const functions = body.filter((f) => f.type === "FunctionDeclaration");
-  const registrations = [...body];
-  for (const s of body) {
-    if (
-      s.type === "FunctionDeclaration" &&
-      /:On(?:Enable|Initialize)$/.test(name(s.identifier))
-    )
-      registrations.push(...s.body);
-    if (
-      s.type === "AssignmentStatement" &&
-      /\.(PLAYER_LOGIN|ADDON_LOADED)$/.test(name(s.variables[0])) &&
-      s.init[0]?.type === "FunctionDeclaration"
-    )
-      registrations.push(...s.init[0].body);
-  }
-  for (const n of registrations) {
+  for (const n of startup(body)) {
     if (n.type !== "CallStatement") continue;
     const call = n.expression;
     if (literal(call.arguments?.[0]) !== "MERCHANT_SHOW") continue;
