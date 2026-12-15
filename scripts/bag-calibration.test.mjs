@@ -23,19 +23,19 @@ it("compares exact releases, disclosing both common and expanded denominators", 
   });
   expect(result.summary).toMatchObject({
     paired: 5,
-    pairedCriteria: 16,
-    match: 13,
+    pairedCriteria: 15,
+    match: 12,
     lower: 3,
-    unknownReviewed: 41,
+    unknownReviewed: 42,
     positiveAgainstZero: 0,
     comparableZeroes: 1,
     falsePositiveRate: 0,
     criteria: {
-      defaultPath: { match: 2, paired: 2, unknown: 10 },
+      defaultPath: { match: 1, paired: 1, unknown: 11 },
       documentation: { match: 3, paired: 3, unknown: 9 },
     },
   });
-  expect(result.summary.meanAbsoluteError).toBeCloseTo(7.222);
+  expect(result.summary.meanAbsoluteError).toBeCloseTo(9.444);
   expect(result.common.paired).toBe(3);
   expect(result.common.before).toBeCloseTo(8.148);
   expect(result.common.after).toBeCloseTo(8.148);

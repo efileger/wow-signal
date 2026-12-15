@@ -129,9 +129,20 @@ URLs and dates. Follow the cited file path at the reported revision. Line
 numbers identify the setting, initialization, event, guard and API call.
 The trial uses luaparse 0.3.1 for static Lua 5.1 syntax. It runs no add-on
 code and never feeds public scores or cautions. Recollect older samples
-before replay. The reader requires `merchant-paths-v2` in the evidence,
-which records checks for ambiguous bindings, changed initializers,
-substituted APIs and additional conditions on the merchant path.
+before replay. The reader requires `merchant-paths-v3` in the evidence.
+The combined collector automatically refreshes older source inspections
+even with `--reuse`.
+
+The rule checks bindings, initialization and transaction conditions. It
+accepts only narrow tests for capability, positive repair cost, sufficient
+funds, item quality, sale value or junk availability. It checks an early
+return in the opposite direction to a transaction guard. For example,
+`money < cost` can skip an unaffordable repair but cannot establish a repair
+path when it guards the call itself. Escaped setting keys, unsupported
+arithmetic and ambiguous comparisons prevent activation claims. If an
+empty-list check gates the action, only a producer that directly appends
+records to a local table qualifies. A filtered loop can still leave an
+enabled declaration with unknown activation.
 
 A limited default-path rating (1) requires a literal enabled default,
 a recognizable fresh-profile copy or AceDB initialization, and a matching
