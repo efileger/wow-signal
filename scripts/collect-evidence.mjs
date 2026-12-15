@@ -161,8 +161,8 @@ export function githubRequests({ fetcher, clock, token }) {
       throw error;
     });
     const source = { url, observedAt: clock().toISOString() };
-    const exhausted = response.headers.get("x-ratelimit-remaining") === "0";
-    if (exhausted) {
+    const remaining = response.headers.get("x-ratelimit-remaining");
+    if (remaining === "0") {
       rateLimitReset =
         response.headers.get("x-ratelimit-reset") ?? "the quota resets";
     }
@@ -177,7 +177,7 @@ export function githubRequests({ fetcher, clock, token }) {
     } catch (error) {
       // A timeout can also interrupt a body read after headers arrive.
       if (
-        !exhausted &&
+        (remaining === null || /^[1-9]\d*$/.test(remaining)) &&
         retryAfter === null &&
         (timedOut(error) || [502, 503, 504].includes(response.status))
       )

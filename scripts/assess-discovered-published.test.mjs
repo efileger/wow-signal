@@ -1083,7 +1083,7 @@ const failedRead = (status, headers) =>
 it.each([
   ["timeout", "timeout", 1, 4],
   ["body timeout", "body timeout", 2, 12],
-  ["502", failedRead(502), 1, 4],
+  ["502 with quota", failedRead(502, { "X-RateLimit-Remaining": "42" }), 1, 4],
   ["503", failedRead(503), 1, 4],
   ["504 on a pinned README", failedRead(504), 2, 12],
 ])(
@@ -1164,6 +1164,15 @@ it("does not issue a spare request after the UTC day changes", async () => {
 it.each([
   ["rate limit", failedRead(429)],
   ["no quota", failedRead(503, { "X-RateLimit-Remaining": "0" })],
+  ["zero-padded quota", failedRead(503, { "X-RateLimit-Remaining": "00" })],
+  ["noncanonical quota", failedRead(503, { "X-RateLimit-Remaining": "01" })],
+  [
+    "duplicate quota",
+    failedRead(503, [
+      ["X-RateLimit-Remaining", "0"],
+      ["X-RateLimit-Remaining", "0"],
+    ]),
+  ],
   ["provider delay", failedRead(503, { "Retry-After": "5" })],
   ["authentication", failedRead(401)],
   ["redirect", failedRead(302)],

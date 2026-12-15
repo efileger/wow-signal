@@ -292,8 +292,10 @@ returns HTTP 502, 503 or 504 can retry once after one second. The batch
 allows at most two retries and only spends savings from completed identities.
 After counting the retry, seven reads must remain for every unfinished
 identity, including the current one. The first identity has no spare budget.
-Exhausted quota and `Retry-After` prevent an immediate retry. Other network
-errors, authentication failures and malformed responses abort the batch.
+An immediate retry requires no `Retry-After` header and either an absent
+`X-RateLimit-Remaining` header or a single positive integer without leading
+zeros. Other network errors, authentication failures and malformed responses
+abort the batch.
 If recovery fails, the prior snapshot remains active until a later successful run.
 
 A README 404 leaves task evidence unknown. At the next due check, even
