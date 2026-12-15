@@ -515,6 +515,56 @@ function releaseRequirements(entry) {
   };
 }
 
+// Quote a complete setting declaration, never infer a state from a capability.
+// With more than one possible declaration we require distinct named table rows.
+// A bounded sample cannot resolve competing descriptions of the same setting.
+function reportedDefaults({ value, source }, categories) {
+  if (
+    value.length >= 80 ||
+    new Set(value.map(({ line }) => line)).size !== value.length
+  )
+    return [];
+  const marker =
+    /\b(?:defaults?|opt[- ]?in|initially|enabled|disabled|starts? (?:on|off))\b/gi;
+  const marked = value.filter(({ quote }) => quote.match(marker));
+  const uncertain =
+    /[?<>[\]`…\r\n]|\.\.|https?:|\b(?:no|not|never|without|cannot|\w+n['’]t|might|may|would|could|should|will|if|unless|planned|proposed|proposal|todo|future|removed|deprecated|retail|classic|optional|roadmap|while|but|available|possibly|maybe|soon|probably)\b/i;
+  const setting =
+    /^(?:- )?([a-z][\w ,-]*) (?:starts? (?:on|off)(?:; (?:everything|all|the rest) [\w ]+ starts? (?:on|off))?|(?:is|are) (?:on|off|enabled|disabled) by default|(?:(?:is|are)|requires?(?: explicit)?) opt[- ]in)\.$/i;
+  const rows = new Set();
+  const excerpts = [];
+  for (const { line, quote } of marked) {
+    const text = quote.replaceAll("**", "");
+    const row =
+      /^\|\s*([a-z][\w -]*?)\s*\|[^|]+(?:\. (?:on|off) by default\.|\((?:on|off) by default\))\s*\|$/i.exec(
+        text,
+      );
+    if (marked.length > 1) {
+      const name = row?.[1].toLowerCase();
+      if (!name || rows.has(name)) return [];
+      rows.add(name);
+    }
+    if (quote.length >= 320 || uncertain.test(text)) continue;
+    // A named row can end in "Off by default." or a short inline
+    // parenthetical attached to the description. Ignore incidental mentions.
+    let subject;
+    if (row) {
+      if (text.match(marker)?.length !== 1) continue;
+      subject =
+        /[^.!?]+\((?:on|off) by default\)\s*\|$/i.exec(text)?.[0] ?? row[1];
+    } else {
+      subject = setting.exec(text)?.[1];
+      if (!subject || subject.match(marker)) continue;
+    }
+    const matches = [...new Set(categories)].filter(
+      (category) => extractDocumentation(subject, [category]).length,
+    );
+    if (matches.length === 1)
+      excerpts.push({ line, quote, source, category: matches[0] });
+  }
+  return excerpts;
+}
+
 function assessEntry(entry, clientInterface) {
   const {
     addonId,
@@ -544,6 +594,10 @@ function assessEntry(entry, clientInterface) {
   const method = documentation?.methodVersion ?? legacyMethod;
   const legacy = method === legacyMethod;
   const profiles = legacy ? legacyProfiles : taskProfiles;
+  const defaults =
+    docsStatus === "current" && !legacy
+      ? reportedDefaults(documentation, categories)
+      : [];
   const tasks = [...new Set(categories)].flatMap((category) => {
     if (!Object.hasOwn(profiles, category)) return [];
     const profile = profiles[category];
@@ -592,6 +646,9 @@ function assessEntry(entry, clientInterface) {
           ? `Revision documentation mentions: ${mentioned.join(", ")}.`
           : "No current task-specific documentation signal.",
         unknownTopics: unknown,
+        reportedDefaults: defaults.filter(
+          (excerpt) => excerpt.category === category,
+        ),
       },
     ];
   });
@@ -757,8 +814,8 @@ export function assessGroundedEvidence(input, previous = null, batch) {
     validateGroundedEntry(entry);
     const inputKey = hash(
       canonical({
-        // Recompute older records with generic advice from the saved inputs.
-        guidanceVersion: 1,
+        // Recompute older release guidance from saved inputs.
+        guidanceVersion: 2,
         methodVersion: entry.documentation?.methodVersion ?? legacyMethod,
         clientInterface: input.clientInterface,
         entry,
