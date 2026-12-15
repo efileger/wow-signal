@@ -3,7 +3,7 @@
 import lua from "luaparse";
 import { evidencePaths } from "./grounded-assessment.mjs";
 
-export const extractor = "merchant-paths-v3";
+export const extractor = "merchant-paths-v4";
 
 const keys = /^(?:autoSellJunk|sellJunk|autoRepair|repair)$/;
 const line = (node) => node.loc.start.line;
@@ -58,25 +58,86 @@ function fieldKey(field) {
   return field.type === "TableKeyString" ? name(field.key) : literal(field.key);
 }
 
-// Limit startup to direct statements before a possible early exit. Allow
-// only a client event's add-on-name check and the already-initialized guard.
-function direct(body) {
+// Allow the already-initialized and add-on-name exits only at the start
+// of their respective setup routines, never before event registration.
+function setupExit(statement, context) {
+  if (statement.clauses?.length !== 1) return false;
+  const { condition, body } = statement.clauses[0];
+  if (body.length !== 1 || body[0].type !== "ReturnStatement") return false;
+  const args = body[0].arguments;
+  if (context === "profile")
+    return (
+      name(condition) === "self.db" &&
+      args.length === 1 &&
+      name(args[0]) === "self.db"
+    );
+  return (
+    context === "ADDON_LOADED" &&
+    !args.length &&
+    condition.operator === "~=" &&
+    name(condition.left) === "name" &&
+    /^(?:addon|addonName)$/i.test(name(condition.right))
+  );
+}
+
+function direct(body, context) {
   const statements = [];
   for (const n of body) {
-    const cond = n.clauses?.[0]?.condition;
     if (
       [...nodes(n, false)].some((t) => t.type === "ReturnStatement") &&
-      !(
-        cond?.operator === "~=" &&
-        name(cond.left) === "name" &&
-        /addon/i.test(name(cond.right))
-      ) &&
-      name(cond) !== "self.db"
+      (statements.length || !setupExit(n, context))
     )
       break;
     statements.push(n);
   }
   return statements;
+}
+
+function defines(writes, target, key) {
+  return writes.has(target + "." + key) || writes.has(target + ":" + key);
+}
+
+// A method can use an unassigned global, a single local table, or the
+// add-on namespace supplied in the second vararg slot. Only the latter
+// can link a profile and its consumer across Lua files.
+function ownerOf(f, body, writes) {
+  const base = f.identifier?.base;
+  const id = name(base);
+  const bindingsForId = writes.get(id);
+  const init = bindingsForId?.[0];
+  if (
+    base?.type !== "Identifier" ||
+    writes.has(id + ".db") ||
+    defines(writes, id, "RegisterEvent") ||
+    defines(writes, "self", "RegisterEvent") ||
+    bindings(nodes(f)).has("self") ||
+    overwritten(f.body, id, id + ".db", "self") ||
+    overwritten(
+      body.filter((n) => n !== init),
+      id,
+      id + ".db",
+    )
+  )
+    return;
+  if (!bindingsForId) return { id };
+  if (
+    bindingsForId.length !== 1 ||
+    !base.isLocal ||
+    !body.includes(init) ||
+    init.type !== "LocalStatement" ||
+    init.init.length !== 1
+  )
+    return;
+  // Parentheses around ... discard every result after the first.
+  const expr = init.init[0];
+  if (
+    expr.type === "VarargLiteral" &&
+    name(init.variables[1]) === id &&
+    expr.loc.end.line === init.loc.end.line &&
+    expr.loc.end.column === init.loc.end.column
+  )
+    return { id, shared: true };
+  if (expr.fields?.length === 0 && init.variables.length === 1) return { id };
 }
 
 function uniqueMethod(writes, id) {
@@ -86,7 +147,7 @@ function uniqueMethod(writes, id) {
 
 function startup(body, writes) {
   const statements = direct(body);
-  for (const s of direct(body)) {
+  for (const s of [...statements]) {
     if (
       s.type === "FunctionDeclaration" &&
       /:On(?:Enable|Initialize)$/.test(name(s.identifier)) &&
@@ -99,7 +160,9 @@ function startup(body, writes) {
       writes.get(name(s.variables[0]))?.length === 1 &&
       s.init[0]?.type === "FunctionDeclaration"
     )
-      statements.push(...direct(s.init[0].body));
+      statements.push(
+        ...direct(s.init[0].body, s.variables[0].identifier?.name),
+      );
   }
   return statements;
 }
@@ -142,7 +205,10 @@ function aceProfile(target, body, writes) {
       !/:Init(?:Config|DB|ialize)?$/i.test(name(f.identifier))
     )
       continue;
-    const statements = direct(f.body).flatMap((n) =>
+    const owner = ownerOf(f, body, writes);
+    if (!owner || body.indexOf(writes.get(target)[0]) >= body.indexOf(f))
+      continue;
+    const statements = direct(f.body, "profile").flatMap((n) =>
       name(n.clauses?.[0]?.condition) === "AceDB"
         ? direct(n.clauses[0].body)
         : [n],
@@ -163,7 +229,12 @@ function aceProfile(target, body, writes) {
           target + ".profile",
         )
       )
-        return { db: name(f.identifier.base) + ".db", init: line(n) };
+        return {
+          db: owner.id + ".db",
+          init: line(n),
+          initializer: f.identifier.identifier.name,
+          ...(owner.shared ? { shared: true } : {}),
+        };
     }
   }
   return {};
@@ -634,19 +705,74 @@ function transaction(body, key, functions, writes) {
   }
 }
 
+// Registration and profile initialization may live in separate files.
+// Require an explicit initializer call from the same owner’s OnInitialize.
+function registration(statement, body, functions, writes, starts) {
+  const lifecycle = functions.find((f) => f.body.includes(statement));
+  const owner = lifecycle && ownerOf(lifecycle, body, writes);
+  if (!owner || overwritten(lifecycle.body, "self.db")) return;
+  const { id } = owner;
+  const callback = literal(statement.expression.arguments[1]);
+  const method = (key) =>
+    functions.find(
+      (f) =>
+        name(f.identifier) === id + ":" + key &&
+        uniqueMethod(writes, f.identifier) &&
+        ownerOf(f, body, writes),
+    );
+  const handler = method(callback);
+  if (!handler || defines(writes, "self", callback)) return;
+  const setup = method("OnInitialize");
+  if (!setup || overwritten(setup.body, "self.db")) return;
+  for (const call of nodes([starts, lifecycle.body, setup.body], false)) {
+    if (
+      call.type !== "CallExpression" ||
+      call === statement.expression ||
+      ![id, "self"].includes(name(call.base.base))
+    )
+      continue;
+    const event = call.base.identifier?.name;
+    if (
+      event === "UnregisterAllEvents" ||
+      (["RegisterEvent", "UnregisterEvent"].includes(event) &&
+        literal(call.arguments[0]) === "MERCHANT_SHOW")
+    )
+      return;
+  }
+  const calls = direct(setup.body).filter(
+    (s) =>
+      s.type === "CallStatement" &&
+      /^self:Init(?:Config|DB|ialize)?$/i.test(name(s.expression.base)) &&
+      s.expression.arguments?.length === 0,
+  );
+  if (calls.length !== 1) return;
+  const initializer = calls[0].expression.base.identifier.name;
+  if (defines(writes, "self", initializer)) return;
+  if (!defines(writes, id, initializer))
+    return owner.shared
+      ? { handler, initializer, callback, shared: true }
+      : undefined;
+  if (method(initializer)) return { handler, initializer };
+}
+
 function guards(body, writes) {
   const facts = [];
   const functions = body.filter((f) => f.type === "FunctionDeclaration");
-  for (const n of startup(body, writes)) {
+  const starts = startup(body, writes);
+  for (const n of starts) {
     if (n.type !== "CallStatement") continue;
     const call = n.expression;
-    if (literal(call.arguments?.[0]) !== "MERCHANT_SHOW") continue;
-    const registration = writes.get(name(call.base));
     if (
-      registration &&
-      (registration.length !== 1 ||
-        registration[0].type !== "FunctionDeclaration" ||
-        ![...nodes(registration[0].body, false)].some(
+      call.arguments?.length !== 2 ||
+      literal(call.arguments[0]) !== "MERCHANT_SHOW"
+    )
+      continue;
+    const binding = writes.get(name(call.base));
+    if (
+      binding &&
+      (binding.length !== 1 ||
+        binding[0].type !== "FunctionDeclaration" ||
+        ![...nodes(binding[0].body, false)].some(
           (t) =>
             t.type === "MemberExpression" &&
             t.identifier.name === "RegisterEvent",
@@ -654,27 +780,19 @@ function guards(body, writes) {
     )
       continue;
     const callback = call.arguments[1];
-    const handler =
-      name(call.base) === "self:RegisterEvent" && literal(callback)
-        ? functions.find(
-            (f) =>
-              f.identifier?.indexer === ":" &&
-              uniqueMethod(writes, f.identifier) &&
-              f.identifier.identifier.name === literal(callback) &&
-              functions.some(
-                (owner) =>
-                  owner.body.includes(n) &&
-                  name(owner.identifier.base) === name(f.identifier.base),
-              ),
-          )
-        : /^(Watch|RegisterEvent)$/.test(name(call.base)) &&
-            callback?.type === "FunctionDeclaration"
-          ? callback
-          : null;
+    let match;
+    if (name(call.base) === "self:RegisterEvent" && literal(callback))
+      match = registration(n, body, functions, writes, starts);
+    else if (
+      /^(Watch|RegisterEvent)$/.test(name(call.base)) &&
+      callback?.type === "FunctionDeclaration"
+    )
+      match = { handler: callback };
+    if (!match) continue;
+    const { handler, ...link } = match;
     if (
-      !handler ||
       overwritten(handler.body, "db", "self.db") ||
-      overwritten(startup(body, writes), "self.db")
+      overwritten(starts, "self.db")
     )
       continue;
     for (const statement of handler.body) {
@@ -725,6 +843,7 @@ function guards(body, writes) {
         facts.push({
           key,
           db: db === "self.db" ? name(handler.identifier?.base) + ".db" : db,
+          ...link,
           event: line(call),
           guard: line(clause),
           action: line(action),
@@ -757,10 +876,35 @@ export function inspectLua(text) {
   )
     return { status: "ambiguous-index", settings: [], guards: [] };
   const writes = bindings(all);
-  return {
-    settings: settings(tree.body, all, writes),
-    guards: guards(tree.body, writes),
-  };
+  const fields = settings(tree.body, all, writes);
+  const result = { settings: fields, guards: guards(tree.body, writes) };
+  // A later file can replace a lifecycle method or the named handler.
+  // Keep only direct field names on owners that supply a shared profile.
+  const owners = new Set(
+    fields.filter((f) => f.shared).map((f) => f.db.split(".")[0]),
+  );
+  if (owners.size) {
+    const names = new Set();
+    for (const key of writes.keys()) {
+      const [base, field, nested] = key.split(/[.:]/);
+      if (field && !nested && (owners.has(base) || base === "self"))
+        names.add(field);
+    }
+    result.ownerFields = [...names];
+  }
+  return result;
+}
+
+function sharedProfile(file, setting, action) {
+  return (
+    setting.shared === true &&
+    action.shared === true &&
+    typeof action.callback === "string" &&
+    Array.isArray(file.ownerFields) &&
+    !["OnInitialize", "OnEnable", action.callback].some((key) =>
+      file.ownerFields.includes(key),
+    )
+  );
 }
 
 const validLine = (value) => Number.isSafeInteger(value) && value > 0;
@@ -834,12 +978,18 @@ export function merchantDefaults(pin, sample) {
       continue;
     }
     const [setting] = matches;
+    const file = sample.files.find((f) => f.path === setting.path);
     const guard = actions.find(
       (a) =>
         a.key === setting.key &&
         a.db === setting.db &&
         validLine(setting.init) &&
-        (a.db !== "db" || a.path === setting.path),
+        (a.db === "db"
+          ? a.path === setting.path
+          : typeof a.initializer === "string" &&
+            a.initializer === setting.initializer &&
+            /^Init(?:Config|DB|ialize)?$/i.test(a.initializer) &&
+            (a.path === setting.path || sharedProfile(file, setting, a))),
     );
     facts[feature] = {
       status: guard ? "merchant-guard" : "declaration",
