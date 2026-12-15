@@ -52,6 +52,24 @@ It writes only after successful collection and refuses to replace a file.
 Observation timestamps can change input hashes between collections. Retain
 the bundle for exact replay. Job records can expire.
 
+For another collection, optionally reuse completed merchant source inspections
+from a prior local bundle. Supply the original grounded snapshot (or a newer
+one) and a different output path.
+
+```sh
+node --use-env-proxy scripts/bag-calibration.mjs --collect \
+  evidence/fixtures/bag-assessment-v1.json .cache/repeat.json \
+  --reuse .cache/calibration.json
+```
+
+Reuse requires current eligibility, a fresh public repository identity check
+and a matching SHA-256 digest of the input entry, trial and extractor versions
+and nonempty extracted sample. This detects accidental changes. Use only your
+own trusted bundles. Reused citations retain their actual observation dates.
+Missing samples remain retryable. Reader guides, README supplements and
+publisher checks follow the fresh collection path. Omit `--reuse` to force
+a complete refresh.
+
 This small development sample lacks independent client testing and leaves
 most criteria unresolved, including differentiation and maintenance.
 Keep these estimates out of public scores and scheduled publication.
