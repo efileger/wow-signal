@@ -272,6 +272,14 @@ an unchanged release goes through the bounded collection again if its README
 was unavailable. A successfully read README with no matching topics remains
 reusable. A transport error or provider outage still aborts the batch.
 
+A due check of an unchanged release normally takes three requests. For
+pins collected by this queue with unfinished jobs, one more request reads
+check runs at that commit. A newer complete sample must account for the
+prior jobs by name, URL and SHA, preserve completed outcomes and resolve
+pending jobs. Otherwise the original check evidence and its date remain.
+The next due check retries. A check update alone preserves the earlier
+manifest and README and does not affect documented fit.
+
 The batch resolves public stable repository identity, current stable
 release metadata and exact commit, and selects a pinned source manifest
 only when it can do so unambiguously: preserve a prior reviewed regular
