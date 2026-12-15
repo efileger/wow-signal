@@ -8,6 +8,14 @@ Codex Cloud and GitHub Actions use Node 24.22.3, npm 11.19.1, Python 3.12.14, an
 
 The pre-commit hook runs checks against the work tree and Gitleaks against the index. CI repeats the checks on the merged PR candidate or actual trunk commit and scans the new commit range. CI is the authority on merge readiness. The artifact contract exercises the displayed catalog, verifies exact score estimates and ordering against the replayed engine, checks visible evidence content, and confirms the revision over HTTP. Schema migration checks become required when a database is added. Add a deterministic contract and live provider verification when an external integration is introduced.
 
+## Designing for catalog autonomy
+
+Apply the [catalog autonomy principle](../product/vision.md#catalog-autonomy-is-a-core-principle) to each new catalog feature. The [daily assessment](grounded-assessment.md#dedicated-daily-assessment) already generates documented fit scores. The reviewed bag estimates and profiles still depend on manual judgments.
+
+- **Can a new add-on use the feature?** Follow an unfamiliar eligible project through discovery, assessment and publication. A supported task should work without a project-specific rule, hand-written caution or new navigation link.
+- **What happens on the next release?** Replay the same evidence to check reproducibility, then change the revision. Reassess affected criteria and retire unsupported claims. For example, a reviewed warning about automatic junk sales applies only to the revision it describes.
+- **What happens when a source fails?** Preserve the last good evidence with its original revision and date. Check that retries can recover without duplicating work, that independent updates can proceed and that unresolved failures are visible to maintainers.
+
 ## Collect evidence manually
 
 From the repository root, after bootstrap:
