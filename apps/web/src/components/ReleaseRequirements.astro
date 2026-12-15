@@ -1,0 +1,54 @@
+---
+import { evidenceDate, sourceUrl } from "../lib/catalog";
+import type { GroundedView } from "../lib/grounded-catalog";
+
+interface Props {
+  evidence: GroundedView;
+}
+const { evidence } = Astro.props;
+const { requirements } = evidence;
+---
+
+{requirements &&
+  (requirements.required.length > 0 || requirements.conflicting.length > 0) && (
+    <div class="requirements">
+      {requirements.required.length > 0 && (
+        <p>
+          <strong>Listed as required</strong> ·{" "}
+          {requirements.required.join(", ")}
+        </p>
+      )}
+      {requirements.conflicting.length > 0 && (
+        <p>
+          <strong>Check before choosing</strong> · The manifest lists{" "}
+          {requirements.conflicting.join(", ")} as both optional and required.
+        </p>
+      )}
+      <a href={sourceUrl(requirements.manifestUrl)}>
+        {evidence.releaseTag} manifest
+      </a>{" "}
+      · Checked{" "}
+      <time datetime={requirements.source.observedAt}>
+        {evidenceDate(requirements.source.observedAt)}
+      </time>
+    </div>
+  )}
+
+<style>
+  .requirements {
+    margin-block: 0.4rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  p {
+    margin: 0;
+    color: var(--secondary);
+    font-size: 0.9rem;
+  }
+  time {
+    white-space: nowrap;
+  }
+  strong {
+    color: var(--caution);
+  }
+</style>
