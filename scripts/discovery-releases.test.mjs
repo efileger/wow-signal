@@ -110,6 +110,17 @@ it.each([
   },
 );
 
+it("identifies failed requests without exposing transport details", async () => {
+  await expect(
+    collectDiscoveryReleases(projects, {
+      clock,
+      fetcher: async () => {
+        throw new Error("private transport details");
+      },
+    }),
+  ).rejects.toThrow(/^Release discovery request failed for github:1$/);
+});
+
 it("keeps malformed release bodies out of the log", async () => {
   await expect(
     collectDiscoveryReleases(projects, {

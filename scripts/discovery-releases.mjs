@@ -47,6 +47,8 @@ export async function collectDiscoveryReleases(projects, { fetcher, clock }) {
       },
       redirect: "error",
       signal: AbortSignal.timeout(15_000),
+    }).catch(() => {
+      throw new Error(`Release discovery request failed for ${entry.id}`);
     });
     const source = { url, observedAt: clock().toISOString() };
     if (response.status === 404) {
