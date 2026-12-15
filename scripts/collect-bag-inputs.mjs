@@ -29,12 +29,15 @@ function documentedOptIn(pin, file, source, lines) {
   // Only a single unambiguous passage across the entire document. Refuse
   // uncertain context even when the same action appears as code or a link.
   const mentions =
-    /(?:repair|sell(?:s|ing)?[\s_-]*(?:your |vendor )?junk|junk[\s_-]*sell|vend(?:or)?[\s_-]*gre[ay]s?)/i;
-  const positions = lines.flatMap((line, i) =>
-    mentions.test(line) ? [i] : [],
+    /(?:repair|sell(?:s|ing)?[\s_-]*(?:(?:your|vendor)\s+)?junk|junk[\s_-]*sell|vend(?:or)?[\s_-]*gre[ay]s?)/i;
+  const normalized = lines.map((line) =>
+    line
+      .replace(/[*_`~[\]]/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
   );
-  if (!positions.length) return;
-  const start = positions[0];
+  const start = normalized.findIndex((line) => mentions.test(line));
+  if (start < 0) return;
   if (
     start &&
     lines[start - 1].trim() &&
@@ -50,8 +53,19 @@ function documentedOptIn(pin, file, source, lines) {
   const bullet = /^[-*+] /.test(lines[start]);
   if (bullet && /^ {2}[a-z]/i.test(lines[end + 1] ?? "")) end++;
   if (
-    positions.at(-1) > end ||
+    mentions.test(normalized.slice(0, start).join(" ")) ||
+    mentions.test(normalized.slice(end + 1).join(" ")) ||
     (lines[end + 1]?.trim() && !/^(?:[-*+] |#)/.test(lines[end + 1]))
+  )
+    return;
+  const surrounding = [
+    ...normalized.slice(0, start),
+    ...normalized.slice(end + 1),
+  ].join(" ");
+  if (
+    /\b(?:defaults?|exceptions?|except|initially|(?:starts?|turned|switched) on|(?:it|this|that) is enabled|new (?:installs?|profiles?))\b/i.test(
+      surrounding,
+    )
   )
     return;
   const quote = lines.slice(start, end + 1).join("\n");
@@ -66,10 +80,15 @@ function documentedOptIn(pin, file, source, lines) {
     ) ||
     lines
       .slice(0, start)
-      .some((s) =>
-        /^\s*(?:~~~|```)|^#+ .*\b(?:old|examples?|changes?|changelog|planned|todo|future|retail|classic|experimental|history|testing|limitations?|legacy|wishlist|disabled|upcoming|broken|proposed|removed|unsupported|deprecated|concepts?|ideas?)\b/i.test(
-          s,
-        ),
+      .some(
+        (line, i) =>
+          /^\s*(?:~~~|```|=+$|-+$)/.test(line) ||
+          /:$/.test(normalized[i]) ||
+          (/^\s*#/.test(line) &&
+            !(i === 0 && /^# [\w -]+$/.test(line)) &&
+            !/^## (?:key )?(?:features|overview|settings|options|highlights|usage|vendors?|merchants?)$/i.test(
+              line,
+            )),
       )
   )
     return;
@@ -90,7 +109,10 @@ function documentedOptIn(pin, file, source, lines) {
   if (
     !subject &&
     sentences.length <= 2 &&
-    (sentences.length === 1 || mentions.test(sentences[0]))
+    (sentences.length === 1 ||
+      /^(?:at (?:a )?(?:vendor|merchant)s?,? )?(?:(?:it|the add-?on) )?(?:sells (?:your )?junk|repairs (?:your )?gear)\b/i.test(
+        sentences[0],
+      ))
   ) {
     subject = capability.exec(sentences.at(-1))?.[1];
     if (
