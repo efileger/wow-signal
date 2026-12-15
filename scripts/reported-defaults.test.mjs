@@ -96,6 +96,9 @@ it.each([
   "Auto-repair was on by default.",
   "Auto-repair is opt-in on Retail.",
   "| Auto-repair | Proposed change. On by default. |",
+  "| Auto-repair | Coming later. On by default. |",
+  "| Auto-repair | We hope to implement this someday. Off by default. |",
+  "| Auto-repair | Off. On by default. |",
   "| Auto-repair | Off by default. On by default. |",
   "[Auto-repair](https://example.org/) is on by default.",
 ])("withholds uncertain or unrelated text %s", (quote) => {
@@ -104,6 +107,9 @@ it.each([
 
 it.each([
   "Auto-repair requires explicit activation.",
+  "Auto-repair is off for new profiles.",
+  "Auto-repair is off out of the box.",
+  "Auto-repair off on first launch.",
   "You must enable auto-repair manually.",
   "Auto-repair needs to be switched on.",
 ])("withholds competing instructions: %s", (other) => {
@@ -111,6 +117,11 @@ it.each([
 });
 
 it("withholds contradictory prose or rows and ambiguous line references", () => {
+  expect(
+    replay(
+      fixture("Auto-repair is opt-in.", "Auto-repair is on out of the box."),
+    ),
+  ).toEqual([]);
   expect(
     replay(
       fixture(

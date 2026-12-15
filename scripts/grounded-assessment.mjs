@@ -542,10 +542,10 @@ function reportedDefaults({ value, source }, categories) {
   )
     return [];
   const marker =
-    /\b(?:defaults?|opt[- ]?in|initially|enable[ds]?|disable[ds]?|activation|activate|manual(?:ly)?|(?:turn|switch)(?:ed)? (?:it )?(?:on|off)|starts? (?:on|off))\b/gi;
+    /\b(?:defaults?|opt[- ]?in|initially|enable[ds]?|disable[ds]?|activation|activate|manual(?:ly)?|(?:turn|switch)(?:ed)? (?:it )?(?:on|off)|(?:is|are|starts?) (?:on|off)|(?:on|off)(?=[.,;!]| (?:for|out of|on first|when)))\b/gi;
   const marked = value.filter(({ quote }) => quote.match(marker));
   const uncertain =
-    /[?<>[\]`…\r\n]|\.\.|https?:|\b(?:no|not|never|without|cannot|\w+n['’]t|might|may|would|could|should|will|if|unless|unlike|except|plan(?:ned|s)?|proposed|proposal|todo|future|removed|deprecated|retail|classic|optional|roadmap|while|but|available|possibly|maybe|soon|probably)\b/i;
+    /[?<>[\]`…\r\n]|\.\.|https?:|\b(?:no|not|never|without|cannot|\w+n['’]t|might|may|would|could|should|will|if|unless|unlike|except|plan(?:ned|s)?|proposed|proposal|todo|future|coming|later|someday|hope|wish|intend|want|consider|removed|deprecated|retail|classic|optional|roadmap|while|but|available|possibly|maybe|soon|probably)\b/i;
   const setting =
     /^(?:- )?([a-z][\w ,-]*) (?:starts? (?:on|off)(?:; (?:everything|all|the rest) [\w ]+ starts? (?:on|off))?|(?:is|are) (?:on|off|enabled|disabled) by default|(?:(?:is|are)|requires?(?: explicit)?) opt[- ]in)\.$/i;
   const rows = new Set();
