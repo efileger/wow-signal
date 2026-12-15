@@ -14,6 +14,48 @@ Independent arithmetic examples:
 - Asymmetric sparse: purpose contributes 60; engineering contributes 80/9 (verification 1, documentation 0). Known weight is 50 and the full-score range is 80/3 to 230/3. A global known-weight mean would instead give 160/3, which is incorrect.
 - Unknown default: remaining criteria are strong; the estimate is 100, but only 75% of total weight is covered. Replacing unknown with observed zero gives 75 with full coverage.
 
+## Combined offline calibration
+
+Run `node scripts/bag-calibration.mjs` to compare `bag-trial-v2` with
+[the original experiment](https://github.com/efileger/wow-signal/issues/142)
+on all twelve launch reviews. The fixed inputs combine documented scope,
+merchant source paths, publisher checks and reader instructions under the
+same v0.2 weights. The comparison joins judgments **after** assessment,
+checking identity, revision, release metadata and assets. A project without
+a packaged release stays in the report with an exclusion reason. Simulations
+and actual client observations are separate from these estimates.
+
+`before` and `summary` count agreement only where both sides rated the
+criterion. `unknownReviewed` includes reviewed criteria on excluded releases.
+`weightedCoverage` averages known weight over eligible releases, including
+those without a score. A false positive is a positive rating against a
+reviewed zero. Without comparable zeros the rate is undefined. Compare
+`common` for score error on identical pairs. A lower mean across an expanded
+sample does not demonstrate lower error on the original pairs. The
+`standardInputs` and `withJobDetails` counts still describe the original
+trial's input variants.
+
+To recollect supplements for the fixed release evidence, set
+`GITHUB_TOKEN` for the read-only GitHub requests and choose a new file.
+
+```sh
+node --use-env-proxy scripts/bag-calibration.mjs --collect \
+  evidence/fixtures/bag-assessment-v1.json .cache/calibration.json
+node scripts/bag-calibration.mjs --compare .cache/calibration.json
+```
+
+For another grounded snapshot, substitute its path at collection and use
+`--evaluate` instead of `--compare` to omit the historical join. The command
+reuses successful repository and README reads within a run and caps the
+combined collection at 350 requests in addition to individual limits below.
+It writes only after successful collection and refuses to replace a file.
+Observation timestamps can change input hashes between collections. Retain
+the bundle for exact replay. Job records can expire.
+
+This small development sample lacks independent client testing and leaves
+most criteria unresolved, including differentiation and maintenance.
+Keep these estimates out of public scores and scheduled publication.
+
 ## Offline documentation bounds
 
 Run `node scripts/reader-evidence.mjs` to add `bag-reader-bounds-v1` alone

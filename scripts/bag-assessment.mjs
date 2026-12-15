@@ -206,7 +206,23 @@ export function evaluateBags(snapshot, sources) {
 }
 
 export function compareBags(input = sample, sources) {
-  const trials = evaluateBags(input, sources);
+  return compareTrials(
+    input,
+    evaluateBags(input, sources),
+    sources ? merchantMethod : method,
+    ["evidence/fixtures/bag-assessment-v1.json"],
+    sources ? ["evidence/fixtures/merchant-defaults-v1.json"] : [],
+  );
+}
+
+// The comparison joins the reviews only after the candidate has been rated.
+export function compareTrials(
+  input,
+  trials,
+  trialMethod,
+  inputs,
+  supplements = [],
+) {
   // Hold the releases fixed and measure the value of the two extra inputs.
   const standard = globalThis.structuredClone(input);
   for (const pin of standard.entries) {
@@ -300,15 +316,15 @@ export function compareBags(input = sample, sources) {
   const paired = rows.filter((r) => r.delta !== null);
   const results = rows.flatMap((r) => r.comparisons);
   return {
-    method: sources ? merchantMethod : method,
+    method: trialMethod,
     task: reference.task,
     reference: reference.methodVersion,
     inputs: [
-      "evidence/fixtures/bag-assessment-v1.json",
+      ...inputs,
       "evidence/snapshots/inventory-launch.json",
       "evidence/observations/inventory-launch-v0.2.json",
       simulationSource,
-      ...(sources ? ["evidence/fixtures/merchant-defaults-v1.json"] : []),
+      ...supplements,
     ],
     summary: {
       reviewed: rows.length,
