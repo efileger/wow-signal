@@ -33,6 +33,11 @@ it("ignores funding, unrelated groups, code samples and unsupported expressions"
   `),
   ).toEqual([]);
   for (const code of [
+    'ns.SETTINGS={{key="repairGear", default=true},[1]={key="repairGear", default=false}}',
+    'ns.SETTINGS={{key="repairGear", default=true},[k]={key="repairGear", default=false}}',
+    'ns.SETTINGS={{key="repairGear", default=true},[2]={key="repairGear", default=false}}',
+    'local defaults={autoRepair=true,["autoRepa\\105r"]=false}',
+    "local defaults={autoRepair=true,[ [[autoRepair]] ]=false}",
     "local defaults = {autoRepair=maybe or true}",
     "local defaults = {autoRepair=true, [key]=false}",
     "local defaults = {vendors={autoRepair=true}, vendors={}}",

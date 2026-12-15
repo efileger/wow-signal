@@ -8,7 +8,9 @@ import { inspectManifest } from "./collect-merchant-defaults.mjs";
 import { assessGroundedEvidence } from "./grounded-assessment.mjs";
 
 const literal = (n) =>
-  n?.type === "StringLiteral" ? n.raw.slice(1, -1) : null;
+  n?.type === "StringLiteral" && /^["'][a-zA-Z_][a-zA-Z_0-9]*["']$/.test(n.raw)
+    ? n.raw.slice(1, -1)
+    : null;
 const key = (f) => (f.type === "TableKeyString" ? f.key.name : literal(f.key));
 const property = (n) =>
   n?.type === "Identifier" ? n.name : n?.identifier?.name;
@@ -52,7 +54,7 @@ export function inspectSettings(text) {
       line: field.loc.start.line,
     });
   }
-  function row(table, form) {
+  function row(table, form, uncertain = false) {
     const keys = fields(table).filter((f) => key(f) === "key");
     const defaults = fields(table).filter((f) => key(f) === "default");
     for (const k of keys)
@@ -60,7 +62,7 @@ export function inspectSettings(text) {
         literal(k.value),
         form,
         defaults[0] ?? k,
-        ambiguousTable(table) || defaults.length !== 1,
+        uncertain || ambiguousTable(table) || defaults.length !== 1,
       );
   }
   for (const n of body) {
@@ -77,8 +79,9 @@ export function inspectSettings(text) {
         }
       }
     } else if (/^settings$/i.test(target)) {
-      for (const f of fields(expr))
-        if (f.type === "TableValue") row(f.value, "settings");
+      // Explicit indices may overwrite a positional row in the same array.
+      const uncertain = fields(expr).some((f) => f.type !== "TableValue");
+      for (const f of fields(expr)) row(f.value, "settings", uncertain);
     }
     if (expr?.type !== "CallExpression") continue;
     const args = expr.arguments;
