@@ -211,6 +211,14 @@ describe("grounded fact assessments", () => {
     for (const entry of assessments) {
       expect(entry.tier).toBe("assessed");
       expect(entry.score).toBeNull();
+      for (const task of entry.tasks) {
+        expect(task).not.toHaveProperty("watchFor");
+        expect(task.unknownTopics).toEqual(
+          task.criteria
+            .filter((criterion) => !criterion.evidence)
+            .map((criterion) => criterion.label),
+        );
+      }
       expect(entry.eligibility).toBe("provisional");
       expect(entry.compatibility.status).toBe("declared");
       expect(
@@ -247,6 +255,20 @@ describe("grounded fact assessments", () => {
     ).toBe(3);
     expect(bags.engineering.verification.status).toBe("passed");
     expect(bags.engineering.verification.scope).toMatch(/not proof/);
+  });
+
+  it("keeps negated and optional README mentions out of release cautions", () => {
+    const input = clone(pilot);
+    const pin = input.entries[1];
+    pin.categories = ["utility"];
+    pin.documentation.methodVersion = methodVersion;
+    const quote = "No automatic junk selling. Auto-repair is optional.";
+    pin.documentation.value = extractDocumentation(quote, pin.categories);
+    const result = assessGroundedEvidence(input).assessments[1];
+    expect(result.tasks[0].criteria[0].evidence.quote).toBe(quote);
+    expect(result.tasks[0].unknownTopics).toContain("Combat alerts");
+    expect(result.requirements.required).toEqual([]);
+    expect(result.tasks[0]).not.toHaveProperty("watchFor");
   });
 
   it("reports incomplete rather than passed when successful checks accompany cancellation or pending runs", () => {
