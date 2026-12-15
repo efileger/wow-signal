@@ -267,6 +267,11 @@ Review `limit`, `alreadyAttempted`, new attempts, due projects deferred by
 the cap (`deferred`), changed pins, reuse, exceptions, requests and duration.
 An attempt alone does not establish a usable assessment.
 
+A README 404 leaves task evidence unknown. At the next due check, even
+an unchanged release goes through the bounded collection again if its README
+was unavailable. A successfully read README with no matching topics remains
+reusable. A transport error or provider outage still aborts the batch.
+
 The batch resolves public stable repository identity, current stable
 release metadata and exact commit, and selects a pinned source manifest
 only when it can do so unambiguously: preserve a prior reviewed regular
