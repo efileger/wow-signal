@@ -247,3 +247,29 @@ README sample because a link can hide a contradiction. Missing files
 and jobs leave the original facts intact. Provider errors and mismatched
 evidence abort collection before writing. Keep the output for offline
 replay since historical jobs may expire.
+
+## Offline merchant setting declarations
+
+Use a grounded snapshot and a new output file to inspect literal configuration
+on packaged inventory and utility releases. Set `GITHUB_TOKEN` for read-only
+GitHub requests.
+
+```sh
+node --use-env-proxy scripts/merchant-settings.mjs \
+  evidence/fixtures/bag-assessment-v1.json .cache/merchant-settings.json
+```
+
+`merchant-settings-v1` reports **declarations only**. Each non-null result
+identifies a boolean literal in a default table, settings row, feature
+registration or named module. Inspect the cited source, blob and one-based
+line at the given revision. A false value describes that declaration only.
+Presets, initialization, extra conditions or other files can override a value.
+The command neither infers merchant behavior nor contributes to any score.
+
+The collector reads up to 50 eligible releases and eight selected, explicit
+Lua paths per manifest. It includes configuration and merchant filenames,
+skipping libraries, tests, tools and translations. Each file is limited to
+256 KiB. A missing file, invalid syntax, ambiguous match or unsupported
+configuration leaves the affected result unknown. Collection never runs
+add-on code. Run again on each new release. The command does not reuse prior
+reports and refuses to overwrite an existing file.
