@@ -1,7 +1,6 @@
 import { loadDiscoveryCatalog } from "../../lib/discovery-catalog";
 import {
-  catalogPagePath,
-  catalogPageSize,
+  catalogHref,
   notSeenNotice,
   type SearchEntry,
 } from "../../lib/discovery-search";
@@ -16,7 +15,7 @@ export function GET() {
       .toLowerCase(),
     categories: entry.categories,
     categoryLabels: entry.categories.map((category) => labels[category]),
-    href: `${catalogPagePath(Math.floor(position / catalogPageSize) + 1)}#${encodeURIComponent(entry.id)}`,
+    href: catalogHref(entry.id, position),
     assessment: entry.assessment,
     scores: entry.scores,
     summary: entry.summary,
