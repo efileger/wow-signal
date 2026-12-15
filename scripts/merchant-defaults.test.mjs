@@ -178,6 +178,13 @@ it("rejects a replaced event handler or profile", () => {
     .soft(inspect(ace + "\nfunction A:InitDB() end").settings[0].init)
     .toBeUndefined();
   expect(inspect(ace).settings[0].init).toBeDefined();
+  expect
+    .soft(
+      inspect(ace + '\ndefaults.profile["autoRepa\\105r"]=false').settings.some(
+        (s) => s.init,
+      ),
+    )
+    .toBe(false);
   expect(inspect("local AceDB={}\n" + ace).settings[0].init).toBeUndefined();
   expect
     .soft(inspect(ace.replace("if self.db", "self.db={} if self.db")).guards)
@@ -333,6 +340,88 @@ it("collects from only the pinned TOC and invalidates a changed setting without 
     );
     return evaluateBags(input, sources)[0].rationale.defaultPath;
   };
+  const action = "RepairAllItems()";
+  const repair = (test) =>
+    example.replace(
+      action,
+      "local cost, possible = GetRepairAllCost() local funds=GetMoney() if " +
+        test +
+        " then " +
+        action +
+        " end",
+    );
+  const exit = (test) =>
+    "local function act() local cost, possible=GetRepairAllCost() if " +
+    test +
+    " then return end " +
+    action +
+    " end\n" +
+    example.replace(action, "act()");
+  const sale = (test) =>
+    example
+      .replaceAll("autoRepair", "sellJunk")
+      .replace(
+        action,
+        "local m=C_MerchantFrame if " + test + " then m.SellAllJunkItems() end",
+      );
+  const list = (append) =>
+    "local function scan() local rows={} " +
+    append +
+    " return rows end\n" +
+    "local function act() local junk=scan() if #junk==0 then return end C_MerchantFrame.SellAllJunkItems() end\n" +
+    example.replaceAll("autoRepair", "sellJunk").replace(action, "act()");
+  const items = (test) =>
+    example
+      .replaceAll("autoRepair", "sellJunk")
+      .replace(
+        action,
+        "local info=Inventory.GetItemInfo(bag,slot) if " +
+          test +
+          " then UseContainerItem(bag,slot) end",
+      );
+  for (const code of [
+    repair("possible and cost > 0 and funds >= cost"),
+    repair("CanMerchantRepair() and GetMoney() >= cost"),
+    exit("not possible or not cost or cost <= 0"),
+    exit("GetMoney() < cost"),
+    sale("m and (m.GetNumJunkItems() or 0) > 0"),
+    sale("not m.IsSellAllJunkEnabled or m.IsSellAllJunkEnabled()"),
+    items("info.quality == 0 and not info.isLocked"),
+    list("rows[#rows+1]={bag,slot}"),
+  ])
+    expect.soft((await collect(code)).rating, code).toBe(1);
+  for (const code of [
+    list(""),
+    list("rows[#rows+1]=nil"),
+    list("rows[#rows+1]={bag,slot} rows={}"),
+    repair("GetMoney() < 0"),
+    repair("cost > 0 and cost <= 0"),
+    repair("funds < cost"),
+    repair("funds + 0 >= cost"),
+    repair("possible > 0"),
+    repair("cost < cost"),
+    repair("not CanMerchantRepair()"),
+    repair("CanMerchantRepair() and not CanMerchantRepair()"),
+    exit("GetMoney() >= cost"),
+    exit("cost > 0"),
+    exit("not possible or cost - cost == 0"),
+    sale("m.GetNumJunkItems() < 0"),
+    items("info.quality == 0 and info.quality > 0"),
+    items("info.quality == 0 and info.isLocked and not info.isLocked"),
+    "C_MerchantFrame.GetNumJunkItems=function() return 0 end\n" +
+      sale("m.GetNumJunkItems() > 0"),
+    sale("m.GetNumJunkItems() > 0").replace(
+      "if m.GetNumJunkItems",
+      "m.GetNumJunkItems=function() return 0 end if m.GetNumJunkItems",
+    ),
+    example.replace("for k,v", 'defaults["autoRepa\\105r"]=false for k,v'),
+    sale("not m.IsSellAllJunkEnabled()"),
+    sale("m.GetNumJunkItems() > 0 and m.GetNumJunkItems() == 0"),
+    example.replace("= true }", '= true, ["autoRepa\\105r"]=false }'),
+    example.replace("= true }", '= true, ["autoRepair"]=false }'),
+    example.replace("= true }", "= true, [ [[autoRepair]] ]=false }"),
+  ])
+    expect.soft((await collect(code)).rating, code).toBeNull();
   expect(await collect(example)).toMatchObject({ rating: 1 });
   expect(await collect(example.replace("true", "false"))).toMatchObject({
     rating: null,

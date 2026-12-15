@@ -3,12 +3,15 @@
 import lua from "luaparse";
 import { evidencePaths } from "./grounded-assessment.mjs";
 
-export const extractor = "merchant-paths-v2";
+export const extractor = "merchant-paths-v3";
 
 const keys = /^(?:autoSellJunk|sellJunk|autoRepair|repair)$/;
 const line = (node) => node.loc.start.line;
 const literal = (node) =>
-  node?.type === "StringLiteral" ? node.raw.slice(1, -1) : null;
+  node?.type === "StringLiteral" &&
+  /^["'][a-zA-Z_][a-zA-Z_0-9.-]*["']$/.test(node.raw)
+    ? node.raw.slice(1, -1)
+    : null;
 function name(node) {
   if (node?.type === "Identifier") return node.name;
   if (node?.type === "MemberExpression")
@@ -166,7 +169,17 @@ function aceProfile(target, body, writes) {
 function initialize(target, profile, writes, body) {
   if (writes.get(target)?.length !== 1 || writes.has(target + ".profile"))
     return {};
-  if (profile) return aceProfile(target, body, writes);
+  if (profile) {
+    if (
+      overwritten(
+        body.filter((s) => s !== writes.get(target)[0]),
+        target,
+        target + ".profile",
+      )
+    )
+      return {};
+    return aceProfile(target, body, writes);
+  }
   const statements = startup(body, writes);
   const db = writes.get("db") ?? [];
   const locals = db.filter((n) => n.type === "LocalStatement");
@@ -324,6 +337,31 @@ function poorQuality(condition) {
   );
 }
 
+// For an empty-list exit, require a returned local table with a record
+// appended in the producer. A literal list alone may always be empty.
+function listResult(producer) {
+  const end = producer?.body.at(-1);
+  if (end?.type !== "ReturnStatement") return -1;
+  const tree = [...nodes(producer.body, false)];
+  const declared = bindings(tree);
+  for (const t of tree) {
+    if (t.type !== "AssignmentStatement" || !t.init[0]?.fields) continue;
+    const { base, index } = t.variables[0];
+    if (
+      !base?.isLocal ||
+      index?.operator !== "+" ||
+      index.left.operator !== "#" ||
+      name(index.left.argument) !== name(base) ||
+      index.right.value !== 1
+    )
+      continue;
+    const writes = declared.get(name(base));
+    if (writes?.length !== 1 || writes[0].type !== "LocalStatement") continue;
+    return end.arguments.findIndex((n) => n.isLocal && name(n) === name(base));
+  }
+  return -1;
+}
+
 function transaction(body, key, functions, writes) {
   // A direct helper invocation can wrap a merchant API. Never follow a
   // reference used as a button callback or a nested function definition.
@@ -342,47 +380,94 @@ function transaction(body, key, functions, writes) {
       blocks.push(helper.body);
     }
   }
-  // Follow only recognized API reads. A local named canRepair could
-  // equally be another user preference. No arbitrary aliases or indexing.
-  function conditionKnown(c, merchant, data) {
-    switch (c.type) {
-      case "LogicalExpression":
-      case "BinaryExpression":
-        return (
-          conditionKnown(c.left, merchant, data) &&
-          (c.right.value === 0 || conditionKnown(c.right, merchant, data))
-        );
-      case "UnaryExpression":
-        return conditionKnown(c.argument, merchant, data);
-      case "CallExpression":
-        return !c.arguments.length && conditionKnown(c.base, merchant, data);
-      case "MemberExpression":
-        if (merchant.has(name(c.base)))
-          return /^(SellAllJunkItems|GetNumJunkItems|IsSellAllJunkEnabled)$/.test(
-            name(c.identifier),
-          );
-        if (data.has(name(c.base)))
-          return /^(quality|hyperlink|isLocked)$/.test(name(c.identifier));
-        return (
-          name(c) === "C_Container.UseContainerItem" &&
-          !writes.has("C_Container")
-        );
-      case "Identifier":
-        return (
-          merchant.has(c.name) ||
-          data.has(c.name) ||
-          (/^(CanMerchantRepair|GetMoney|C_Container|UseContainerItem)$/.test(
-            c.name,
-          ) &&
-            !writes.has(c.name))
-        );
-      default:
-        return false;
+  // Check the polarity of each recognized test. A return means the
+  // transaction runs on the complement of this condition.
+  function supported(c, exit, merchant, data) {
+    const { operator, left, right, argument } = c;
+    const call = (n) =>
+      n?.type === "CallExpression" && n.arguments.length === 0
+        ? name(n.base)
+        : "";
+    const kind = (n) => data.get(name(n));
+    const zero = right?.type === "NumericLiteral" && right.value === 0;
+    if (operator === (exit ? "or" : "and"))
+      return (
+        supported(left, exit, merchant, data) &&
+        supported(right, exit, merchant, data)
+      );
+    if (exit && operator === "not")
+      return supported(argument, false, merchant, data);
+    if (/repair/i.test(key)) {
+      if (
+        kind(right) === "cost" &&
+        (kind(left) === "money" ||
+          (call(left) === "GetMoney" && !writes.has("GetMoney")))
+      )
+        return operator === (exit ? "<" : ">=");
+      if (kind(left) === "cost" && zero)
+        return operator === (exit ? "<=" : ">");
+      return (
+        !exit &&
+        (["cost", "capability"].includes(kind(c)) ||
+          ((name(c) === "CanMerchantRepair" ||
+            call(c) === "CanMerchantRepair") &&
+            !writes.has("CanMerchantRepair")))
+      );
     }
+    if (exit)
+      return (
+        operator === "==" &&
+        zero &&
+        left.operator === "#" &&
+        kind(left.argument) === "list"
+      );
+    const api = (n, method) =>
+      n?.type === "MemberExpression" &&
+      n.indexer === "." &&
+      merchant.has(name(n.base)) &&
+      n.identifier.name === method &&
+      !writes.has(name(n)) &&
+      !writes.has("C_MerchantFrame." + method);
+    if (operator === ">" && zero) {
+      if (kind(left) === "price") return true;
+      const count =
+        left.operator === "or" && left.right.value === 0 ? left.left : left;
+      return call(count) && api(count.base, "GetNumJunkItems");
+    }
+    if (operator === "==" && zero)
+      return kind(left.base) === "item" && name(left.identifier) === "quality";
+    if (operator === "not")
+      return (
+        kind(argument.base) === "item" &&
+        name(argument.identifier) === "isLocked"
+      );
+    // Optional capability check, followed by a call when the API exists.
+    const enabled = (n) => api(n, "IsSellAllJunkEnabled");
+    if (operator === "or")
+      return (
+        left.operator === "not" &&
+        enabled(left.argument) &&
+        call(right) === name(left.argument)
+      );
+    return (
+      merchant.has(name(c)) ||
+      api(c, "SellAllJunkItems") ||
+      (call(c) && enabled(c.base)) ||
+      ["item", "price"].includes(kind(c)) ||
+      (kind(c.base) === "item" && name(c.identifier) === "hyperlink") ||
+      ([
+        "C_Container",
+        "C_Container.UseContainerItem",
+        "UseContainerItem",
+      ].includes(name(c)) &&
+        !writes.has(name(c)) &&
+        !writes.has(name(c.base)))
+    );
   }
 
   function find(statements, junk = false, aliases = [], values = []) {
-    const data = new Set(values);
+    const data = new Map(values);
+    const locals = bindings(nodes(statements, false));
     const slotCounts = new Set();
     const merchantAliases = new Set(aliases);
     if (
@@ -406,39 +491,45 @@ function transaction(body, key, functions, writes) {
           !writes.has(id + ".SellAllJunkItems")
         )
           merchantAliases.add(id);
-        if (expr.type === "CallExpression" && !writes.has(name(expr.base))) {
-          const api = name(expr.base);
-          if (
-            expr.arguments.length &&
-            (/repair/i.test(key) ||
-              expr.arguments.some(
-                (arg) =>
-                  arg.type !== "Identifier" &&
-                  !(
-                    data.has(name(arg.base)) &&
-                    name(arg.identifier) === "hyperlink"
-                  ),
-              ))
-          )
-            continue;
+        if (expr.type !== "CallExpression") continue;
+        const api = name(expr.base);
+        const bind = (index, kind) => {
+          const variable = name(n.variables[index]);
+          if (locals.get(variable)?.length === 1) data.set(variable, kind);
+        };
+        if (
+          expr.base.isLocal &&
+          !expr.arguments.length &&
+          writes.get(api)?.length === 1
+        ) {
+          const index = listResult(
+            functions.find((f) => f.isLocal && name(f.identifier) === api),
+          );
+          if (index !== -1) bind(index, "list");
+        }
+        if (writes.has(api)) continue;
+        const args = expr.arguments;
+        if (!args.length && api === "GetMoney") bind(0, "money");
+        if (!args.length && api === "GetRepairAllCost") {
+          bind(0, "cost");
+          bind(1, "capability");
+        }
+        if (args.every((arg) => arg.type === "Identifier")) {
           if (
             /^(?:\w+\.)?GetNumSlots$/.test(api) &&
             writes.get(id)?.length === 1
           )
             slotCounts.add(id);
-          if (
-            !(
-              /^(GetMoney|GetRepairAllCost)$/.test(api) &&
-              !expr.arguments.length
-            ) &&
-            !/^(?:\w+\.)?GetItemInfo$/.test(api)
-          )
-            continue;
-          for (const variable of n.variables) {
-            if (writes.get(name(variable))?.length === 1)
-              data.add(name(variable));
-          }
+          if (/^\w+\.GetItemInfo$/.test(api) && args.length === 2)
+            bind(0, "item");
         }
+        if (
+          api === "GetItemInfo" &&
+          args.length === 1 &&
+          data.get(name(args[0].base)) === "item" &&
+          name(args[0].identifier) === "hyperlink"
+        )
+          bind(10, "price");
       }
       if (n.type === "CallStatement") {
         const base = n.expression.base;
@@ -472,19 +563,15 @@ function transaction(body, key, functions, writes) {
       if (n.type !== "IfStatement") continue;
       // Do not search else branches, callbacks or additional user gates.
       const { condition, body } = n.clauses[0];
-      const known = conditionKnown(condition, merchantAliases, data);
-      if ([...nodes(n, false)].some((t) => t.type === "ReturnStatement")) {
-        // A helper may skip an empty junk list or unaffordable repairs.
-        // An unknown exit can gate every subsequent statement.
-        const empty =
-          condition.operator === "==" &&
-          condition.left.operator === "#" &&
-          name(condition.left.argument) === "junk" &&
-          condition.right.value === 0;
+      const exit = [...nodes(n, false)].some(
+        (t) => t.type === "ReturnStatement",
+      );
+      const known = supported(condition, exit, merchantAliases, data);
+      if (exit) {
         if (
           n.clauses.length !== 1 ||
-          body.at(-1).type !== "ReturnStatement" ||
-          (!known && !empty)
+          body.at(-1)?.type !== "ReturnStatement" ||
+          !known
         )
           return null;
         continue;
