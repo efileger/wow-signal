@@ -285,7 +285,8 @@ A due check of an unchanged release normally takes three requests. For
 pins collected by this queue with unfinished jobs, one more request reads
 check runs at that commit. A newer complete sample must account for the
 prior jobs by name, URL and SHA, preserve completed outcomes and resolve
-pending jobs. Otherwise the original check evidence and its date remain.
+pending jobs. Each job needs a distinct HTTPS URL and a recognized outcome.
+Otherwise the original check evidence and its date remain.
 The next due check retries. A check update alone preserves the earlier
 manifest and README and does not affect documented fit.
 

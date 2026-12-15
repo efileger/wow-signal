@@ -276,29 +276,50 @@ export function selectManifest(data, sha, preferredPath, assetNames = []) {
 
 const unfinished = (run) => run.status !== "completed" || !run.conclusion;
 
+// Only terminal conclusions understood by the existing check-status replay
+// can replace a pending job. A new provider outcome needs explicit handling.
+const conclusions = new Set([
+  "success",
+  "failure",
+  "timed_out",
+  "action_required",
+  "startup_failure",
+  "cancelled",
+  "stale",
+  "neutral",
+  "skipped",
+]);
+
 // A smaller or unrelated sample must never make an unfinished job look passed.
 function resolvesChecks(previous, next) {
-  const sample = next.value;
+  if (!next.value) return false;
+  const { runs, totalCount } = next.value;
+  const jobs = new Map(runs.map((run) => [run.url, run]));
   return (
-    sample &&
     Date.parse(next.source.observedAt) >
       Date.parse(previous.source.observedAt) &&
-    sample.totalCount === sample.runs.length &&
-    sample.totalCount >= previous.value.totalCount &&
-    sample.runs.every(
-      (run) => run.headSha === next.revision && !unfinished(run),
-    ) &&
-    previous.value.runs.every(
-      (old) =>
-        old.url &&
-        sample.runs.some(
-          (run) =>
-            run.headSha === old.headSha &&
-            run.url === old.url &&
-            run.name === old.name &&
-            (unfinished(old) || old.conclusion === run.conclusion),
-        ),
-    )
+    totalCount === runs.length &&
+    totalCount === jobs.size &&
+    totalCount >= previous.value.totalCount &&
+    runs.every((run) => {
+      const url = URL.parse(run.url);
+      return (
+        url?.protocol === "https:" &&
+        url.href === run.url &&
+        run.headSha === next.revision &&
+        run.status === "completed" &&
+        conclusions.has(run.conclusion)
+      );
+    }) &&
+    previous.value.runs.every((old) => {
+      const run = jobs.get(old.url);
+      return (
+        run &&
+        run.headSha === old.headSha &&
+        run.name === old.name &&
+        (unfinished(old) || old.conclusion === run.conclusion)
+      );
+    })
   );
 }
 

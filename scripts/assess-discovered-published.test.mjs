@@ -775,7 +775,10 @@ const sample = (...check_runs) => ({
   check_runs,
 });
 
-async function queuedJob(missingReadme = false) {
+async function queuedJob({
+  missingReadme = false,
+  initialChecks = sample(publish),
+} = {}) {
   const discovery = discoveryOf([project(540)]);
   const state = await prepare(discovery.projects, { ...pilot, entries: [] });
   const run = (week, checks) => {
@@ -803,7 +806,7 @@ async function queuedJob(missingReadme = false) {
     loadDiscoveryCatalog(discovery, snapshot).entries.find(
       (e) => e.id === "github:540",
     );
-  const first = await run(0, sample(publish));
+  const first = await run(0, initialChecks);
   expect(first.requests).toBe(7);
   const initial = await read();
   expect(
@@ -880,15 +883,48 @@ it("keeps unresolved check evidence and dates until the same job can be verified
   });
 });
 
+const sibling = {
+  ...completed,
+  name: "package",
+  html_url: publish.html_url + "1",
+};
+it.each([
+  [
+    "unrecognized conclusion",
+    sample({ ...completed, conclusion: "unrecognized" }, sibling),
+  ],
+  ["duplicate URL", sample(completed, completed)],
+  ["missing URL", sample(completed, { ...sibling, html_url: null })],
+  ["invalid URL", sample(completed, { ...sibling, html_url: " " })],
+])(
+  "preserves incomplete evidence when a replacement contains %s",
+  async (_, replacement) => {
+    const { run, read, initial, card } = await queuedJob({
+      initialChecks: { ...sample(publish), total_count: 2 },
+    });
+    expect(await run(1, replacement)).toMatchObject({
+      requests: 4,
+      unchanged: 1,
+    });
+    const retained = await read();
+    expect(retained.entries).toEqual(initial.entries);
+    expect(card(retained).grounded.engineering.verification.status).toBe(
+      "incomplete",
+    );
+    expect(await run(2, sample(completed, sibling))).toMatchObject({
+      requests: 4,
+      collected: 1,
+    });
+    expect(card(await read()).grounded.engineering.verification.status).toBe(
+      "passed",
+    );
+  },
+);
+
 it("recovers a missing README without dropping the pending check at that revision", async () => {
-  const { run, read, card, initial } = await queuedJob(true);
+  const { run, read, card, initial } = await queuedJob({ missingReadme: true });
   expect(card(initial)).toBeUndefined();
-  const other = {
-    ...completed,
-    name: "package",
-    html_url: publish.html_url + "1",
-  };
-  expect(await run(1, sample(other))).toMatchObject({
+  expect(await run(1, sample(sibling))).toMatchObject({
     requests: 7,
     collected: 1,
   });
