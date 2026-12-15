@@ -35,6 +35,16 @@ sample does not demonstrate lower error on the original pairs. The
 `standardInputs` and `withJobDetails` counts still describe the original
 trial's input variants.
 
+Read `pairwise` in `before`, `summary` and the two `common` samples
+to compare the order of point estimates for the same task. Each unordered
+pair needs estimates from both the trial and the review for both projects.
+Differences up to one millionth of a point count as ties. The report
+counts ties on each side separately from reversals and agreements.
+`separated` counts pairs whose trial ranges have a gap larger than that
+tolerance. Touching or overlapping ranges leave the order uncertain.
+These ranges describe missing criterion weight. They do not measure
+statistical confidence or player preference.
+
 To recollect supplements for the fixed release evidence, set
 `GITHUB_TOKEN` for the read-only GitHub requests and choose a new file.
 
