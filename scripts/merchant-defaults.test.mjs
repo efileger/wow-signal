@@ -94,6 +94,7 @@ it("requires one intact binding from initialization to the merchant API", () => 
     "local key='autoSellJunk'\n" +
       sale.replace("= true }", "= true, [key]=false }"),
     sale.replace("db[k] = v", "db[k],db[key] = v,false"),
+    sale.replace("db[k] = v", "for subkey in pairs(other) do end"),
     sale
       .replace("for k,v", "handlers.ADDON_LOADED=function() for k,v")
       .replace("Watch(", "end handlers.ADDON_LOADED=function() end Watch("),

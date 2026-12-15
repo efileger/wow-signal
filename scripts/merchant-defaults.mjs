@@ -226,7 +226,8 @@ function initialize(target, profile, writes, body) {
       n.body[0].clauses.length === 1 &&
       slot(condition.left) &&
       condition.right.type === "NilLiteral" &&
-      set?.variables?.length === 1 &&
+      set?.type === "AssignmentStatement" &&
+      set.variables.length === 1 &&
       set.init.length === 1 &&
       slot(set.variables[0]) &&
       name(set.init[0]) === v
