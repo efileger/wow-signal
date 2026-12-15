@@ -48,6 +48,29 @@ The [dedicated grounded assessment workflow](grounded-assessment.md#dedicated-da
 
 Publication requires an explicitly configured repository-scoped identity as the `EVIDENCE_PUBLISH_TOKEN` Actions secret (contents and pull requests write, metadata/checks read). GitHub's default repository token is read-only, cannot trigger the required ordinary PR workflow, and is not used for publication. Without the publication identity a due run reports failure after uploading its candidate artifact; review and promote the artifact through the normal PR path or configure an authorized identity. No settings are changed by the workflow.
 
-With an authorized identity, the workflow creates a provider-only PR from `automation/inventory-evidence`, waits for the required `verify`, then uses the existing protected main merge and delivery path. The PR changes only newly collected snapshots and their active pointers; no manual judgments, method, workflow or code may change. The normal delivery then verifies exact replay, the full internal cohort, current scored comparison and assessed catalog. A new revision can remove a public score until a reviewer updates the manual judgments. An open or failed refresh PR needs inspection rather than a duplicate push: fix or close it and clean up its branch before dispatching again. A failed delivery uses the usual [delivery and rollback procedure](delivery.md).
+With an authorized identity, the workflow creates a provider-only PR from `automation/inventory-evidence`, waits for the required `verify`, then uses the existing protected main merge and delivery path. The PR changes only newly collected snapshots and their active pointers; no manual judgments, method, workflow or code may change. The normal delivery then verifies exact replay, the full internal cohort, current scored comparison and assessed catalog. A new revision can remove a public score until a reviewer updates the manual judgments. The next run checks for [an interrupted publication](#interrupted-data-publication) before collection. Inspect the PR if recovery is blocked. A failed delivery uses the usual [delivery and rollback procedure](delivery.md).
 
 Check the Evidence refresh workflow and the resulting main Delivery run to confirm that automated collection, required verification and production publication all succeeded for a given candidate.
+
+### Interrupted data publication
+
+Both publishers check both automation branches before collecting. A failed
+or cancelled first run can leave a verified PR open. Its local data commit
+records the publisher run ID. The original upload names its artifact with
+the commit SHA. The next run checks the configured publisher's identity,
+the original workflow, repository, current main parent and preparation
+steps, the unique unexpired artifact and the data-only diff. It uses public
+GitHub metadata without downloading artifacts or granting new permissions.
+
+Only one provable candidate can resume. The normal protected merge gate
+still requires successful checks on that exact head. After merging, the
+collector verifies the merge parents and tree and starts from the recovered
+snapshot. Check the latest main Delivery for production status.
+
+If recovery stops, inspect the linked PR and its original run. Older unbound
+artifacts, missing credentials, an advanced base, a changed head, multiple
+attempts, failed checks or unavailable metadata require investigation.
+If the recovering run is itself interrupted after opening a new PR, its
+trigger SHA precedes the recovered parent. That PR also needs inspection.
+Retain the last verified snapshot until the usual checks pass. Never force
+a publication or adopt an unverified branch.
