@@ -144,6 +144,8 @@ export function githubRequests({ fetcher, clock, token }) {
       `GitHub rate limit reached; retry after reset (${rateLimitReset})`,
     );
     const url = `https://api.github.com${path}`;
+    const signal = AbortSignal.timeout(15_000);
+    const timedOut = (error) => signal.aborted && signal.reason === error;
     const response = await fetcher(url, {
       headers: {
         Accept: "application/vnd.github+json",
@@ -152,22 +154,36 @@ export function githubRequests({ fetcher, clock, token }) {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       redirect: "error",
-      signal: AbortSignal.timeout(15_000),
-    }).catch((error) => {
-      throw new Error(`GitHub request failed for ${url}`, { cause: error });
+      signal,
+    }).catch((cause) => {
+      const error = new Error(`GitHub request failed for ${url}`, { cause });
+      if (timedOut(cause)) error.transientGitHubRead = true;
+      throw error;
     });
     const source = { url, observedAt: clock().toISOString() };
-    if (response.headers.get("x-ratelimit-remaining") === "0") {
+    const remaining = response.headers.get("x-ratelimit-remaining");
+    if (remaining === "0") {
       rateLimitReset =
         response.headers.get("x-ratelimit-reset") ?? "the quota resets";
     }
     if (response.status === 404 && optional) return { value: null, source };
     const retryAfter = response.headers.get("retry-after");
-    assert.ok(
-      response.ok,
-      `GitHub returned ${response.status} for ${url}${retryAfter ? `; Retry-After: ${retryAfter}` : ""}${rateLimitReset ? `; rate limit reset: ${rateLimitReset}` : ""}`,
-    );
-    return { value: await response.json(), source };
+    try {
+      assert.ok(
+        response.ok,
+        `GitHub returned ${response.status} for ${url}${retryAfter ? `; Retry-After: ${retryAfter}` : ""}${rateLimitReset ? `; rate limit reset: ${rateLimitReset}` : ""}`,
+      );
+      return { value: await response.json(), source };
+    } catch (error) {
+      // A timeout can also interrupt a body read after headers arrive.
+      if (
+        (remaining === null || /^[1-9]\d*$/.test(remaining)) &&
+        retryAfter === null &&
+        (timedOut(error) || [502, 503, 504].includes(response.status))
+      )
+        error.transientGitHubRead = true;
+      throw error;
+    }
   };
 }
 
