@@ -63,7 +63,7 @@ function documentedOptIn(pin, file, source, lines) {
     ...normalized.slice(end + 1),
   ].join(" ");
   if (
-    /\b(?:defaults?|exceptions?|except|initially|(?:starts?|turned|switched) on|(?:it|this|that) is enabled|new (?:installs?|profiles?))\b/i.test(
+    /\b(?:defaults?|exceptions?|except|initially|false|incorrect|untrue|inaccurate|outdated|(?:starts?|turned|switched) on|(?:it|this|that) is enabled|new (?:installs?|profiles?))\b/i.test(
       surrounding,
     )
   )
@@ -85,7 +85,9 @@ function documentedOptIn(pin, file, source, lines) {
           /^\s*(?:~~~|```|=+$|-+$)/.test(line) ||
           /:$/.test(normalized[i]) ||
           (/^\s*#/.test(line) &&
-            !(i === 0 && /^# [\w -]+$/.test(line)) &&
+            !(
+              i === 0 && line.toLowerCase() === "# " + pin.name?.toLowerCase()
+            ) &&
             !/^## (?:key )?(?:features|overview|settings|options|highlights|usage|vendors?|merchants?)$/i.test(
               line,
             )),

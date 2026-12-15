@@ -288,6 +288,7 @@ it("does not turn a capability, ambiguous opt-in, example, or contradiction into
     "## Planned\n### Details\n\n" + sale,
     "Old versions:\n\n" + sale,
     sale + "\n\nIt is enabled by default for all new installs.",
+    sale + "\n\nThis is false.",
     sale + "\n\nSelling all junk is enabled by default.",
     "- " + sale + "\n- Except for new installs.",
     "Changelog\n=========\n\n" + sale,
@@ -311,6 +312,21 @@ it("does not turn a capability, ambiguous opt-in, example, or contradiction into
     const { input, get } = await fixture("Unified bags.\n\n" + text);
     expect((await collectBagInputs(input, get)).documentedOptIns, text).toEqual(
       [],
+    );
+  }
+});
+
+it("only accepts the release title as a top-level heading", async () => {
+  for (const [title, count] of [
+    ["Changelog", 0],
+    ["Old features", 0],
+    ["Bags", 1],
+  ]) {
+    const { input, get } = await fixture(
+      "# " + title + "\n\nJunk selling is off by default.",
+    );
+    expect((await collectBagInputs(input, get)).documentedOptIns).toHaveLength(
+      count,
     );
   }
 });
