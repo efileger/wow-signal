@@ -40,6 +40,28 @@ function manifestHeaders(text) {
   };
 }
 
+// Check runs can finish after the immutable files have been assessed.
+export async function collectGroundedChecks(entry, get) {
+  const { value, source } = await get(evidencePaths(entry).checks, true);
+  const checks = { revision: entry.revision, source, value: null };
+  if (value === null) return checks;
+  assert.ok(
+    Number.isSafeInteger(value.total_count) && Array.isArray(value.check_runs),
+    "Expected GitHub check run sample",
+  );
+  checks.value = {
+    totalCount: value.total_count,
+    runs: value.check_runs.map((run) => ({
+      name: run.name,
+      status: run.status,
+      conclusion: run.conclusion,
+      headSha: run.head_sha,
+      url: run.html_url,
+    })),
+  };
+  return checks;
+}
+
 // get(path, optional) is the existing bounded GitHub request adapter. The
 // caller supplies already resolved release identities and the selected TOC;
 // no repository search, arbitrary URL fetch or execution of add-on code here.
@@ -71,23 +93,7 @@ export async function collectGroundedEvidence(entries, get) {
       return extractDocumentation(sample, categories);
     });
     documentation.methodVersion = methodVersion;
-    const checks = await read(paths.checks, (response) => {
-      assert.ok(
-        Number.isSafeInteger(response.total_count) &&
-          Array.isArray(response.check_runs),
-        "Expected GitHub check run sample",
-      );
-      return {
-        totalCount: response.total_count,
-        runs: response.check_runs.map((run) => ({
-          name: run.name,
-          status: run.status,
-          conclusion: run.conclusion,
-          headSha: run.head_sha,
-          url: run.html_url,
-        })),
-      };
-    });
+    const checks = await collectGroundedChecks(entry, get);
     const evidence = { ...entry, manifest, documentation, checks };
     validateGroundedEntry(evidence);
     collected.push(evidence);
