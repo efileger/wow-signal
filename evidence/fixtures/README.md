@@ -110,7 +110,10 @@ The [source sample](merchant-defaults-v1.json) records blob IDs, acquisition
 URLs and dates. Follow the cited file path at the reported revision. Line
 numbers identify the setting, initialization, event, guard and API call.
 The trial uses luaparse 0.3.1 for static Lua 5.1 syntax. It runs no add-on
-code and never feeds public scores or cautions.
+code and never feeds public scores or cautions. Recollect older samples
+before replay. The reader requires `merchant-paths-v2` in the evidence,
+which records checks for ambiguous bindings, changed initializers,
+substituted APIs and additional conditions on the merchant path.
 
 A limited default-path rating (1) requires a literal enabled default,
 a recognizable fresh-profile copy or AceDB initialization, and a matching
@@ -244,3 +247,29 @@ README sample because a link can hide a contradiction. Missing files
 and jobs leave the original facts intact. Provider errors and mismatched
 evidence abort collection before writing. Keep the output for offline
 replay since historical jobs may expire.
+
+## Offline merchant setting declarations
+
+Use a grounded snapshot and a new output file to inspect literal configuration
+on packaged inventory and utility releases. Set `GITHUB_TOKEN` for read-only
+GitHub requests.
+
+```sh
+node --use-env-proxy scripts/merchant-settings.mjs \
+  evidence/fixtures/bag-assessment-v1.json .cache/merchant-settings.json
+```
+
+`merchant-settings-v1` reports **declarations only**. Each non-null result
+identifies a boolean literal in a default table, settings row, feature
+registration or named module. Inspect the cited source, blob and one-based
+line at the given revision. A false value describes that declaration only.
+Presets, initialization, extra conditions or other files can override a value.
+The command neither infers merchant behavior nor contributes to any score.
+
+The collector reads up to 50 eligible releases and eight selected, explicit
+Lua paths per manifest. It includes configuration and merchant filenames,
+skipping libraries, tests, tools and translations. Each file is limited to
+256 KiB. A missing file, invalid syntax, ambiguous match or unsupported
+configuration leaves the affected result unknown. Collection never runs
+add-on code. Run again on each new release. The command does not reuse prior
+reports and refuses to overwrite an existing file.
