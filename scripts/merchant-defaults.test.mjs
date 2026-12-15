@@ -91,6 +91,13 @@ it("requires one intact binding from initialization to the merchant API", () => 
     "local C_MerchantFrame = {}\n" + sale,
     "local Watch=function() end\n" + sale,
     "local db\n" + sale,
+    "local key='autoSellJunk'\n" +
+      sale.replace("= true }", "= true, [key]=false }"),
+    sale.replace("db[k] = v", "db[k],db[key] = v,false"),
+    sale.replace("db[k] = v", "for subkey in pairs(other) do end"),
+    sale
+      .replace("for k,v", "handlers.ADDON_LOADED=function() for k,v")
+      .replace("Watch(", "end handlers.ADDON_LOADED=function() end Watch("),
     "local other={autoSellJunk=false} local db=other\n" + sale,
     sale.replace("for k,v", "defaults[key]=false for k,v"),
     sale.replace("Watch(", "db[key]=false Watch("),
@@ -165,6 +172,11 @@ it("rejects a replaced event handler or profile", () => {
   function A:OnEnable() self:RegisterEvent("MERCHANT_SHOW", "Trade") end
   function A:Trade() if self.db.autoRepair then RepairAllItems() end end`;
   expect(inspect(ace).guards).toHaveLength(1);
+  expect.soft(inspect(ace + "\nfunction A:OnEnable() end").guards).toEqual([]);
+  expect.soft(inspect(ace + "\nA.OnEnable=function() end").guards).toEqual([]);
+  expect
+    .soft(inspect(ace + "\nfunction A:InitDB() end").settings[0].init)
+    .toBeUndefined();
   expect(inspect(ace).settings[0].init).toBeDefined();
   expect(inspect("local AceDB={}\n" + ace).settings[0].init).toBeUndefined();
   expect

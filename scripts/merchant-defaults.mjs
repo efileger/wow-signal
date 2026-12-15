@@ -74,17 +74,24 @@ function direct(body) {
   return statements;
 }
 
-function startup(body) {
+function uniqueMethod(writes, id) {
+  const key = name(id);
+  return writes.get(key)?.length === 1 && !writes.has(key.replace(":", "."));
+}
+
+function startup(body, writes) {
   const statements = direct(body);
   for (const s of direct(body)) {
     if (
       s.type === "FunctionDeclaration" &&
-      /:On(?:Enable|Initialize)$/.test(name(s.identifier))
+      /:On(?:Enable|Initialize)$/.test(name(s.identifier)) &&
+      uniqueMethod(writes, s.identifier)
     )
       statements.push(...direct(s.body));
     if (
       s.type === "AssignmentStatement" &&
       /\.(PLAYER_LOGIN|ADDON_LOADED)$/.test(name(s.variables[0])) &&
+      writes.get(name(s.variables[0]))?.length === 1 &&
       s.init[0]?.type === "FunctionDeclaration"
     )
       statements.push(...direct(s.init[0].body));
@@ -126,6 +133,7 @@ function aceProfile(target, body, writes) {
   for (const f of body) {
     if (
       f.type !== "FunctionDeclaration" ||
+      !uniqueMethod(writes, f.identifier) ||
       !/:Init(?:Config|DB|ialize)?$/i.test(name(f.identifier))
     )
       continue;
@@ -159,7 +167,7 @@ function initialize(target, profile, writes, body) {
   if (writes.get(target)?.length !== 1 || writes.has(target + ".profile"))
     return {};
   if (profile) return aceProfile(target, body, writes);
-  const statements = startup(body);
+  const statements = startup(body, writes);
   const db = writes.get("db") ?? [];
   const locals = db.filter((n) => n.type === "LocalStatement");
   if (locals.length > 1 || locals.some((n) => !body.includes(n))) return {};
@@ -218,7 +226,10 @@ function initialize(target, profile, writes, body) {
       n.body[0].clauses.length === 1 &&
       slot(condition.left) &&
       condition.right.type === "NilLiteral" &&
-      slot(set?.variables?.[0]) &&
+      set?.type === "AssignmentStatement" &&
+      set.variables.length === 1 &&
+      set.init.length === 1 &&
+      slot(set.variables[0]) &&
       name(set.init[0]) === v
     ) {
       // A separate indexed write during startup can override any setting.
@@ -251,8 +262,16 @@ function settings(body, all, writes) {
     )
       continue;
     const fields = statement.init[0]?.fields ?? [];
+    const ambiguous = (fields) =>
+      fields.some((f) => f.type === "TableKey" && !fieldKey(f));
+    if (
+      ambiguous(fields) ||
+      fields.filter((f) => fieldKey(f) === "profile").length > 1
+    )
+      continue;
     for (const group of fields) {
       const profile = fieldKey(group) === "profile";
+      if (profile && ambiguous(group.value.fields ?? [])) continue;
       for (const f of profile ? (group.value.fields ?? []) : [group]) {
         const key = fieldKey(f);
         if (!keys.test(key)) continue;
@@ -486,7 +505,7 @@ function transaction(body, key, functions, writes) {
 function guards(body, writes) {
   const facts = [];
   const functions = body.filter((f) => f.type === "FunctionDeclaration");
-  for (const n of startup(body)) {
+  for (const n of startup(body, writes)) {
     if (n.type !== "CallStatement") continue;
     const call = n.expression;
     if (literal(call.arguments?.[0]) !== "MERCHANT_SHOW") continue;
@@ -508,8 +527,7 @@ function guards(body, writes) {
         ? functions.find(
             (f) =>
               f.identifier?.indexer === ":" &&
-              writes.get(name(f.identifier))?.length === 1 &&
-              !writes.has(name(f.identifier).replace(":", ".")) &&
+              uniqueMethod(writes, f.identifier) &&
               f.identifier.identifier.name === literal(callback) &&
               functions.some(
                 (owner) =>
@@ -524,7 +542,7 @@ function guards(body, writes) {
     if (
       !handler ||
       overwritten(handler.body, "db", "self.db") ||
-      overwritten(startup(body), "self.db")
+      overwritten(startup(body, writes), "self.db")
     )
       continue;
     for (const statement of handler.body) {

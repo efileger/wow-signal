@@ -5,10 +5,42 @@ pr=${1:?Expected the evidence pull request URL}
 head=$(git rev-parse HEAD)
 checks="repos/{owner}/{repo}/commits/$head/check-runs?check_name=verify"
 
+# Only retry temporary HTTP failures on this read. Never replay a merge,
+# retry a check result or use a failed request's body as evidence.
+read_check() {
+  local attempt response
+  for attempt in 1 2 3; do
+    if response=$(gh api "$checks" --include); then
+      if [[ "$response" =~ ^HTTP/[0-9.]+[[:space:]]200[[:space:]] && "$response" == *$'\r\n\r\n'* ]]; then
+        # A missing check may still register. Once present, require a
+        # unique GitHub Actions check for this exact candidate.
+        jq -ser --arg head "$head" '
+          select(length == 1) | .[0] |
+          if .total_count == 0 and .check_runs == [] then "missing"
+          elif .total_count == 1 and (.check_runs | type == "array" and length == 1) then
+            .check_runs[0] |
+            select(.name == "verify" and .head_sha == $head and .app.id == 15368) |
+            if .status == "completed" and .conclusion == "success" then "success"
+            elif .conclusion == null and (.status | IN("queued", "requested", "waiting", "pending", "in_progress")) then "pending"
+            else empty end
+          else empty end
+        ' <<<"${response#*$'\r\n\r\n'}" && return 0
+      fi
+      echo "Invalid or unsuccessful Actions verify check for $head on $pr" >&2
+      return 1
+    fi
+    if [[ "$attempt" == 3 || ! "$response" =~ ^HTTP/[0-9.]+[[:space:]](500|502|503|504)[[:space:]] ]]; then
+      echo "Could not read the verify check for $head on $pr" >&2
+      return 1
+    fi
+    sleep 5
+  done
+}
+
 # Pull requests can appear before their checks. Never fall through on timeout.
 for attempt in {1..12}; do
-  runs=$(gh api "$checks")
-  if jq -e '.total_count > 0' <<<"$runs" >/dev/null; then
+  state=$(read_check)
+  if [[ "$state" != missing ]]; then
     break
   fi
   if [[ "$attempt" == 12 ]]; then
@@ -21,13 +53,10 @@ done
 # A required check can be skipped or removed from the ruleset. Independently
 # require an explicit success from GitHub Actions for the exact candidate.
 gh pr checks "$pr" --required --watch --interval 15
-gh api "$checks" | jq -e --arg head "$head" '
-  .total_count == 1 and (.check_runs | length == 1) and
-  (.check_runs[0] | .name == "verify" and .head_sha == $head and
-    .app.id == 15368 and .status == "completed" and .conclusion == "success")
-' >/dev/null || {
+state=$(read_check)
+if [[ "$state" != success ]]; then
   echo "Expected one successful Actions verify check for $head on $pr" >&2
   exit 1
-}
+fi
 
 gh pr merge "$pr" --merge --delete-branch --match-head-commit "$head"
