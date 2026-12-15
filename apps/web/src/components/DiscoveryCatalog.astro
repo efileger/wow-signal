@@ -5,6 +5,7 @@ import AddonArtwork from "../components/AddonArtwork.astro";
 import BrowseTools from "./BrowseTools.astro";
 import { ListFilter, ChevronDown, ExternalLink } from "@lucide/astro";
 import { evidenceDate, sourceUrl } from "../lib/catalog";
+import ReleaseRequirements from "./ReleaseRequirements.astro";
 import GroundedReleaseEvidence from "./GroundedReleaseEvidence.astro";
 import { assessmentAttemptLabels } from "../lib/grounded-catalog";
 import BehaviorEvidence from "./BehaviorEvidence.astro";
@@ -149,6 +150,9 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
               ))}
             </div>
             {entry.summary && <p>{entry.summary}</p>}
+            {entry.grounded && (
+              <ReleaseRequirements evidence={entry.grounded} />
+            )}
             <p>
               {compatibility[entry.client]} · {entry.test}
             </p>

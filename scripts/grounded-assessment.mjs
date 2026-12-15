@@ -490,6 +490,31 @@ export function validateGroundedEntry(entry) {
     );
 }
 
+// Only a current manifest reaches this point. Keep contradictory headers
+// out of both lists, even when they use different casing for the same name.
+function releaseRequirements(entry) {
+  const { value, source } = entry.manifest;
+  const byName = (names) =>
+    new Map(names.map((name) => [name.toLowerCase(), name]));
+  const required = byName(value.requiredDependencies);
+  const optional = byName(value.optionalDependencies);
+  const conflicting = [];
+  for (const [key, name] of required) {
+    if (optional.delete(key)) {
+      required.delete(key);
+      conflicting.push(name);
+    }
+  }
+  const path = entry.manifestPath.split("/").map(encodeURIComponent).join("/");
+  return {
+    required: [...required.values()],
+    optional: [...optional.values()],
+    conflicting,
+    source,
+    manifestUrl: `https://github.com/${entry.repository}/blob/${entry.revision}/${path}`,
+  };
+}
+
 function assessEntry(entry, clientInterface) {
   const {
     addonId,
@@ -566,11 +591,7 @@ function assessEntry(entry, clientInterface) {
         summary: mentioned.length
           ? `Revision documentation mentions: ${mentioned.join(", ")}.`
           : "No current task-specific documentation signal.",
-        watchFor: unknown.length
-          ? `Confirm before choosing: ${unknown.join(", ")}.`
-          : category === "professions"
-            ? "Check price freshness, unknown prices, skill-up thresholds and recipe availability in the game."
-            : "Confirm documented features and their defaults in the game.",
+        unknownTopics: unknown,
       },
     ];
   });
@@ -624,11 +645,7 @@ function assessEntry(entry, clientInterface) {
     },
     requirements:
       sourceStatus(manifest, entry, "manifest") === "current"
-        ? {
-            required: manifest.value.requiredDependencies,
-            optional: manifest.value.optionalDependencies,
-            source: manifest.source,
-          }
+        ? releaseRequirements(entry)
         : null,
     tasks,
     score: null,
@@ -740,6 +757,8 @@ export function assessGroundedEvidence(input, previous = null, batch) {
     validateGroundedEntry(entry);
     const inputKey = hash(
       canonical({
+        // Recompute older records with generic advice from the saved inputs.
+        guidanceVersion: 1,
         methodVersion: entry.documentation?.methodVersion ?? legacyMethod,
         clientInterface: input.clientInterface,
         entry,
