@@ -11,7 +11,7 @@ import GroundedReleaseEvidence from "./GroundedReleaseEvidence.astro";
 import { assessmentAttemptLabels } from "../lib/grounded-catalog";
 import BehaviorEvidence from "./BehaviorEvidence.astro";
 import { scoreText } from "../lib/catalog-scores";
-import { peerLink, peerRoutes } from "../lib/comparisons";
+import { peerLink, peerRoutes, indexPeerRoutes } from "../lib/comparisons";
 import type { DiscoveryCatalog } from "../lib/discovery-catalog";
 import {
   catalogPagePath,
@@ -27,7 +27,8 @@ const { model, page } = Astro.props;
 const { entries, categories, labels, compatibility, profiles } = model;
 const pageCount = Math.max(1, Math.ceil(entries.length / catalogPageSize));
 const offset = (page - 1) * catalogPageSize;
-const routes = peerRoutes(model);
+const available = peerRoutes(model);
+const routes = indexPeerRoutes(available, entries);
 const pageEntries = entries.slice(offset, offset + catalogPageSize);
 ---
 
@@ -316,7 +317,11 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
         </span>
         {page < pageCount && <a href={catalogPagePath(page + 1)}>Next page</a>}
       </nav>
-      <ul id="search-results" data-routes={JSON.stringify(routes)} hidden></ul>
+      <ul
+        id="search-results"
+        data-routes={JSON.stringify(available)}
+        hidden
+      ></ul>
       <template id="result-template">
         <li>
           <h2>
@@ -354,7 +359,11 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   </body>
 </html>
 <script>
-  import { peerLink, type peerRoutes } from "../lib/comparisons";
+  import {
+    peerLink,
+    type peerRoutes,
+    indexPeerRoutes,
+  } from "../lib/comparisons";
   import { scoreText } from "../lib/catalog-scores";
   import {
     catalogPageSize,
@@ -382,7 +391,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   const reset = document.querySelector<HTMLButtonElement>("#reset")!;
   const initialCount = results.textContent!;
   const initiallyPaged = !browsePages.hidden;
-  let routes: ReturnType<typeof peerRoutes> = [];
+  let routes: ReturnType<typeof indexPeerRoutes> = [];
   let matches: SearchEntry[] = [];
   let page = 1;
 
@@ -465,20 +474,10 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     if (!response.ok) throw new Error("Catalog search unavailable");
     const entries: SearchEntry[] = await response.json();
     if (!entries.length) return;
-    // An open catalog can fetch a newer index after a release.
-    const available: typeof routes = JSON.parse(list.dataset.routes!);
-    routes = available.filter(
-      ({ task, method, others }) =>
-        entries.filter((entry) =>
-          entry.scores.some(
-            (score) =>
-              "matched" in score &&
-              score.task === task &&
-              score.method === method,
-          ),
-        ).length ===
-        others + 1,
+    const available: ReturnType<typeof peerRoutes> = JSON.parse(
+      list.dataset.routes!,
     );
+    routes = indexPeerRoutes(available, entries);
     // The search has its own URL. Project links open the unfiltered page
     // even for a same-page match, and Back restores the player's shortlist.
     search.value = params.get("q") ?? "";

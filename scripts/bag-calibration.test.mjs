@@ -5,6 +5,7 @@ import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
 import { describe, expect, it } from "vitest";
 import {
   calibrateBags,
+  compareEstimates,
   evaluateRelease,
   collectTrial,
 } from "./bag-calibration.mjs";
@@ -280,4 +281,79 @@ it("rejects stale trial joins and unbound extra README lines", () => {
   delete doc.additionalSource;
   doc.additionalLines[0].quote = "Different content.";
   expect(() => evaluateRelease(bundle)).toThrow(/README supplement/);
+});
+
+describe("ordering of matched estimates", () => {
+  const row = (manual, score, range = [score, score]) => ({
+    review: { score: manual },
+    trial: { score, range },
+  });
+  it("compares unordered pairs once and keeps the common cohort separate", () => {
+    const { before, summary, common } = calibrateBags();
+    expect(before.pairwise).toEqual({
+      pairs: 3,
+      agreed: 2,
+      reversed: 0,
+      trialTieOnly: 1,
+      reviewTieOnly: 0,
+      bothTied: 0,
+      separated: 0,
+    });
+    expect(summary.pairwise).toEqual({
+      ...before.pairwise,
+      pairs: 10,
+      agreed: 4,
+      reversed: 3,
+      trialTieOnly: 3,
+    });
+    expect(common.pairwise).toEqual({
+      before: before.pairwise,
+      after: before.pairwise,
+    });
+    const rows = [
+      row(0, 20, [10, 40]),
+      row(30, 60, [40, 80]),
+      row(60, 10, [0, 20]),
+    ];
+    expect(compareEstimates(rows)).toMatchObject({
+      pairs: 3,
+      agreed: 1,
+      reversed: 2,
+      separated: 1,
+    });
+    expect(compareEstimates([...rows].reverse())).toEqual(
+      compareEstimates(rows),
+    );
+  });
+
+  it("preserves zeroes and tie direction, excluding absent estimates", () => {
+    const rows = [
+      row(0, 0),
+      row(0, 1e-12),
+      row(0, 10),
+      row(5, 0),
+      row(3, null),
+      row(null, 70),
+      { review: { score: 2 }, trial: null },
+    ];
+    expect(compareEstimates(rows)).toEqual({
+      pairs: 6,
+      agreed: 0,
+      reversed: 1,
+      trialTieOnly: 2,
+      reviewTieOnly: 2,
+      bothTied: 1,
+      separated: 3,
+    });
+    expect(compareEstimates([]).pairs).toBe(0);
+    expect(compareEstimates([row(0, 0)]).pairs).toBe(0);
+    expect(
+      compareEstimates([row(10, 10, [0, 20]), row(20, 30, [20 + 1e-12, 40])])
+        .separated,
+    ).toBe(0);
+    expect(compareEstimates([row(1, 60), row(2, 60.0001)])).toMatchObject({
+      agreed: 1,
+      separated: 1,
+    });
+  });
 });
