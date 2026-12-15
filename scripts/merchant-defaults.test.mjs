@@ -236,3 +236,23 @@ it("rejects optional initialization, prefilled databases, extra gates and negate
     ).toBeFalsy();
   }
 });
+
+it("does not conflate gated configuration with unconditional startup", () => {
+  const gated =
+    example.replace(
+      "Watch(",
+      "function A:OnEnable() if not db.optIn then return end\nWatch(",
+    ) + "\nend";
+  expect(inspect(gated).guards).toEqual([]);
+  const prefilled = "db = db or {autoRepair=false}\n" + example;
+  expect(inspect(prefilled).settings[0].init).toBeUndefined();
+  const optional = `
+local DB_DEFAULTS={profile={autoRepair=true}}
+function A:InitConfig()
+  if self.optIn then
+    self.dbObject=AceDB:New("Test",DB_DEFAULTS,true)
+    self.db=self.dbObject.profile
+  end
+end`;
+  expect(inspect(optional).settings[0].init).toBeUndefined();
+});

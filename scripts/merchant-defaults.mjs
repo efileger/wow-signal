@@ -32,67 +32,90 @@ function fieldKey(field) {
   return field.type === "TableKeyString" ? name(field.key) : literal(field.key);
 }
 
+// Limit startup to direct statements before a possible early exit. Allow
+// only a client event's add-on-name check and the already-initialized guard.
+function direct(body) {
+  const statements = [];
+  for (const n of body) {
+    const cond = n.clauses?.[0]?.condition;
+    if (
+      [...nodes(n, false)].some((t) => t.type === "ReturnStatement") &&
+      !(
+        cond?.operator === "~=" &&
+        name(cond.left) === "name" &&
+        /addon/i.test(name(cond.right))
+      ) &&
+      name(cond) !== "self.db"
+    )
+      break;
+    statements.push(n);
+  }
+  return statements;
+}
+
 function startup(body) {
-  const statements = [...body];
-  for (const s of body) {
+  const statements = direct(body);
+  for (const s of direct(body)) {
     if (
       s.type === "FunctionDeclaration" &&
       /:On(?:Enable|Initialize)$/.test(name(s.identifier))
     )
-      statements.push(...s.body);
+      statements.push(...direct(s.body));
     if (
       s.type === "AssignmentStatement" &&
       /\.(PLAYER_LOGIN|ADDON_LOADED)$/.test(name(s.variables[0])) &&
       s.init[0]?.type === "FunctionDeclaration"
     )
-      statements.push(...s.init[0].body);
+      statements.push(...direct(s.init[0].body));
   }
-
   return statements;
 }
 
-// Keep the fresh-profile initialization site, not just a table called
-// defaults. Limit this to two recognizable database idioms.
+function aceProfile(target, body) {
+  for (const f of body) {
+    if (
+      f.type !== "FunctionDeclaration" ||
+      !/:Init(?:Config|DB|ialize)?$/i.test(name(f.identifier))
+    )
+      continue;
+    const statements = direct(f.body).flatMap((n) =>
+      name(n.clauses?.[0]?.condition) === "AceDB"
+        ? direct(n.clauses[0].body)
+        : [n],
+    );
+    for (const [i, n] of statements.entries()) {
+      const assign = statements[i + 1];
+      if (
+        n.type === "AssignmentStatement" &&
+        name(n.init[0]?.base) === "AceDB:New" &&
+        name(n.init[0].arguments?.[1]) === target &&
+        assign?.type === "AssignmentStatement" &&
+        name(assign.variables[0]) === "self.db" &&
+        name(assign.init[0]) === name(n.variables[0]) + ".profile"
+      )
+        return { db: name(f.identifier.base) + ".db", init: line(n) };
+    }
+  }
+  return {};
+}
+
+// Keep the initialization site, not just a table called defaults.
 function initialize(target, profile, all, body) {
-  const direct = startup(body);
+  if (profile) return aceProfile(target, body);
   // A prefilled database defeats the nil-only copy on a fresh profile.
   if (
-    !profile &&
     all.some((n) =>
       n.variables?.some(
-        (v, i) => name(v) === "db" && n.init?.[i]?.fields?.length,
+        (v, i) =>
+          name(v) === "db" &&
+          [...nodes(n.init?.[i], false)].some((t) => t.fields?.length),
       ),
     )
   )
     return {};
-  for (const n of all) {
+  for (const n of startup(body)) {
     if (
-      profile &&
-      n.type === "AssignmentStatement" &&
-      n.variables.length === 1 &&
-      name(n.init[0]?.base) === "AceDB:New" &&
-      name(n.init[0].arguments?.[1]) === target &&
-      all.some(
-        (s) =>
-          s.type === "AssignmentStatement" &&
-          name(s.variables[0]) === "self.db" &&
-          name(s.init[0]) === name(n.variables[0]) + ".profile",
-      )
-    ) {
-      const owner = all.find(
-        (f) =>
-          f.type === "FunctionDeclaration" &&
-          f.identifier?.indexer === ":" &&
-          line(f) < line(n) &&
-          line(n) < f.loc.end.line,
-      );
-      if (owner)
-        return { db: name(owner.identifier.base) + ".db", init: line(n) };
-    }
-    if (
-      profile ||
       n.type !== "ForGenericStatement" ||
-      !direct.includes(n) ||
       n.variables.length !== 2 ||
       name(n.iterators[0]?.base) !== "pairs" ||
       name(n.iterators[0]?.arguments?.[0]) !== target
