@@ -1,0 +1,790 @@
+{
+  "schemaVersion": 1,
+  "provider": "github-rest",
+  "collectedAt": "2026-12-17T15:06:48.052Z",
+  "client": {
+    "name": "World of Warcraft: Forever",
+    "interface": 16001
+  },
+  "addons": [
+    {
+      "id": "github:905553",
+      "name": "Bagnon",
+      "repository": {
+        "value": {
+          "id": 905553,
+          "url": "https://github.com/Jaliborc/Bagnon",
+          "stars": 207,
+          "pushedAt": "2026-12-10T16:11:34Z",
+          "license": null
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Jaliborc/Bagnon",
+          "observedAt": "2026-12-11T01:35:27.990Z"
+        }
+      },
+      "release": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/Jaliborc/Bagnon/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:33.845Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "default-branch",
+          "ref": "master",
+          "sha": "d5e3e9db56b83f2bcdf87c1220596515a24fa6e7"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Jaliborc/Bagnon/commits/master",
+          "observedAt": "2026-12-17T15:06:36.039Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          120107,
+          50504,
+          40402,
+          30404,
+          20506,
+          16001,
+          11509
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Jaliborc/Bagnon/contents/Bagnon.toc?ref=d5e3e9db56b83f2bcdf87c1220596515a24fa6e7",
+          "observedAt": "2026-12-16T03:44:54.127Z"
+        }
+      },
+      "workflows": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/Jaliborc/Bagnon/contents/.github/workflows?ref=d5e3e9db56b83f2bcdf87c1220596515a24fa6e7",
+          "observedAt": "2026-12-16T03:44:54.281Z"
+        }
+      }
+    },
+    {
+      "id": "github:716469792",
+      "name": "BetterBags",
+      "repository": {
+        "value": {
+          "id": 716469792,
+          "url": "https://github.com/Cidan/BetterBags",
+          "stars": 106,
+          "pushedAt": "2026-12-02T15:46:54Z",
+          "license": "MIT"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags",
+          "observedAt": "2026-12-16T03:44:54.528Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 466539119,
+          "tag": "v0.9.7",
+          "publishedAt": "2026-12-02T15:48:01Z",
+          "assets": [
+            {
+              "id": 822929764,
+              "name": "BetterBags-v0.9.7.zip",
+              "downloads": 301
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:36.694Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v0.9.7",
+          "sha": "1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/commits/v0.9.7",
+          "observedAt": "2026-12-17T15:06:37.332Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/contents/BetterBags_Camelot.toc?ref=1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+          "observedAt": "2026-12-08T21:06:41.378Z"
+        }
+      },
+      "workflows": {
+        "value": [
+          "bugboard.yml",
+          "claude.yml",
+          "luacheck.yml",
+          "release.yml",
+          "release_alpha.yaml",
+          "test.yml"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Cidan/BetterBags/contents/.github/workflows?ref=1415b4b4d39edc7dee9e8015fdbe2b92bb82ea9d",
+          "observedAt": "2026-12-08T21:06:41.616Z"
+        }
+      }
+    },
+    {
+      "id": "github:1411699833",
+      "name": "Bags Forever",
+      "repository": {
+        "value": {
+          "id": 1411699833,
+          "url": "https://github.com/APGM82/BagsForever",
+          "stars": 0,
+          "pushedAt": "2026-11-12T07:56:16Z",
+          "license": "MIT"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/APGM82/BagsForever",
+          "observedAt": "2026-12-16T03:44:55.465Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 407835480,
+          "tag": "v1.00",
+          "publishedAt": "2026-10-09T11:10:29Z",
+          "assets": [
+            {
+              "id": 624734747,
+              "name": "BagsForever-1.00.zip",
+              "downloads": 40
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/APGM82/BagsForever/releases?per_page=5",
+          "observedAt": "2026-12-16T03:44:55.891Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v1.00",
+          "sha": "deaad5a278e455e573a33c483ee81b777812d6c0"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/APGM82/BagsForever/commits/v1.00",
+          "observedAt": "2026-12-16T03:44:56.407Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/APGM82/BagsForever/contents/BagsForever/BagsForever.toc?ref=deaad5a278e455e573a33c483ee81b777812d6c0",
+          "observedAt": "2026-11-25T21:31:25.461Z"
+        }
+      },
+      "workflows": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/APGM82/BagsForever/contents/.github/workflows?ref=deaad5a278e455e573a33c483ee81b777812d6c0",
+          "observedAt": "2026-12-16T03:44:56.537Z"
+        }
+      }
+    },
+    {
+      "id": "github:1379284941",
+      "name": "AKForeverBags",
+      "repository": {
+        "value": {
+          "id": 1379284941,
+          "url": "https://github.com/ajkatz/AKForeverBags",
+          "stars": 0,
+          "pushedAt": "2026-11-29T21:31:22Z",
+          "license": "MIT"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/ajkatz/AKForeverBags",
+          "observedAt": "2026-12-16T03:44:56.857Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 462678038,
+          "tag": "v0.6.0",
+          "publishedAt": "2026-11-29T21:24:44Z",
+          "assets": [
+            {
+              "id": 809943414,
+              "name": "AKForeverBags-v0.6.0-forever.zip",
+              "downloads": 23
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/ajkatz/AKForeverBags/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:38.185Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v0.6.0",
+          "sha": "7e2dc41a74519c384ef95ca7304b903255f3f496"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/ajkatz/AKForeverBags/commits/v0.6.0",
+          "observedAt": "2026-12-17T15:06:38.604Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/ajkatz/AKForeverBags/contents/AKForeverBags.toc?ref=7e2dc41a74519c384ef95ca7304b903255f3f496",
+          "observedAt": "2026-11-30T00:33:37.688Z"
+        }
+      },
+      "workflows": {
+        "value": [
+          "discord-announce.yml",
+          "package-check.yml",
+          "release.yml",
+          "tests.yml"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/ajkatz/AKForeverBags/contents/.github/workflows?ref=7e2dc41a74519c384ef95ca7304b903255f3f496",
+          "observedAt": "2026-11-30T00:33:37.810Z"
+        }
+      }
+    },
+    {
+      "id": "github:1448404926",
+      "name": "BagSmith",
+      "repository": {
+        "value": {
+          "id": 1448404926,
+          "url": "https://github.com/Shweep8/bagsmith",
+          "stars": 0,
+          "pushedAt": "2026-12-16T03:42:01Z",
+          "license": "NOASSERTION"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Shweep8/bagsmith",
+          "observedAt": "2026-12-16T03:44:57.710Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 485763556,
+          "tag": "v2.7.1",
+          "publishedAt": "2026-12-17T02:53:23Z",
+          "assets": [
+            {
+              "id": 893669841,
+              "name": "BagSmith-2.7.1.zip",
+              "downloads": 12
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Shweep8/bagsmith/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:39.356Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v2.7.1",
+          "sha": "674b44fce470f652ee713ed83a7ee44a5e75bd8c"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Shweep8/bagsmith/commits/v2.7.1",
+          "observedAt": "2026-12-17T15:06:39.948Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Shweep8/bagsmith/contents/BagSmith/BagSmith.toc?ref=674b44fce470f652ee713ed83a7ee44a5e75bd8c",
+          "observedAt": "2026-12-17T15:06:40.268Z"
+        }
+      },
+      "workflows": {
+        "value": [
+          "tests.yml"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Shweep8/bagsmith/contents/.github/workflows?ref=674b44fce470f652ee713ed83a7ee44a5e75bd8c",
+          "observedAt": "2026-12-17T15:06:40.560Z"
+        }
+      }
+    },
+    {
+      "id": "github:77284675",
+      "name": "Baud Bag",
+      "repository": {
+        "value": {
+          "id": 77284675,
+          "url": "https://github.com/gsnerf/Baud-Bag",
+          "stars": 6,
+          "pushedAt": "2026-12-07T22:17:26Z",
+          "license": null
+        },
+        "source": {
+          "url": "https://api.github.com/repos/gsnerf/Baud-Bag",
+          "observedAt": "2026-12-16T03:44:59.036Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 472961636,
+          "tag": "v12.1.7.2",
+          "publishedAt": "2026-12-07T22:16:14Z",
+          "assets": [
+            {
+              "id": 847608645,
+              "name": "BaudBag-v12.1.7.2.zip",
+              "downloads": 28
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/gsnerf/Baud-Bag/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:41.293Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v12.1.7.2",
+          "sha": "c91a1d55e94ed1e534a69cc959dc804f22d293ee"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/gsnerf/Baud-Bag/commits/v12.1.7.2",
+          "observedAt": "2026-12-17T15:06:41.767Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          120107,
+          11509,
+          20506,
+          38002,
+          50504,
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/gsnerf/Baud-Bag/contents/BaudBag.toc?ref=c91a1d55e94ed1e534a69cc959dc804f22d293ee",
+          "observedAt": "2026-12-08T21:06:46.282Z"
+        }
+      },
+      "workflows": {
+        "value": [
+          "release.yml"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/gsnerf/Baud-Bag/contents/.github/workflows?ref=c91a1d55e94ed1e534a69cc959dc804f22d293ee",
+          "observedAt": "2026-12-08T21:06:46.468Z"
+        }
+      }
+    },
+    {
+      "id": "github:220860568",
+      "name": "Baggins",
+      "repository": {
+        "value": {
+          "id": 220860568,
+          "url": "https://github.com/doadin/Baggins",
+          "stars": 5,
+          "pushedAt": "2026-12-14T21:17:51Z",
+          "license": "Zlib"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/doadin/Baggins",
+          "observedAt": "2026-12-16T03:45:00.224Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 482312716,
+          "tag": "v6.0.9",
+          "publishedAt": "2026-12-14T21:19:28Z",
+          "assets": [
+            {
+              "id": 881803108,
+              "name": "Baggins-v6.0.9-bcc.zip",
+              "downloads": 3
+            },
+            {
+              "id": 881808752,
+              "name": "Baggins-v6.0.9-cata.zip",
+              "downloads": 2
+            },
+            {
+              "id": 881800046,
+              "name": "Baggins-v6.0.9-classic.zip",
+              "downloads": 2
+            },
+            {
+              "id": 881814694,
+              "name": "Baggins-v6.0.9-forever.zip",
+              "downloads": 7
+            },
+            {
+              "id": 881811966,
+              "name": "Baggins-v6.0.9-mists.zip",
+              "downloads": 2
+            },
+            {
+              "id": 881806178,
+              "name": "Baggins-v6.0.9-wrath.zip",
+              "downloads": 2
+            },
+            {
+              "id": 881797307,
+              "name": "Baggins-v6.0.9.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/doadin/Baggins/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:42.604Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v6.0.9",
+          "sha": "8cc624eef2f134157340ca95e6f221af54bd7ad3"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/doadin/Baggins/commits/v6.0.9",
+          "observedAt": "2026-12-17T15:06:42.965Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          120107,
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/doadin/Baggins/contents/Baggins.toc?ref=8cc624eef2f134157340ca95e6f221af54bd7ad3",
+          "observedAt": "2026-12-16T03:45:00.939Z"
+        }
+      },
+      "workflows": {
+        "value": [
+          "build.yml",
+          "check.yml",
+          "pull_request.yml"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/doadin/Baggins/contents/.github/workflows?ref=8cc624eef2f134157340ca95e6f221af54bd7ad3",
+          "observedAt": "2026-12-16T03:45:01.098Z"
+        }
+      }
+    },
+    {
+      "id": "github:1411053455",
+      "name": "Bleakfiber’s Bags",
+      "repository": {
+        "value": {
+          "id": 1411053455,
+          "url": "https://github.com/Bleakfiber/BleakfibersBags-Forever",
+          "stars": 0,
+          "pushedAt": "2026-10-10T15:11:43Z",
+          "license": "NOASSERTION"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever",
+          "observedAt": "2026-12-16T03:45:01.419Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 407350236,
+          "tag": "v1.4.0",
+          "publishedAt": "2026-10-08T23:46:36Z",
+          "assets": [
+            {
+              "id": 623363880,
+              "name": "BleakfibersBags-Forever.1.4.0.zip",
+              "downloads": 132
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever/releases?per_page=5",
+          "observedAt": "2026-12-16T03:45:01.726Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v1.4.0",
+          "sha": "b1e5e07c397c702205edb9e5b025b1911a99fcee"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever/commits/v1.4.0",
+          "observedAt": "2026-12-16T03:45:02.004Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever/contents/BleakfibersBags-Forever/BleakfibersBags-Forever.toc?ref=b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "observedAt": "2026-11-29T16:21:59.636Z"
+        }
+      },
+      "workflows": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/Bleakfiber/BleakfibersBags-Forever/contents/.github/workflows?ref=b1e5e07c397c702205edb9e5b025b1911a99fcee",
+          "observedAt": "2026-12-16T03:45:02.099Z"
+        }
+      }
+    },
+    {
+      "id": "github:1351558104",
+      "name": "Warpee",
+      "repository": {
+        "value": {
+          "id": 1351558104,
+          "url": "https://github.com/bdotqw/Warpee",
+          "stars": 0,
+          "pushedAt": "2026-12-15T04:02:38Z",
+          "license": "NOASSERTION"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/bdotqw/Warpee",
+          "observedAt": "2026-12-16T03:45:02.420Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 482659287,
+          "tag": "v15.1",
+          "publishedAt": "2026-12-15T04:02:57Z",
+          "assets": [
+            {
+              "id": 883187103,
+              "name": "Warpee-v15.1.zip",
+              "downloads": 10
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/bdotqw/Warpee/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:43.857Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v15.1",
+          "sha": "b1c8fa834fedf4186a8a55709b12435b131923d3"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/bdotqw/Warpee/commits/v15.1",
+          "observedAt": "2026-12-17T15:06:44.377Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          120107,
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/bdotqw/Warpee/contents/Warpee.toc?ref=b1c8fa834fedf4186a8a55709b12435b131923d3",
+          "observedAt": "2026-12-16T03:45:03.933Z"
+        }
+      },
+      "workflows": {
+        "value": [
+          "release.yml"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/bdotqw/Warpee/contents/.github/workflows?ref=b1c8fa834fedf4186a8a55709b12435b131923d3",
+          "observedAt": "2026-12-16T03:45:04.089Z"
+        }
+      }
+    },
+    {
+      "id": "github:1432516620",
+      "name": "Rummage",
+      "repository": {
+        "value": {
+          "id": 1432516620,
+          "url": "https://github.com/SeanShaffer88/Rummage",
+          "stars": 0,
+          "pushedAt": "2026-12-14T22:38:55Z",
+          "license": "GPL-3.0"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/SeanShaffer88/Rummage",
+          "observedAt": "2026-12-16T03:45:04.473Z"
+        }
+      },
+      "release": {
+        "value": {
+          "id": 485991421,
+          "tag": "v1.30.1",
+          "publishedAt": "2026-12-17T07:36:10Z",
+          "assets": [
+            {
+              "id": 894618042,
+              "name": "Rummage-1.30.1-forever.zip",
+              "downloads": 16
+            }
+          ]
+        },
+        "source": {
+          "url": "https://api.github.com/repos/SeanShaffer88/Rummage/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:45.140Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "release-tag",
+          "ref": "v1.30.1",
+          "sha": "ef923c138f03cd539678fd10a9556c43cfe29bbe"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/SeanShaffer88/Rummage/commits/v1.30.1",
+          "observedAt": "2026-12-17T15:06:45.407Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/SeanShaffer88/Rummage/contents/Rummage/Rummage.toc?ref=ef923c138f03cd539678fd10a9556c43cfe29bbe",
+          "observedAt": "2026-12-17T15:06:45.620Z"
+        }
+      },
+      "workflows": {
+        "value": [
+          "ci.yml",
+          "release.yml"
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/SeanShaffer88/Rummage/contents/.github/workflows?ref=ef923c138f03cd539678fd10a9556c43cfe29bbe",
+          "observedAt": "2026-12-17T15:06:45.946Z"
+        }
+      }
+    },
+    {
+      "id": "github:1457399136",
+      "name": "Simple Bag List",
+      "repository": {
+        "value": {
+          "id": 1457399136,
+          "url": "https://github.com/lancem87/SimpleBagList",
+          "stars": 0,
+          "pushedAt": "2026-11-14T05:07:50Z",
+          "license": null
+        },
+        "source": {
+          "url": "https://api.github.com/repos/lancem87/SimpleBagList",
+          "observedAt": "2026-12-11T01:35:34.654Z"
+        }
+      },
+      "release": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/lancem87/SimpleBagList/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:46.583Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "default-branch",
+          "ref": "master",
+          "sha": "8be40d95fdfe8e1e96765d82be80f6221ca568b5"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/lancem87/SimpleBagList/commits/master",
+          "observedAt": "2026-12-17T15:06:46.974Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/lancem87/SimpleBagList/contents/SimpleBagList.toc?ref=8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "observedAt": "2026-11-29T16:21:59.566Z"
+        }
+      },
+      "workflows": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/lancem87/SimpleBagList/contents/.github/workflows?ref=8be40d95fdfe8e1e96765d82be80f6221ca568b5",
+          "observedAt": "2026-12-16T03:45:06.492Z"
+        }
+      }
+    },
+    {
+      "id": "github:1453370109",
+      "name": "AdiBagsForever",
+      "repository": {
+        "value": {
+          "id": 1453370109,
+          "url": "https://github.com/CrobIT-Solution/AdiBagsForever",
+          "stars": 0,
+          "pushedAt": "2026-11-14T10:22:37Z",
+          "license": "GPL-3.0"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/CrobIT-Solution/AdiBagsForever",
+          "observedAt": "2026-12-11T01:35:35.447Z"
+        }
+      },
+      "release": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/CrobIT-Solution/AdiBagsForever/releases?per_page=5",
+          "observedAt": "2026-12-17T15:06:47.598Z"
+        }
+      },
+      "revision": {
+        "value": {
+          "kind": "default-branch",
+          "ref": "main",
+          "sha": "b6c95470b43bf2aba2ac0eb535e85577952aa9bd"
+        },
+        "source": {
+          "url": "https://api.github.com/repos/CrobIT-Solution/AdiBagsForever/commits/main",
+          "observedAt": "2026-12-17T15:06:48.050Z"
+        }
+      },
+      "clientDeclaration": {
+        "value": [
+          16001
+        ],
+        "source": {
+          "url": "https://api.github.com/repos/CrobIT-Solution/AdiBagsForever/contents/AdiBags_FE/AdiBags_FE_Camelot.toc?ref=b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "observedAt": "2026-11-29T16:21:59.684Z"
+        }
+      },
+      "workflows": {
+        "value": null,
+        "source": {
+          "url": "https://api.github.com/repos/CrobIT-Solution/AdiBagsForever/contents/.github/workflows?ref=b6c95470b43bf2aba2ac0eb535e85577952aa9bd",
+          "observedAt": "2026-12-16T03:45:07.436Z"
+        }
+      }
+    }
+  ]
+}
