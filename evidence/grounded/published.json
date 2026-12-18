@@ -1,9 +1,9 @@
 {
-  "snapshot": "refresh-2026-12-17T16-06-59-045Z.json",
+  "snapshot": "refresh-2026-12-18T15-57-47-509Z.json",
   "checkedAt": "2026-12-10T19:55:27.789Z",
   "refreshDays": 1,
   "dailyLimit": 50,
-  "lastBatchAt": "2026-12-17T16:06:59.045Z",
+  "lastBatchAt": "2026-12-18T15:57:47.509Z",
   "lastBatchLimit": 50,
   "lastBatchWasTopUp": false
 }
