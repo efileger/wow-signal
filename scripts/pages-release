@@ -17,8 +17,8 @@ api() {
 verify_production() {
   local expected=$1
   shift
-  local deployment
-  for _ in {1..6}; do
+  local deployment attempt max_attempts=10
+  for ((attempt = 1; attempt <= max_attempts; attempt++)); do
     if deployment=$(api "$project_url" |
       jq -ce --arg sha "$expected" '
         .result.canonical_deployment
@@ -29,7 +29,9 @@ verify_production() {
       printf '%s\n' "$deployment"
       return 0
     fi
-    sleep 5
+    if ((attempt < max_attempts)); then
+      sleep 10
+    fi
   done
   printf 'Production verification failed for %s. Inspect the deployment and roll back if needed.\n' "$expected" >&2
   return 1
