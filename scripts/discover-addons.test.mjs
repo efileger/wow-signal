@@ -163,15 +163,46 @@ describe("GitHub topic discovery", () => {
         ),
       ),
     );
-    expect(discoveryQueries).toHaveLength(9);
-    expect(new Set(discoveryQueries.map(([query]) => query)).size).toBe(9);
+    expect(discoveryQueries).toHaveLength(10);
+    expect(new Set(discoveryQueries.map(([query]) => query)).size).toBe(10);
     expect(discoveryQueries.filter(([, limit]) => limit !== 25)).toEqual([
-      ["is:public topic:wow-forever topic:professions", 50],
+      ["is:public topic:wow-forever topic:professions", 100],
       ["is:public topic:wow-forever topic:auction-house", 50],
     ]);
   });
-  it("preserves both sources when the 50th profession result also matches auction-house", async () => {
-    const page = Array.from({ length: 50 }, (_, i) =>
+  it("finds inventory-only projects and joins overlapping bag results by ID", async () => {
+    const shared = repo(1, "a/shared", [
+      ...forever,
+      "inventory",
+      "bags-inventory",
+    ]);
+    const result = await collectDiscovery({
+      clock: () => new Date(source.observedAt),
+      fetcher: async (url) => {
+        if (url.endsWith("/releases/latest")) return response([], false, 404);
+        const query = new URL(url).searchParams.get("q");
+        if (query === "is:public topic:wow-forever topic:inventory")
+          return response([
+            shared,
+            repo(2, "b/solo", [...forever, "inventory"]),
+          ]);
+        return response(query.endsWith("topic:bags-inventory") ? [shared] : []);
+      },
+    });
+    expect(
+      result.projects.map(({ id, categories, sources }) => [
+        id,
+        categories,
+        sources.length,
+      ]),
+    ).toEqual([
+      ["github:1", ["inventory"], 2],
+      ["github:2", ["inventory"], 1],
+    ]);
+    expect(result.releaseRequests).toBe(2);
+  });
+  it("preserves both sources when the 100th profession result also matches auction-house", async () => {
+    const page = Array.from({ length: 100 }, (_, i) =>
       repo(i + 1, `a/project-${i + 1}`, [...forever, "professions"]),
     );
     const shared = page.at(-1);
@@ -182,35 +213,35 @@ describe("GitHub topic discovery", () => {
         if (url.endsWith("/releases/latest")) return response([], false, 404);
         const query = new URL(url).searchParams.get("q");
         if (query === "is:public topic:wow-forever topic:professions")
-          return response(page, false, 200, 51);
+          return response(page, false, 200, 101);
         return response(query.endsWith("topic:auction-house") ? [shared] : []);
       },
     });
-    expect(result.projects).toHaveLength(50);
+    expect(result.projects).toHaveLength(100);
     expect(result.releaseRequests).toBe(8);
     const sources = result.queries.filter(({ returned }) => returned > 0);
     expect(sources.map(({ total, returned }) => [total, returned])).toEqual([
-      [51, 50],
+      [101, 100],
       [1, 1],
     ]);
-    expect(result.projects.find((p) => p.id === "github:50")).toMatchObject({
+    expect(result.projects.find((p) => p.id === "github:100")).toMatchObject({
       categories: ["professions", "economy"],
       sources: sources.map(({ url, observedAt }) => ({ url, observedAt })),
     });
   });
   it.each([
-    [49, false],
-    [50, true],
-    [51, false],
+    [99, false],
+    [100, true],
+    [101, false],
   ])(
-    "rejects an invalid 50-result page (rows %i, incomplete %s)",
+    "rejects an invalid 100-result page (rows %i, incomplete %s)",
     async (count, incomplete) => {
       const items = Array.from({ length: count }, (_, i) =>
         repo(i + 1, `a/project-${i + 1}`, forever),
       );
       await expect(
         collectDiscovery({
-          fetcher: async () => response(items, incomplete, 200, 51),
+          fetcher: async () => response(items, incomplete, 200, 101),
         }),
       ).rejects.toThrow(/Incomplete/);
     },
