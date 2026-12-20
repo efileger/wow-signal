@@ -1,6 +1,13 @@
 import { it, expect, onTestFinished as afterTest } from "vitest";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { recover } from "./recover-evidence.mjs";
@@ -84,6 +91,8 @@ function fixture(cleanup, grounded = true, extra = false) {
     history: [{ updated: "2026-03-31T00:00:00Z", ref: branch, head: base }],
     associated: [],
     calls: [],
+    reports: [],
+    reviews: [],
     workflow: "example/test/" + run.path + "@refs/heads/main",
   };
   const command = (tool, ...args) => {
@@ -109,6 +118,7 @@ function fixture(cleanup, grounded = true, extra = false) {
       );
       git("update-ref", "refs/heads/main", merge);
       state.open = false;
+      if (state.advance) advanceMain();
       return "";
     }
     expect(tool).toBe("gh");
@@ -141,10 +151,27 @@ function fixture(cleanup, grounded = true, extra = false) {
       if (state.race) git("update-ref", "refs/heads/" + state.race, base);
       return JSON.stringify(state.history);
     }
+    if (args[1] === "repos/example/test/pulls/19/reviews?per_page=100") {
+      if (state.reviewFailure) throw new Error("private-error-detail");
+      expect(args[2]).toBe("--jq");
+      return execFileSync("jq", [args[3]], {
+        encoding: "utf8",
+        input: JSON.stringify(
+          Array.isArray(state.reviews)
+            ? state.reviews.map((state) => ({ state }))
+            : state.reviews,
+        ),
+      });
+    }
     if (args[0] === "pr")
       return JSON.stringify(
         state.open && (state.competing || args.includes(branch))
-          ? [{ number: 19, isCrossRepository: false }]
+          ? [
+              {
+                number: state.listNumber ?? 19,
+                isCrossRepository: state.fork ?? false,
+              },
+            ]
           : [],
       );
     if (args[1] === "user") return state.noUser ? "{}" : '{"id":10}';
@@ -152,8 +179,8 @@ function fixture(cleanup, grounded = true, extra = false) {
     return JSON.stringify(pr);
   };
   const read = async (path) => {
-    const root = "/repos/example/test/actions/runs/31";
-    if (state.metadataFailure) throw new Error("inaccessible");
+    const root = "/repos/example/test/actions/runs/" + run.id;
+    if (state.metadataFailure) assert.fail("inaccessible");
     if (path === root) return run;
     if (path === root + "/artifacts")
       return { total_count: 1, artifacts: [artifact] };
@@ -176,10 +203,29 @@ function fixture(cleanup, grounded = true, extra = false) {
       ],
     };
   };
+  function advanceMain() {
+    const next = git(
+      "commit-tree",
+      "main^{tree}",
+      "-p",
+      "main",
+      "-m",
+      "unrelated update",
+    );
+    git("update-ref", "refs/heads/main", next);
+    pr.base.sha = next;
+    if (!state.merges) state.status = "diverged";
+  }
   return {
     state,
     git,
-    invoke: () => recover("example/test", 12, command, read, state.workflow),
+    advanceMain,
+    write,
+    folder,
+    invoke: () =>
+      recover("example/test", 12, command, read, state.workflow, (message) =>
+        state.reports.push(message),
+      ),
   };
 }
 
@@ -191,6 +237,10 @@ for (const grounded of [true, false])
       await invoke();
       expect(git("rev-parse", "HEAD")).toBe(git("rev-parse", "main"));
       expect(git("rev-parse", "HEAD^2")).toBe(state.pr.head.sha);
+      expect(state.reports[0]).toMatch(/Recovered.*pull\/19/);
+      expect(
+        state.calls.filter(([, , path]) => path?.includes("/reviews?")),
+      ).toHaveLength(1);
       await invoke();
       expect(state.merges).toBe(1);
     },
@@ -202,6 +252,7 @@ it("leaves unrelated changes intact and never retries rejected checks", async ({
   for (const extra of [true, false]) {
     const { state, invoke } = fixture(onTestFinished, true, extra);
     state.blocked = !extra;
+    state.reviews = ["COMMENTED", "APPROVED"];
     await expect(invoke()).rejects.toThrow(extra ? /data|scope/ : /verify/);
     expect(state.merges).toBe(0);
   }
@@ -301,6 +352,7 @@ it("does not retry an uncertain create and can resume its open PR later", async 
   state.interrupted = true;
   await expect(invoke()).rejects.toThrow(/response unavailable/);
   expect([state.creates, state.merges]).toEqual([1, 0]);
+  expect(state.reports[0]).toMatch(/creation uncertain.*tree\/automation/);
   await invoke();
   expect([state.creates, state.merges]).toEqual([1, 1]);
 });
@@ -380,3 +432,161 @@ it("does not adopt competing branches or proceed without replay metadata", async
   expect(state.merges).toBe(0);
   expect(git("rev-parse", "HEAD")).toBe(state.pr.base.sha);
 });
+
+for (const grounded of [true, false]) {
+  it.each([true, false])(
+    "preserves a stale " +
+      (grounded ? "grounded" : "inventory") +
+      " candidate across two days (open=%s)",
+    async (open) => {
+      const { state, invoke, advanceMain, git } = fixture(afterTest, grounded);
+      state.open = open;
+      advanceMain();
+      const own = state.workflow;
+      const other = grounded ? "evidence-refresh" : "grounded-assessment";
+      for (let day = 1; day <= 2; day++) {
+        state.workflow = own;
+        await expect(invoke()).rejects.toThrow();
+        state.workflow =
+          "example/test/.github/workflows/" + other + ".yml@refs/heads/main";
+        if (open) await expect(invoke()).rejects.toThrow();
+        else await invoke();
+      }
+      expect(state.reports).toHaveLength(4);
+      expect(
+        state.reports.filter((line) =>
+          line.startsWith("Other publisher warning"),
+        ),
+      ).toHaveLength(open ? 0 : 2);
+      for (const report of state.reports) {
+        expect(report).toContain("Stale");
+        expect(report).toContain(
+          open ? "/pull/19" : "/tree/" + state.pr.head.ref,
+        );
+      }
+      expect([state.creates, state.merges]).toEqual([0, 0]);
+      expect(git("rev-parse", state.pr.head.ref)).toBe(state.pr.head.sha);
+      expect(git("rev-parse", "HEAD")).toBe(state.pr.base.sha);
+    },
+  );
+
+  it(
+    "stops collection if main advances after recovery " + grounded,
+    async () => {
+      const { state, invoke, git } = fixture(afterTest, grounded);
+      state.advance = true;
+      await expect(invoke()).rejects.toThrow(/merged result/);
+      expect(state.reports[0]).toContain("Merge result");
+      git("switch", "-q", "--detach", "main");
+      await invoke();
+      expect(state.merges).toBe(1);
+    },
+  );
+
+  it(
+    "blocks a second interruption whose trigger predates the recovered parent " +
+      grounded,
+    async () => {
+      const { state, invoke, git, write, folder } = fixture(
+        afterTest,
+        grounded,
+      );
+      await invoke();
+      const merged = git("rev-parse", "HEAD");
+      const snapshot = grounded
+        ? "refresh-2027.json"
+        : "github-topics-2027.json";
+      write(folder + "/published.json", JSON.stringify({ snapshot }));
+      write(folder + "/" + snapshot, "{}");
+      git("add", ".");
+      git("commit", "-qm", "chore: refresh", "-m", "Publisher-Run: 32");
+      const head = git("rev-parse", "HEAD");
+      git("update-ref", "refs/heads/" + state.pr.head.ref, head);
+      git("switch", "-q", "--detach", "main");
+      state.open = true;
+      state.pr.base.sha = merged;
+      state.pr.head.sha = head;
+      state.run.id = state.artifact.workflow_run.id = 32;
+      state.artifact.name = state.artifact.name.replace(/[a-f0-9]{40}$/, head);
+      await expect(invoke()).rejects.toThrow(/publisher run/);
+      expect(state.reports.at(-1)).toContain("Stale");
+      expect(git("rev-parse", "main")).toBe(merged);
+      expect(state.merges).toBe(1);
+    },
+  );
+}
+
+it.each([
+  ["Expired", (s) => (s.artifact.expired = true)],
+  ["Missing authority", (s) => (s.noUser = true)],
+  ["Conflicting", (s) => s.pr.user.id++],
+  ["Conflicting", (s) => (s.pr.head.sha = "b".repeat(40))],
+  ["Conflicting", (s) => (s.artifact.name = "private-error-detail")],
+  ["Missing metadata", (s) => (s.metadataFailure = true)],
+  ["Missing metadata", (s) => (s.reviewFailure = true)],
+  ["Missing metadata", (s) => (s.reviews = Array(100).fill("APPROVED"))],
+  ["Missing metadata", (s) => (s.reviews = {})],
+  ["Prior PR activity", (s) => (s.reviews = ["DISMISSED"])],
+  ["Changes requested", (s) => (s.reviews = ["CHANGES_REQUESTED", "APPROVED"])],
+])(
+  "reports %s safely and keeps the exact candidate",
+  async (reason, change) => {
+    const { state, invoke, git } = fixture(afterTest);
+    change(state);
+    await expect(invoke()).rejects.toThrow();
+    expect(state.reports[0]).toContain(reason);
+    expect(state.reports[0]).toContain(
+      "https://github.com/example/test/pull/19",
+    );
+    expect(state.reports[0]).not.toContain("private-error-detail");
+    expect(state.merges).toBe(0);
+    expect(git("rev-parse", "HEAD")).toBe(state.pr.base.sha);
+  },
+);
+
+it("never links untrusted PR references or adopts a fork", async () => {
+  const { state, invoke } = fixture(afterTest);
+  state.listNumber = "19\n[spoof](https://example.invalid)";
+  await expect(invoke()).rejects.toThrow();
+  expect(state.reports[0]).toContain("/tree/" + state.pr.head.ref);
+  expect(state.reports[0]).not.toContain("spoof");
+  state.fork = true;
+  state.associated = [{ state: "closed" }];
+  await expect(invoke()).rejects.toThrow(/PR history/);
+  expect(state.reports[1]).toContain("Prior PR activity");
+  expect([state.merges, state.creates]).toEqual([0, 0]);
+});
+
+it.each([false, true])(
+  "reports missing authority (credential supplied=%s)",
+  (supplied) => {
+    const dir = mkdtempSync(join(tmpdir(), "publication-"));
+    afterTest(() => rmSync(dir, { recursive: true, force: true }));
+    const path = join(dir, "summary");
+    writeFileSync(
+      join(dir, "gh"),
+      '#!/bin/sh\necho "HTTP 401 $GH_TOKEN" >&2\nexit 1\n',
+      { mode: 0o700 },
+    );
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/recover-evidence.mjs"],
+      {
+        env: {
+          PATH: dir,
+          GH_TOKEN: supplied ? "private-error-detail" : "",
+          GITHUB_STEP_SUMMARY: path,
+          GITHUB_REPOSITORY: "example/test",
+          GITHUB_RUN_ID: "91",
+        },
+      },
+    );
+    // No configured identity retains the existing artifact-only path.
+    expect(result.status).toBe(supplied ? 1 : 0);
+    const summary = readFileSync(path, "utf8");
+    expect(summary).toMatch(/Missing authority.*actions\/runs\/91/);
+    expect(summary + result.stdout + result.stderr).not.toContain(
+      "private-error-detail",
+    );
+  },
+);
