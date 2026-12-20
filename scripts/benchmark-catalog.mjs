@@ -234,6 +234,7 @@ function build(fixture, withBrowser, discoveryMode = false, published = false) {
       "apps/web/src",
       "apps/web/public",
       "apps/web/tsconfig.json",
+      "apps/web/astro.config.mjs",
       "scripts",
       "package.json",
       "evidence",
