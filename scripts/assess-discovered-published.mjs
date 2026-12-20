@@ -8,7 +8,11 @@ import pilot from "../evidence/grounded/pilot-2026-11-29.json" with { type: "jso
 import behaviorProjects from "../evidence/behavior-projects.json" with { type: "json" };
 import { normalizeRepository } from "./discover-addons.mjs";
 import { assessEvidence } from "./assess-evidence.mjs";
-import { githubRequests, inventoryManifestPaths } from "./collect-evidence.mjs";
+import {
+  githubRequests,
+  inventoryManifestPaths,
+  isServiceUnavailable,
+} from "./collect-evidence.mjs";
 import {
   collectGroundedChecks,
   collectGroundedEvidence,
@@ -474,9 +478,15 @@ async function collectCandidate(candidate, get, currentProject) {
         status: "collected",
         reason: null,
         source: revision.source,
+        release,
         entry,
       };
-    return { status: "unchanged", reason: null, source: revision.source };
+    return {
+      status: "unchanged",
+      reason: null,
+      source: revision.source,
+      release,
+    };
   }
   const tree = await get(`${base}/git/trees/${treeSha}?recursive=1`, true);
   if (tree.value === null)
@@ -531,6 +541,7 @@ async function collectCandidate(candidate, get, currentProject) {
     status: "collected",
     reason: null,
     source: revision.source,
+    release,
     entry: collected.entries[0],
   };
 }
@@ -557,6 +568,7 @@ export async function assessDiscoveredPublished({
     dailyLimit = legacyLimit,
     lastBatchLimit = legacyLimit,
     lastBatchWasTopUp = false,
+    lastBatchFailedId,
   } = published;
   const limit = override ?? dailyLimit;
   assert.ok(
@@ -573,10 +585,27 @@ export async function assessDiscoveredPublished({
   const alreadyAttempted = [...attempts.values()].filter(
     (a) => day(Date.parse(a.attemptedAt)) === day(start),
   ).length;
+  const lastDay = day(Date.parse(published.lastBatchAt));
+  assert.ok(
+    lastBatchFailedId === undefined ||
+      (Number.isFinite(lastDay) &&
+        typeof lastBatchFailedId === "string" &&
+        stableId.test(lastBatchFailedId) &&
+        Number.isSafeInteger(Number(lastBatchFailedId.slice(7))) &&
+        day(Date.parse(attempts.get(lastBatchFailedId)?.attemptedAt)) !==
+          lastDay),
+    "Invalid failed assessment identity",
+  );
+  const failure = (addonId) => ({ addonId, reason: "Latest release HTTP 503" });
+  // A failed read spends one slot but must not advance an observation.
+  const failedToday = lastDay === day(start) ? lastBatchFailedId : undefined;
   const metrics = {
     updated: false,
     limit,
-    alreadyAttempted,
+    alreadyAttempted: alreadyAttempted + Number(!!failedToday),
+    partial: !!failedToday,
+    failure: failedToday ? failure(failedToday) : undefined,
+    failed: 0,
     requests: 0,
     retries: 0,
     attempted: 0,
@@ -588,14 +617,13 @@ export async function assessDiscoveredPublished({
   // Allow one increase, never a second pass over today's work or unused slots.
   let topUp = false;
   if (published.lastBatchAt !== undefined) {
-    const last = Date.parse(published.lastBatchAt);
-    assert.ok(Number.isFinite(last), "Invalid last assessment batch date");
-    if (day(start) < day(last)) return metrics;
-    topUp = day(start) === day(last);
+    assert.ok(Number.isFinite(lastDay), "Invalid last assessment batch date");
+    if (day(start) < lastDay) return metrics;
+    topUp = day(start) === lastDay;
     if (topUp && lastBatchWasTopUp) return metrics;
   }
   const available =
-    limit - Math.max(alreadyAttempted, topUp ? lastBatchLimit : 0);
+    limit - Math.max(metrics.alreadyAttempted, topUp ? lastBatchLimit : 0);
   if (available <= 0) return metrics;
   const discoveryPointer = await read(
     join(discoveryDirectory, "published.json"),
@@ -619,11 +647,16 @@ export async function assessDiscoveredPublished({
     Infinity,
     inventory.assessments,
     supplemental,
-  );
+  ).filter(({ addonId }) => addonId !== failedToday);
   const candidates = due.slice(0, available);
   metrics.deferred = due.length - candidates.length;
   if (!candidates.length) return metrics;
   const send = (path, optional) => {
+    assert.equal(
+      day(start),
+      day(now()),
+      "Assessment batch crossed UTC day boundary",
+    );
     assert.ok(
       ++metrics.requests <= candidates.length * requestsPerPin,
       "Assessment request budget exceeded",
@@ -639,18 +672,24 @@ export async function assessDiscoveredPublished({
       // for every unfinished pin, including the one in progress.
       if (
         error?.transientGitHubRead !== true ||
+        metrics.failed ||
         metrics.retries >= 2 ||
         metrics.requests + 1 > metrics.attempted * requestsPerPin
       )
         throw error;
       await wait(1_000);
-      assert.equal(
-        day(start),
-        day(now()),
-        "Assessment batch crossed UTC day boundary",
-      );
       metrics.retries++;
-      result = await send(path, optional);
+      try {
+        result = await send(path, optional);
+      } catch (retryError) {
+        // A later 503 cannot explain a different initial failure.
+        if (
+          isServiceUnavailable(retryError, path) &&
+          !isServiceUnavailable(error, path)
+        )
+          throw error;
+        throw retryError;
+      }
     }
     assert.ok(
       result &&
@@ -665,12 +704,27 @@ export async function assessDiscoveredPublished({
     previous.entries.map((entry) => [entry.addonId, entry]),
   );
   const batch = [];
+  let unconfirmed;
+  let peer;
   for (const candidate of candidates) {
-    const { status, reason, source, entry } = await collectCandidate(
-      candidate,
-      get,
-      currentProject,
-    );
+    const path = `/repositories/${candidate.addonId.slice(7)}/releases/latest`;
+    let result;
+    try {
+      result = await collectCandidate(candidate, get, currentProject);
+    } catch (error) {
+      if (metrics.partial || !isServiceUnavailable(error, path)) throw error;
+      metrics.partial = true;
+      metrics.failure = failure(candidate.addonId);
+      metrics.failed++;
+      metrics.attempted++;
+      unconfirmed = error;
+      continue;
+    }
+    const { status, reason, source, entry } = result;
+    if (status !== "unavailable") {
+      peer = { path, value: result.release.value };
+      unconfirmed = undefined;
+    }
     if (entry) entries.set(candidate.addonId, entry);
     const attempt = {
       addonId: candidate.addonId,
@@ -683,6 +737,13 @@ export async function assessDiscoveredPublished({
     batch.push(attempt);
     metrics.attempted++;
     metrics[status]++;
+  }
+  // Require a successful release read after the 503. If the failure was
+  // last, spend one of its unused reads to reconfirm an earlier peer.
+  if (unconfirmed) {
+    if (!peer) throw unconfirmed;
+    const confirmation = await get(peer.path, true);
+    if (!isDeepStrictEqual(confirmation.value, peer.value)) throw unconfirmed;
   }
   const next = {
     ...previous,
@@ -718,7 +779,7 @@ export async function assessDiscoveredPublished({
     }
     await writeFile(
       temporaryPointer,
-      `${JSON.stringify({ ...published, snapshot, lastBatchAt, lastBatchLimit: limit, lastBatchWasTopUp: topUp }, null, 2)}\n`,
+      `${JSON.stringify({ ...published, snapshot, lastBatchAt, lastBatchLimit: limit, lastBatchWasTopUp: topUp, lastBatchFailedId: metrics.failure?.addonId }, null, 2)}\n`,
       { flag: "wx" },
     );
     await rename(temporaryPointer, pointer);
@@ -743,11 +804,14 @@ export async function assessDiscoveredPublished({
 
 if (import.meta.main) {
   try {
-    console.log(
-      JSON.stringify(
-        await assessDiscoveredPublished({ token: process.env.GITHUB_TOKEN }),
-      ),
-    );
+    const result = await assessDiscoveredPublished({
+      token: process.env.GITHUB_TOKEN,
+    });
+    if (result.partial)
+      console.error(
+        `::warning::One assessment failed today for ${result.failure.addonId}. ${result.failure.reason}. Eligible again next UTC day.`,
+      );
+    console.log(JSON.stringify(result));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
