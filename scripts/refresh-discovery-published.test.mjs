@@ -110,7 +110,7 @@ it("preserves previous complete evidence on provider failure and recovers via a 
   });
   expect(await readFile(previousPath, "utf8")).toEqual(original);
   const current = await read(join(directory, recovered.snapshot));
-  expect(current.queries).toHaveLength(9);
+  expect(current.queries).toHaveLength(discoveryQueries.length);
   expect(
     current.projects.every(({ availability }) => availability === "not-seen"),
   ).toBe(true);
