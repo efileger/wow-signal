@@ -100,7 +100,7 @@ The compact route materially reduces the current full-evidence HTML footprint an
 
 ## Bounded static browsing and search
 
-The catalog emits static pages of up to 40 full cards, with previous and next links that work without JavaScript. Search loads `/catalog/search.json` once per page and filters names, repository aliases and categories in the browser. Each results page shows up to 40 summaries with assessment tier, support limitations and any discovery warnings. Links target the exact project card or inventory comparison by repository ID. The URL keeps the query, category and results page so Back restores the search. If the index is unavailable, static browsing still works.
+The catalog emits static pages of up to 40 full cards, with previous and next links that work without JavaScript. Search loads `/catalog/search.json` once per page and filters names, repository aliases and categories in the browser. Each results page shows up to 40 summaries with assessment tier, support limitations and any discovery warnings. Links target the exact project card or inventory comparison by repository ID. The URL keeps the query, category and results page so Back restores the search. With scripting enabled, the controls reserve their own space while the index loads so cards stay in place. If the index is unavailable, a retry link appears there and static browsing still works.
 
 The release includes both the pages and the index. The HTTP contract checks every identity, page bound, link target, category and evidence tier.
 
