@@ -6,20 +6,24 @@ interface Props {
   count: string;
 }
 const { label, context, count } = Astro.props;
+const pending = Astro.slots.has("pending");
 ---
 
-<div class="controls" data-controls hidden>
-  <slot />
-  <label for="search" class="search">
-    <Search size={19} aria-hidden="true" />
-    <input
-      id="search"
-      type="search"
-      aria-label={label}
-      placeholder={label}
-      autocomplete="off"
-    />
-  </label>
+<div class="filter-area">
+  <div class="controls" data-controls hidden={!pending} inert={pending}>
+    <slot />
+    <label for="search" class="search">
+      <Search size={19} aria-hidden="true" />
+      <input
+        id="search"
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        autocomplete="off"
+      />
+    </label>
+  </div>
+  <slot name="pending" />
 </div>
 <div class="results-bar">
   <p id="results" aria-live="polite">
@@ -45,12 +49,28 @@ const { label, context, count } = Astro.props;
   <slot name="empty" />
 </div>
 <style>
+  /* Let the controls size the loading and retry states, even when they wrap. */
+  .filter-area {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
   .controls {
+    grid-area: 1 / 1;
     display: flex;
     flex-wrap: wrap;
     gap: 0.85rem;
     justify-content: space-between;
     align-items: center;
+  }
+  .controls[inert] {
+    display: none;
+  }
+  @media (scripting: enabled) {
+    .controls[inert] {
+      display: flex;
+      visibility: hidden;
+    }
   }
   .search {
     position: relative;

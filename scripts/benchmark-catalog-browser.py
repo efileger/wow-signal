@@ -25,6 +25,29 @@ def summary(samples):
     return {"medianMs": round(statistics.median(samples), 2), "slowestMs": round(max(samples), 2), "runs": len(samples)}
 
 
+def check_delayed_index(browser, url):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    try:
+        for success in (True, False):
+            pending = []
+            page.route("**/catalog/search.json", lambda route: pending.append(route), times=1)
+            with page.expect_request("**/catalog/search.json"):
+                page.goto(url)
+            first = page.locator("[data-discovery-row]").first
+            before = first.bounding_box()["y"]
+            assert not page.locator("#search").is_visible()
+            if success:
+                pending.pop().continue_()
+                page.locator("#search").wait_for()
+            else:
+                pending.pop().fulfill(status=503)
+                page.get_by_role("link", name="try again").wait_for()
+                assert not page.locator("#search").is_visible()
+            assert abs(first.bounding_box()["y"] - before) < 1, "Search moved the first card"
+    finally:
+        page.close()
+
+
 def measure_discovery(page, search, published=False):
     category = page.locator("#category")
     rows = page.locator("[data-discovery-row]")
@@ -90,9 +113,13 @@ def measure_discovery(page, search, published=False):
         assert search.input_value() == "" and category.input_value() == "all"
         assert rows.first.is_visible()
         # Static browse remains usable without JS, unlike the search enhancement.
+        url = page.url.split("/catalog/")[0] + "/catalog/"
+        stage = "browse without JavaScript"
         no_js = page.context.browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 800})
         try:
-            no_js.goto(page.url.split("/catalog/")[0] + "/catalog/")
+            no_js.goto(url)
+            assert not no_js.locator("#search").is_visible()
+            assert not no_js.locator("#search-status").is_visible()
             assert no_js.locator("[data-discovery-row]").count() == min(40, total)
             next_link = no_js.get_by_role("link", name="Next page")
             if total > 40:
@@ -106,6 +133,8 @@ def measure_discovery(page, search, published=False):
             assert not no_js.evaluate("document.documentElement.scrollWidth > innerWidth")
         finally:
             no_js.close()
+        stage = "browse while search loads"
+        check_delayed_index(page.context.browser, url)
         detail_opened = True
     except PlaywrightTimeout:
         failure = {"stage": stage, "message": "Playwright action timed out (30 seconds)"}

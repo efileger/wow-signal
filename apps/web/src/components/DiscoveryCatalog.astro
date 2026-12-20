@@ -71,6 +71,13 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
             : "No assessed add-ons available yet."
         }
       >
+        <div slot="pending" id="search-status" role="status">
+          <span id="search-loading">Loading search and filters…</span>
+          <span id="search-error" hidden>
+            Search is unavailable. Browse the pages below or{" "}
+            <a href={catalogPagePath(page)}>try again</a>.
+          </span>
+        </div>
         <label for="category">
           <ListFilter size={19} aria-hidden="true" />
           <select id="category" aria-label="Category">
@@ -103,10 +110,6 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
           </p>
         </div>
       </BrowseTools>
-      <p id="search-error" role="status" hidden>
-        Search is unavailable. Browse the pages below or{" "}
-        <a href={catalogPagePath(page)}>try again</a>.
-      </p>
       <ul id="browse-results" data-total={entries.length}>
         {pageEntries.map((entry) => (
           <li
@@ -374,6 +377,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
   } from "../lib/discovery-search";
 
   const controls = document.querySelector<HTMLElement>(".controls")!;
+  const searchStatus = document.querySelector<HTMLElement>("#search-status")!;
   const search = document.querySelector<HTMLInputElement>("#search")!;
   const category = document.querySelector<HTMLSelectElement>("#category")!;
   const results = document.querySelector<HTMLElement>("#results")!;
@@ -473,7 +477,11 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     const response = await fetch("/catalog/search.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Catalog search unavailable");
     const entries: SearchEntry[] = await response.json();
-    if (!entries.length) return;
+    if (!entries.length) {
+      searchStatus.hidden = true;
+      controls.hidden = true;
+      return;
+    }
     const available: ReturnType<typeof peerRoutes> = JSON.parse(
       list.dataset.routes!,
     );
@@ -530,7 +538,8 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     previous.addEventListener("click", () => changePage(-1));
     next.addEventListener("click", () => changePage(1));
 
-    controls.hidden = false;
+    searchStatus.hidden = true;
+    controls.removeAttribute("inert");
     filter(Number(params.get("results")));
     function followBookmark() {
       if (browse.hidden || entries.length !== Number(browse.dataset.total))
@@ -546,11 +555,25 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     window.addEventListener("hashchange", followBookmark);
   }
   enableSearch().catch(() => {
-    controls.hidden = true;
+    controls.setAttribute("inert", "");
+    searchStatus.hidden = false;
+    document.querySelector<HTMLElement>("#search-loading")!.hidden = true;
     document.querySelector<HTMLElement>("#search-error")!.hidden = false;
   });
 </script>
 <style>
+  #search-status {
+    grid-area: 1 / 1;
+    color: var(--muted);
+  }
+  #search-loading {
+    display: none;
+  }
+  @media (scripting: enabled) {
+    #search-loading {
+      display: inline;
+    }
+  }
   .icon-definitions {
     position: absolute;
   }
