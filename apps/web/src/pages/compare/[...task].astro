@@ -13,7 +13,7 @@ import {
 } from "../../lib/comparisons";
 import { groupGroundedCriteria } from "../../lib/grounded-catalog";
 import { notSeenNotice } from "../../lib/discovery-search";
-import { sourceUrl } from "../../lib/catalog";
+import ReadmeSources from "../../components/ReadmeSources.astro";
 
 export function getStaticPaths() {
   const model = loadDiscoveryCatalog();
@@ -97,26 +97,19 @@ const title = group
                   <summary aria-label={`Read the mentions for ${entry.name}`}>
                     Read the mentions
                   </summary>
+                  <p>
+                    <ReadmeSources evidence={release} />
+                  </p>
                   {groupGroundedCriteria(task.criteria).map(
                     ({ labels, evidence }) =>
                       evidence && (
                         <p>
                           <b>{labels.join(" · ")}</b>
                           <br />
-                          <q>{evidence.quote}</q> ·{" "}
-                          <a href={sourceUrl(evidence.source.url)}>
-                            README line {evidence.line} (API)
-                          </a>
+                          <q>{evidence.quote}</q> · README line {evidence.line}
                         </p>
                       ),
                   )}
-                  <a
-                    href={sourceUrl(
-                      `https://github.com/${release.repository}/tree/${release.revision}#readme`,
-                    )}
-                  >
-                    Open pinned source
-                  </a>
                 </details>
                 <ReleaseRequirements evidence={release} />
                 <ReportedDefaults evidence={release} task={task} />

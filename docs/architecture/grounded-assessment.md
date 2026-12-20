@@ -83,6 +83,10 @@ summary describes matches. “Check before choosing” lists unmatched topics
 only for tasks with at least one match. Cached assessments with the older
 generic advice are replayed from saved inputs.
 
+Each catalog and comparison disclosure links to the README at the assessed
+commit and its GitHub API response. Line numbers refer to the source text.
+The rendered README may display different formatting.
+
 Catalog cards link required dependencies to the selected release manifest
 and its observation date. Optional integrations stay in the evidence
 disclosure. A name listed as both required and optional is an open question.

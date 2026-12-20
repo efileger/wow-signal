@@ -1,0 +1,23 @@
+---
+import { sourceUrl } from "../lib/catalog";
+import type { GroundedView } from "../lib/grounded-catalog";
+
+interface Props {
+  evidence: GroundedView;
+}
+const { repository, revision, engineering } = Astro.props.evidence;
+const { documentation } = engineering;
+---
+
+{documentation.status === "current" && documentation.source && (
+  <>
+    <a
+      href={sourceUrl(
+        `https://github.com/${repository}/tree/${revision}#readme`,
+      )}
+    >
+      Release README
+    </a>{" "}
+    · <a href={sourceUrl(documentation.source.url)}>GitHub API</a>
+  </>
+)}

@@ -85,12 +85,10 @@ const observations = JSON.parse(
   ),
 );
 const manualAssessment = assessEvidence(publishedInventory, observations);
-const documentationMethods = new Map(
-  pinned.entries.map((entry) => [
-    entry.addonId,
-    entry.documentation?.methodVersion ?? "grounded-facts-v1",
-  ]),
-);
+const releases = new Map(pinned.entries.map((entry) => [entry.addonId, entry]));
+function documentationMethod(id) {
+  return releases.get(id).documentation?.methodVersion ?? "grounded-facts-v1";
+}
 const groundedAssessments = new Map(
   assessGroundedEvidence(pinned).assessments.map((entry) => [
     entry.addonId,
@@ -381,15 +379,13 @@ for (const [position, id] of ids.entries()) {
     item.assessment,
     scored.has(id)
       ? "Manual estimate"
-      : documentationMethods
-          .get(id)
-          .replace("grounded-facts-", "Documented fit · "),
+      : documentationMethod(id).replace("grounded-facts-", "Documented fit · "),
   );
   const expected = catalogScores(
     manualAssessment.assessments.find((entry) => entry.addonId === id),
     manualAssessment.methodVersion,
     eligible.has(id)
-      ? { ...assessment, documentationMethod: documentationMethods.get(id) }
+      ? { ...assessment, documentationMethod: documentationMethod(id) }
       : undefined,
   );
   assert.ok(expected.length, "Every public add-on has a task score");
@@ -432,6 +428,38 @@ assert.equal(
   ).length,
   "Each applicable successful check joins once",
 );
+function assertReadmeSources(content, release, tasks) {
+  const disclosure = content.match(
+    /<summary\b[^>]*>\s*(?:Release evidence and limits|Read the mentions).*?<\/details>/s,
+  )?.[0];
+  assert.ok(disclosure, "README evidence disclosure");
+  const links = [
+    ...disclosure.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g),
+  ].filter(
+    ([, url]) => url.endsWith("#readme") || url.includes("/readme?ref="),
+  );
+  assert.deepEqual(
+    links.map(([, href, label]) => [href, label.trim()]),
+    [
+      [
+        `https://github.com/${release.repository}/tree/${release.revision}#readme`,
+        "Release README",
+      ],
+      [release.documentation.source.url, "GitHub API"],
+    ],
+    "One readable README and API source at the assessed revision",
+  );
+  for (const { criteria } of tasks)
+    for (const { evidence } of criteria)
+      if (evidence)
+        assert.ok(
+          disclosure.includes(
+            `>${escapedText(evidence.quote)}</q> · README line ${evidence.line}<`,
+          ),
+          "Cited README text paired with its source line",
+        );
+}
+
 function assertReportedDefaults(content, tasks, revision) {
   const excerpts = tasks.flatMap((task) => task.reportedDefaults);
   const quotes = [
@@ -445,7 +473,10 @@ function assertReportedDefaults(content, tasks, revision) {
     "Only attributable README settings for the selected tasks",
   );
   if (excerpts.length) {
-    assert.ok(content.includes(`/tree/${revision}#readme"`));
+    const defaults = content.match(
+      /<summary\b[^>]*>\s*Defaults reported in the README.*?<\/details>/s,
+    )?.[0];
+    assert.ok(defaults?.includes(`/tree/${revision}#readme"`));
     assert.ok(content.includes(`datetime="${excerpts[0].source.observedAt}"`));
     assert.match(content, /No independent verification of these defaults/);
   }
@@ -489,7 +520,7 @@ for (const entry of pinned.entries) {
   assertPinnedRelease(content, entry.release.tag);
   assert.match(content, /Release evidence and limits \(not a quality score\)/);
   assert.equal(assessment.tier, "assessed");
-  assert.match(content, /README line \d+/);
+  assertReadmeSources(content, entry, assessment.tasks);
   assert.doesNotMatch(content, /<strong\b[^>]*>Watch for:/);
   assertReleaseRequirements(content, assessment.requirements);
   assertReportedDefaults(content, assessment.tasks, entry.revision);
@@ -656,11 +687,7 @@ function assertTaskPage(page, path, task, method, rows) {
         c.evidence ? "Mentioned" : "Unknown",
       ]),
     );
-    for (const { evidence } of criteria)
-      if (evidence) {
-        assert.ok(card.includes(escapedText(evidence.quote)));
-        assert.ok(card.includes(`href="${evidence.source.url}"`));
-      }
+    assertReadmeSources(card, releases.get(id), [selected]);
   }
 }
 assert.deepEqual(
