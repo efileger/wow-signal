@@ -28,7 +28,7 @@ def summary(samples):
 def check_delayed_index(browser, url):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     try:
-        for success in (True, False):
+        for failure in (None, {"status": 503}, {"json": []}, {"json": {}}):
             pending = []
             page.route("**/catalog/search.json", lambda route: pending.append(route), times=1)
             with page.expect_request("**/catalog/search.json"):
@@ -36,11 +36,11 @@ def check_delayed_index(browser, url):
             first = page.locator("[data-discovery-row]").first
             before = first.bounding_box()["y"]
             assert not page.locator("#search").is_visible()
-            if success:
+            if failure is None:
                 pending.pop().continue_()
                 page.locator("#search").wait_for()
             else:
-                pending.pop().fulfill(status=503)
+                pending.pop().fulfill(**failure)
                 page.get_by_role("link", name="try again").wait_for()
                 assert not page.locator("#search").is_visible()
             assert abs(first.bounding_box()["y"] - before) < 1, "Search moved the first card"

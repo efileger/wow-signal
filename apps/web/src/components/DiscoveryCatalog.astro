@@ -477,6 +477,11 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     const response = await fetch("/catalog/search.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Catalog search unavailable");
     const entries: SearchEntry[] = await response.json();
+    if (
+      !Array.isArray(entries) ||
+      (!entries.length && browse.dataset.total !== "0")
+    )
+      throw new Error("Catalog search index unavailable");
     if (!entries.length) {
       searchStatus.hidden = true;
       controls.hidden = true;
