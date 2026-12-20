@@ -37,6 +37,7 @@ interface GroundedAssessment {
   assessedAt: string | null;
   compatibility: Signal;
   engineering: {
+    documentation: Signal;
     verification: Signal & {
       observedRuns: {
         name: string;

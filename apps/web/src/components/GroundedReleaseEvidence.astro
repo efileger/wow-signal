@@ -1,4 +1,5 @@
 ---
+import ReadmeSources from "./ReadmeSources.astro";
 import { evidenceDate, sourceUrl } from "../lib/catalog";
 import {
   groupGroundedCriteria,
@@ -62,15 +63,30 @@ const verification = evidence.engineering.verification;
   <details>
     <summary>Release evidence and limits (not a quality score)</summary>
     <p>
-      <a
-        href={sourceUrl(
-          `https://github.com/${evidence.repository}/tree/${evidence.revision}`,
-        )}
-      >
-        Exact source revision
-      </a>
-      · {evidence.revision.slice(0, 12)}
+      <ReadmeSources evidence={evidence} /> · {evidence.revision.slice(0, 12)}
     </p>
+    {evidence.tasks.map((task) => (
+      <div>
+        <h3>{task.task}</h3>
+        <dl>
+          {groupGroundedCriteria(task.criteria).map((criterion) => (
+            <>
+              <dt>{criterion.labels.join(" · ")}</dt>
+              <dd>
+                {criterion.evidence ? (
+                  <>
+                    <q>{criterion.evidence.quote}</q> · README line{" "}
+                    {criterion.evidence.line}
+                  </>
+                ) : (
+                  `No current documentation signal (${criterion.status}).`
+                )}
+              </dd>
+            </>
+          ))}
+        </dl>
+      </div>
+    ))}
     <p>{evidence.assessmentScope}</p>
     <p>
       {manifestLabels[evidence.compatibility.status] ??
@@ -104,30 +120,6 @@ const verification = evidence.engineering.verification;
           .join(" · ")}
       </p>
     )}
-    {evidence.tasks.map((task) => (
-      <div>
-        <h3>{task.task}</h3>
-        <dl>
-          {groupGroundedCriteria(task.criteria).map((criterion) => (
-            <>
-              <dt>{criterion.labels.join(" · ")}</dt>
-              <dd>
-                {criterion.evidence ? (
-                  <>
-                    <q>{criterion.evidence.quote}</q> ·{" "}
-                    <a href={sourceUrl(criterion.evidence.source.url)}>
-                      README line {criterion.evidence.line}
-                    </a>
-                  </>
-                ) : (
-                  `No current documentation signal (${criterion.status}).`
-                )}
-              </dd>
-            </>
-          ))}
-        </dl>
-      </div>
-    ))}
   </details>
 </section>
 
