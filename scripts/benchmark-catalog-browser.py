@@ -124,10 +124,12 @@ def measure_discovery(page, search, published=False):
             next_link = no_js.get_by_role("link", name="Next page")
             if total > 40:
                 next_link.click()
-                assert no_js.url.endswith("/catalog/page/2/")
+                # A new URL can be visible while the HTML is still arriving.
+                no_js.wait_for_url(url + "page/2/", wait_until="load")
                 assert no_js.locator("[data-discovery-row]").count() == min(40, total - 40)
                 no_js.get_by_role("link", name="Previous page").click()
-                assert no_js.url.endswith("/catalog/")
+                no_js.wait_for_url(url, wait_until="load")
+                assert no_js.locator("[data-discovery-row]").count() == min(40, total)
             else:
                 assert next_link.count() == 0
             assert not no_js.evaluate("document.documentElement.scrollWidth > innerWidth")
