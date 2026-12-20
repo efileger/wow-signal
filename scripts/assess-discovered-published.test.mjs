@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { loadDiscoveryCatalog } from "../apps/web/src/lib/discovery-catalog.ts";
 import { evaluateBags } from "./bag-assessment.mjs";
+import { githubRequests } from "./collect-evidence.mjs";
 import { refreshGroundedEvidence } from "./refresh-grounded.mjs";
 import { publicGroundedIds } from "./public-assessments.mjs";
 import behaviorProjects from "../evidence/behavior-projects.json" with { type: "json" };
@@ -834,7 +835,7 @@ async function queuedJob({
     assessGroundedEvidence(initial).assessments[0].engineering.verification
       .status,
   ).toBe("incomplete");
-  return { run, read, card, initial };
+  return { run, read, card, initial, state };
 }
 
 it.each([
@@ -1080,6 +1081,202 @@ async function readBatch(failures, cheap = 1, limit = cheap + 1) {
 
 const failedRead = (status, headers) =>
   new globalThis.Response(null, { status, headers });
+
+it("preserves a failed pin, pending job and check date while peers advance", async () => {
+  const { state, read, initial } = await queuedJob();
+  let time = due + 7 * 86_400_000;
+  const discovery = discoveryOf([
+    project(540, {
+      latestRelease: {
+        status: "observed",
+        tag: "v-next",
+        source: { observedAt: new Date(time).toISOString() },
+      },
+    }),
+    project(541),
+    project(542),
+    project(543),
+  ]);
+  await writeFile(
+    join(state.discoveryDirectory, "github-topics-test.json"),
+    JSON.stringify(discovery),
+  );
+  const { request } = provider(time);
+  const fetcher = vi.fn(async (url) => {
+    const path = url.slice("https://api.github.com".length);
+    if (path === "/repositories/540/releases/latest") return failedRead(503);
+    return globalThis.Response.json((await request(path, true)).value);
+  });
+  const run = (limit) =>
+    assessDiscoveredPublished({
+      ...state,
+      limit,
+      now: () => time,
+      request: githubRequests({ fetcher, clock: () => new Date(time) }),
+    });
+  const result = await run(3);
+  expect(result).toMatchObject({
+    attempted: 3,
+    collected: 2,
+    deferred: 1,
+    unavailable: 0,
+    requests: 16,
+    partial: true,
+    failed: 1,
+    failure: { addonId: "github:540", reason: "Latest release HTTP 503" },
+  });
+  const next = await read();
+  expect(next.entries[0]).toEqual(initial.entries[0]);
+  expect(next.assessmentAttempts[0]).toEqual(initial.assessmentAttempts[0]);
+  const ids = loadDiscoveryCatalog(discovery, next).entries.map((e) => e.id);
+  expect(ids).not.toContain("github:540");
+  expect(ids).toEqual(expect.arrayContaining(["github:541", "github:542"]));
+  expect(await run(3)).toMatchObject({
+    requests: 0,
+    partial: true,
+    alreadyAttempted: 3,
+  });
+  time++;
+  expect(await run(4)).toMatchObject({
+    attempted: 1,
+    collected: 1,
+    partial: true,
+  });
+  expect(fetcher).toHaveBeenCalledTimes(23);
+  const tomorrow = time + 86_400_000;
+  const recovered = await assessDiscoveredPublished({
+    ...state,
+    now: () => tomorrow,
+    request: provider(tomorrow, { 540: "changed" }).request,
+  });
+  expect(recovered).toMatchObject({
+    attempted: 1,
+    collected: 1,
+    partial: false,
+  });
+  expect((await read()).entries[0].release.tag).toBe("v-next");
+  expect(await json(state.pointer)).not.toHaveProperty("lastBatchFailedId");
+});
+
+it("keeps a previously withdrawn release hidden through repeated 503s", async () => {
+  const { run, state, paths, previous } = await readBatch(
+    { 5: failedRead(503), 6: failedRead(503) },
+    1,
+    3,
+  );
+  const pin = previous.entries[1];
+  const id = pin.addonId.slice(7);
+  const withdrawn = record(id, pin.revisionSource.observedAt);
+  await writeFile(
+    state.snapshot,
+    JSON.stringify({ ...previous, assessmentAttempts: [withdrawn] }),
+  );
+  const result = await run();
+  expect(result).toMatchObject({
+    partial: true,
+    failed: 1,
+    retries: 1,
+    requests: 13,
+    attempted: 3,
+    unchanged: 1,
+    collected: 1,
+    unavailable: 0,
+  });
+  expect(paths[4]).toMatch(/\/releases\/latest$/);
+  const next = await json(join(state.directory, result.snapshot));
+  expect(next.entries[1]).toEqual(pin);
+  expect(next.assessmentAttempts).toContainEqual(withdrawn);
+  const visible = (snapshot) =>
+    loadDiscoveryCatalog(discoveryOf([project(id)]), snapshot).entries.some(
+      (card) => card.id === pin.addonId,
+    );
+  expect(visible(previous)).toBe(true);
+  expect(visible(next)).toBe(false);
+});
+
+it("confirms an earlier release when the last candidate fails", async () => {
+  const { run, paths } = await readBatch({
+    5: failedRead(503),
+    6: failedRead(503),
+  });
+  expect(await run()).toMatchObject({
+    partial: true,
+    failed: 1,
+    requests: 7,
+    retries: 1,
+    attempted: 2,
+    unchanged: 1,
+  });
+  expect(paths.at(-1)).toBe(paths[1]);
+});
+
+it("stops at midnight before spending another read on a partial batch", async () => {
+  const { state, paths, untouched } = await readBatch({ 2: failedRead(503) });
+  await expect(
+    assessDiscoveredPublished({
+      ...state,
+      token: "fixture",
+      now: () => due + (paths.length < 2 ? 7 : 8) * 86_400_000,
+    }),
+  ).rejects.toThrow(/UTC day boundary/);
+  expect(paths).toHaveLength(2);
+  await untouched();
+});
+
+it("rejects an untrusted failure marker before using it in a top-up", async () => {
+  const { pointer, published, ...state } = await prepare([project(540)]);
+  await writeFile(
+    pointer,
+    JSON.stringify({
+      ...published,
+      lastBatchAt: new Date(due).toISOString(),
+      lastBatchFailedId: "github:540\n::warning::forged",
+    }),
+  );
+  const request = vi.fn();
+  await expect(
+    assessDiscoveredPublished({ ...state, request, now: () => due, limit: 20 }),
+  ).rejects.toThrow(/failed assessment identity/);
+  expect(request).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["lone failure", { 2: failedRead(503) }, 1],
+  [
+    "late outage",
+    { 5: failedRead(503), 6: failedRead(503), 7: failedRead(503) },
+    2,
+  ],
+  [
+    "changed confirmation",
+    { 5: failedRead(503), 6: failedRead(503), 7: globalThis.Response.json({}) },
+    2,
+  ],
+  [
+    "two failed releases",
+    { 2: failedRead(503), 4: failedRead(503), 5: failedRead(503) },
+    3,
+  ],
+  ["mixed retries", { 5: failedRead(502), 6: failedRead(503) }, 3],
+  [
+    "exhausted quota",
+    { 5: failedRead(503, { "X-RateLimit-Remaining": "0" }) },
+    3,
+  ],
+  ["provider delay", { 5: failedRead(503, { "Retry-After": "1" }) }, 3],
+  ["authentication", { 5: failedRead(401) }, 3],
+  [
+    "malformed peer",
+    { 2: failedRead(503), 3: globalThis.Response.json({}) },
+    3,
+  ],
+  ["no successful peer", { 2: failedRead(503), 3: failedRead(404) }, 2],
+])("aborts on %s during release checks", async (_, failures, limit) => {
+  const { run, untouched } = await readBatch(failures, 1, limit);
+  await expect(run()).rejects.toThrow();
+  await untouched();
+});
+
 it.each([
   ["timeout", "timeout", 1, 4],
   ["body timeout", "body timeout", 2, 12],
