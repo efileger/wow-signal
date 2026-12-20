@@ -1,6 +1,6 @@
 import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.mjs";
 import type pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
-import published from "../../../../evidence/grounded/published.json";
+import snapshot from "virtual:grounded.json";
 
 export interface AssessmentAttempt {
   addonId: string;
@@ -15,11 +15,6 @@ export type GroundedSnapshot = Omit<typeof pilot, "entries"> & {
   entries: (GroundedEntry & { documentation: { methodVersion?: string } })[];
   assessmentAttempts?: AssessmentAttempt[];
 };
-
-const snapshots = import.meta.glob<{ default: GroundedSnapshot }>(
-  "../../../../evidence/grounded/*.json",
-  { eager: true },
-);
 
 interface Source {
   url: string;
@@ -87,9 +82,6 @@ export const assessmentAttemptLabels = {
 };
 
 export function activeSnapshot() {
-  const snapshot =
-    snapshots[`../../../../evidence/grounded/${published.snapshot}`]?.default;
-  if (!snapshot) throw new Error("Missing published grounded snapshot");
   return snapshot;
 }
 

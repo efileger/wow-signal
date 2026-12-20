@@ -40,13 +40,14 @@ const addonTopics = [
 ];
 const foreverTopics = ["wow-forever", "wow-forever-addon"];
 // A bounded category-stratified sample, not an exhaustive or authoritative census.
-// Nine serial requests per due refresh (one page per query).
+// Ten serial requests per due refresh (one page per query).
 export const discoveryQueries = [
-  ["is:public topic:wow-forever topic:professions", 50],
+  ["is:public topic:wow-forever topic:professions", 100],
   ["is:public topic:wow-forever-addon topic:professions", 25],
   ["is:public topic:wow-forever topic:quests", 25],
   ["is:public topic:wow-forever topic:action-bars", 25],
   ["is:public topic:wow-forever topic:bags-inventory", 25],
+  ["is:public topic:wow-forever topic:inventory", 25],
   ["is:public topic:wow-forever topic:unit-frames", 25],
   ["is:public topic:wow-forever topic:map-minimap", 25],
   ["is:public topic:wow-forever topic:auction-house", 50],
