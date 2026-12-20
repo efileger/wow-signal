@@ -72,17 +72,39 @@ The publisher rechecks the remote refs before creating the PR and checks
 its author, base and exact head afterward. A failed request ends the
 attempt. A later run can resume a PR that opened despite a lost response.
 
-Only one provable candidate can resume. The normal protected merge gate
-still requires successful checks on that exact head. After merging, the
-collector verifies the merge parents and tree and starts from the recovered
-snapshot. Check the latest main Delivery for production status.
+Only one provable candidate can resume. Just before handing off to the
+protected gate, recovery reads the PR's review states once with existing
+PR read access. A request for changes, a dismissed or unknown state, a
+failed read or a full page of 100 reviews requires maintainer review.
+This snapshot cannot detect later objections. The protected gate still
+requires successful checks on the exact head. After merging, recovery
+checks the parents and tree before collecting again.
 
-If recovery stops, inspect the linked branch or PR and its original run.
-An unproven branch stays in place. Its own publisher stops, while the
-other publisher logs a warning and can continue. Older unbound
-artifacts, missing credentials, an advanced base, a changed head, multiple
-attempts, failed checks or unavailable metadata require investigation.
-If the recovering run is itself interrupted after opening a new PR, its
-trigger SHA precedes the recovered parent. That PR also needs inspection.
-Retain the last verified snapshot until the usual checks pass. Never force
-a publication or adopt an unverified branch.
+#### When recovery stops
+
+The job summary links the affected PR, branch or run. A blocked open PR
+stops both publishers. An unproven branch without a PR blocks its own
+publisher while the other can continue with a warning.
+
+1. Check the current PR state, reviews, branch head and main Delivery
+   before retrying. A lost response can hide a successful creation or
+   merge. If main advanced just after a merge, confirm the candidate is
+   already in main and inspect the latest delivery. Avoid a second merge.
+2. Compare the commit's `Publisher-Run` with the original run, artifact,
+   trigger SHA, parent and current main. A run that recovers one merge
+   and then publishes a new candidate can have an older trigger SHA.
+   Have a maintainer resolve review objections and restore missing
+   authority. If only metadata was unavailable, wait for access and quota
+   to recover, then let the next scheduled run recheck the proof.
+3. If proof expired, the base changed or evidence conflicts, preserve
+   the original commit, artifact where available and review history.
+   Automatic replacement risks repeating requests and losing decisions.
+   A maintainer must reconcile the diff with current main and account for
+   both publishers' work and provider limits before authorizing one fresh
+   collection. If usage is uncertain, wait for the next budget window.
+4. Use the existing PR when possible. Require fresh independent review,
+   `npm run task -- verify` and the protected check for the exact updated
+   candidate. Confirm the [production delivery](delivery.md). If any
+   conflict remains, leave the candidate in place and escalate. Never
+   clear a block by deleting or force-updating a branch, closing a reviewed
+   PR or carrying an approval over to changed evidence.

@@ -273,7 +273,7 @@ the listing until a successful check of the exact repository and tag.
 Compare simulations with the assessed
 revision, even when the separate manual release observation is older.
 
-A candidate records each selected
+A candidate records each successfully checked
 identity's latest dated attempt and outcome, including expected source
 absence or ambiguity. Before publication, every new collected or unchanged
 attempt must link to the exact repository ID and encoded release tag checked.
@@ -300,7 +300,25 @@ An immediate retry requires no `Retry-After` header and either an absent
 `X-RateLimit-Remaining` header or a single positive integer without leading
 zeros. Other network errors, authentication failures and malformed responses
 abort the batch.
-If recovery fails, the prior snapshot remains active until a later successful run.
+
+One project can be deferred if its latest-release read returns HTTP 503
+after any permitted retry. Every failed read of that release must be a
+503 with the same header restrictions as a retry. The collector stops
+retrying for the rest of the batch. Another project must be collected
+or confirmed unchanged after the failure. If only an earlier project
+qualified, one unused read from the failed slot must confirm its exact
+latest-release response again. A lone failure, a second failed project,
+an inconclusive confirmation or any other unrecovered error aborts
+publication and leaves the prior snapshot active.
+
+Check the Actions warning and artifact metrics. `failed` counts failed
+identities in this run, included in `attempted` and omitted from the
+dated observations in `batch`. The UTC day's `partial`
+flag and `failure` identify the affected project and reason even on a
+same-day rerun. Its pin, pending checks and previous attempt stay intact.
+Only the protected pointer records `lastBatchFailedId` to prevent repeating
+that slot on a same-day top-up. The next UTC day it is eligible again
+under the normal queue rules.
 
 A README 404 leaves task evidence unknown. At the next due check, even
 an unchanged release goes through the bounded collection again if its README

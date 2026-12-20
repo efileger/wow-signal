@@ -136,6 +136,13 @@ function workflowNames(files) {
     .sort();
 }
 
+// Bind an eligible HTTP 503 to its exact read. A message or a generic
+// transient flag cannot establish this provider response.
+const unavailableReads = new WeakMap();
+export function isServiceUnavailable(error, path) {
+  return typeof path === "string" && unavailableReads.get(error) === path;
+}
+
 export function githubRequests({ fetcher, clock, token }) {
   let rateLimitReset;
   return async (path, optional = false) => {
@@ -180,8 +187,10 @@ export function githubRequests({ fetcher, clock, token }) {
         (remaining === null || /^[1-9]\d*$/.test(remaining)) &&
         retryAfter === null &&
         (timedOut(error) || [502, 503, 504].includes(response.status))
-      )
+      ) {
         error.transientGitHubRead = true;
+        if (response.status === 503) unavailableReads.set(error, path);
+      }
       throw error;
     }
   };

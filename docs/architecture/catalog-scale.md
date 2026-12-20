@@ -14,6 +14,22 @@ fails or a requested browser run is skipped, missing, fails to open details,
 reports a journey failure or has horizontal overflow. Timings have no pass
 threshold. Omit `--browser` when Playwright or Chromium is unavailable.
 
+## Grounded snapshot history
+
+Astro and Vitest load the snapshot selected by
+`evidence/grounded/published.json` through a server-only
+[Vite module](../../scripts/grounded-input.mjs). Development watches the
+pointer, so publishing a new immutable snapshot or restoring an earlier
+pointer refreshes the catalog. Keep the pointer and `pilot-*.json` or
+`refresh-*.json` snapshots as regular files in this directory. Use only
+letters, digits and hyphens between the prefix and extension.
+
+Astro configuration and an offline test check archive names and JSON syntax
+one file at a time. This still costs a read of the full history. Only the
+selected snapshot enters the site build and assessment replay. Revisit
+archive validation if its measured cost approaches that of rendering the
+site. See [the build comparison](https://github.com/efileger/wow-signal/issues/207).
+
 ## Baseline results
 
 The November 29 baseline at commit `2166d1d` uses twelve real inventory evidence/observation input shapes and two simulated behavior-record shapes, repeated under **distinct synthetic identities** and invalid example-domain sources. All synthetic entries have assessment inputs; approximately 17% have simulated records. This exercises a comparatively evidence-heavy catalog, not actual provider discovery or real coverage. It replays the existing scoring, refresh comparison, behavior summarization and Astro page. Every run changes the first 1% of revisions; the changed-only timing measures just the impacted scoring work, not a complete integrated incremental publication. There is no live collection or Lua execution in the benchmark.
