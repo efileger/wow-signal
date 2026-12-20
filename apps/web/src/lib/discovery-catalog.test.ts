@@ -57,6 +57,49 @@ describe("public assessments", () => {
     ).toBe(true);
   });
 
+  it("indexes only the selected Forever manifest stem for the eligible identity", () => {
+    const snapshot: GroundedSnapshot = structuredClone(groundedPilot);
+    const pin = snapshot.entries.find((item) => item.addonId === craft)!;
+    const read = () => loadDiscoveryCatalog(pilot, snapshot).entries;
+    const project = () => read().find((item) => item.id === craft);
+    const original = "craft ladder saintmodx/craft-ladder";
+    expect(project()).toMatchObject({
+      name: "Craft Ladder",
+      terms: original + " craftladder",
+    });
+    expect(read().find((item) => item.id === skill)?.terms).toBe(
+      "skillup forever cjber/skillup-forever skillupforever",
+    );
+    snapshot.assessmentAttempts = [attempt(craft, "unavailable")];
+    expect(read().some((item) => item.terms.includes("craftladder"))).toBe(
+      false,
+    );
+    snapshot.assessmentAttempts = [];
+
+    const { manifest } = pin;
+    const source = manifest.source.url;
+    function select(path: string) {
+      manifest.source.url = source.replace(
+        "CraftLadder/CraftLadder.toc",
+        path.split("/").map(encodeURIComponent).join("/"),
+      );
+      pin.manifestPath = path;
+    }
+    select("PrivateFolder/Pack.Name-1_2.TOC");
+    expect(project()?.terms).toBe(original + " pack.name-1_2");
+    select("folder/Bad Name.toc");
+    expect(project()?.terms).toBe(original);
+    select("folder/craft-ladder.toc");
+    expect(project()?.terms).toBe(original);
+    select("folder/Other.toc");
+    manifest.value.interfaces = [123];
+    expect(project()?.terms).toBe(original);
+    manifest.source.url = source;
+    expect(project).toThrow(/revision-pinned/);
+    Object.assign(pin, { manifest: null });
+    expect(project()?.terms).toBe(original);
+  });
+
   it("derives release requirements without a profile and withdraws old declarations", () => {
     const snapshot = structuredClone(groundedPilot);
     const pin = snapshot.entries.find((entry) => entry.addonId === craft)!;
@@ -93,6 +136,7 @@ describe("public assessments", () => {
       field.revision = changed;
     }
     expect(read().grounded?.requirements).toBeNull();
+    expect(read().terms).not.toContain("craftladder");
     Object.assign(manifest.value, {
       requiredDependencies: ["auctionDB", "PriceData"],
     });
@@ -111,6 +155,7 @@ describe("public assessments", () => {
     expect(next.scores).toEqual(first.scores);
     Object.assign(manifest, { status: "conflicting" });
     expect(read().grounded?.requirements).toBeNull();
+    expect(read().terms).not.toContain("craftladder");
   });
 
   it("withdraws unavailable and incomplete assessments and restores a successful recheck", () => {

@@ -59,7 +59,7 @@ export function loadDiscoveryCatalog(
       {
         ...project,
         latestRelease: project.latestRelease,
-        aliases: project.aliases,
+        aliases: project.aliases ?? [],
         name: project.project.split("/")[1],
         link: sourceUrl(`https://github.com/${project.project}`),
         inventoryComparison: false,
@@ -157,11 +157,17 @@ export function loadDiscoveryCatalog(
           .filter((criterion) => criterion.status === "mentioned")
           .map((criterion) => criterion.label),
       );
+      const name = entry.inventoryComparison
+        ? entry.name
+        : (evidence?.name ?? entry.name);
+      const terms = [name, entry.project, ...entry.aliases]
+        .join(" ")
+        .toLowerCase();
+      const stem = evidence?.packageName?.toLowerCase();
       return {
         ...entry,
-        name: entry.inventoryComparison
-          ? entry.name
-          : (evidence?.name ?? entry.name),
+        name,
+        terms: stem && !terms.includes(stem) ? `${terms} ${stem}` : terms,
         assessment: entry.inventoryComparison
           ? "Manual estimate"
           : scores[0].method.replace("documented-fit-", "Documented fit · "),

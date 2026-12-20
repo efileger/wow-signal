@@ -520,6 +520,14 @@ for (const entry of pinned.entries) {
   assertPinnedRelease(content, entry.release.tag);
   assert.match(content, /Release evidence and limits \(not a quality score\)/);
   assert.equal(assessment.tier, "assessed");
+  const stem = entry.manifestPath.match(
+    /(?:^|\/)([a-z0-9][\w.-]*)\.toc$/i,
+  )?.[1];
+  if (assessment.compatibility.status === "declared" && stem)
+    assert.ok(
+      searchById.get(entry.addonId).terms.includes(stem.toLowerCase()),
+      `Pinned manifest name is searchable for ${entry.addonId}`,
+    );
   assertReadmeSources(content, entry, assessment.tasks);
   assert.doesNotMatch(content, /<strong\b[^>]*>Watch for:/);
   assertReleaseRequirements(content, assessment.requirements);

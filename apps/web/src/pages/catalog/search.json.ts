@@ -10,9 +10,7 @@ export function GET() {
   const index: SearchEntry[] = entries.map((entry, position) => ({
     id: entry.id,
     name: entry.name,
-    terms: [entry.name, entry.project, ...entry.aliases]
-      .join(" ")
-      .toLowerCase(),
+    terms: entry.terms,
     categories: entry.categories,
     categoryLabels: entry.categories.map((category) => labels[category]),
     href: catalogHref(entry.id, position),

@@ -32,8 +32,10 @@ qualify by this rule. Above 10,000 tree entries only an exact regular
 manifest from the curated inventory or reviewed pilot can qualify. Truncated
 trees never qualify. The package name cannot verify the contents of a ZIP.
 
-For a generic `addon` name, the catalog uses the filename stem of the pinned
-`.toc` that declares Forever support. Search also matches dots typed for
+Search includes the filename stem of each eligible release’s pinned `.toc`
+when it declares Forever support. The stem must start with an ASCII letter
+or digit and may also contain dots, underscores and hyphens. It replaces
+only a generic `addon` display name. Search also matches dots typed for
 hyphens between words in the display name. Repository names and recorded
 aliases remain searchable with their original punctuation.
 
