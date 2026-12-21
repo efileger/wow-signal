@@ -1,0 +1,4714 @@
+{
+  "schemaVersion": 1,
+  "provider": "github-topics",
+  "collectedAt": "2026-12-21T17:56:06.694Z",
+  "queries": [
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+      "observedAt": "2026-12-21T17:56:00.970Z",
+      "total": 55,
+      "returned": 55
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever-addon+topic%3Aprofessions&per_page=25",
+      "observedAt": "2026-12-21T17:56:01.217Z",
+      "total": 3,
+      "returned": 3
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+      "observedAt": "2026-12-21T17:56:01.730Z",
+      "total": 15,
+      "returned": 15
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+      "observedAt": "2026-12-21T17:56:02.256Z",
+      "total": 13,
+      "returned": 13
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+      "observedAt": "2026-12-21T17:56:02.659Z",
+      "total": 10,
+      "returned": 10
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+      "observedAt": "2026-12-21T17:56:03.189Z",
+      "total": 12,
+      "returned": 12
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+      "observedAt": "2026-12-21T17:56:03.698Z",
+      "total": 18,
+      "returned": 18
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+      "observedAt": "2026-12-21T17:56:04.167Z",
+      "total": 10,
+      "returned": 10
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+      "observedAt": "2026-12-21T17:56:05.179Z",
+      "total": 37,
+      "returned": 37
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+      "observedAt": "2026-12-21T17:56:05.718Z",
+      "total": 11,
+      "returned": 11
+    }
+  ],
+  "projects": [
+    {
+      "id": "github:1469456955",
+      "project": "20913Tdog/RecipesUnlocked-Releases",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "cooking",
+        "professions",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 475963150,
+        "tag": "foreverdb-0.19.1-b1866e41d196",
+        "publishedAt": "2026-12-09T23:33:13Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1469456955/releases/latest",
+          "observedAt": "2026-12-10T19:53:22.749Z"
+        },
+        "permalink": "https://github.com/20913Tdog/RecipesUnlocked-Releases/releases/tag/foreverdb-0.19.1-b1866e41d196"
+      }
+    },
+    {
+      "id": "github:1504729722",
+      "project": "addytwitch-ux/Bossman-Toppings",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "bags",
+        "buffs",
+        "consumables",
+        "inventory",
+        "miscellaneous",
+        "wow-forever",
+        "wowaddon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 491335239,
+        "tag": "v1.18b",
+        "publishedAt": "2026-12-21T14:25:17Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1504729722/releases/latest",
+          "observedAt": "2026-12-21T17:56:05.960Z"
+        },
+        "permalink": "https://github.com/addytwitch-ux/Bossman-Toppings/releases/tag/v1.18b"
+      }
+    },
+    {
+      "id": "github:1453852458",
+      "project": "Ahri-ninetailed/QuestTextCopy",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "lua",
+        "quests",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 454362640,
+        "tag": "v1.2.1",
+        "publishedAt": "2026-11-22T10:22:23Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1453852458/releases/latest",
+          "observedAt": "2026-12-10T19:53:23.001Z"
+        },
+        "permalink": "https://github.com/Ahri-ninetailed/QuestTextCopy/releases/tag/v1.2.1"
+      }
+    },
+    {
+      "id": "github:1501604728",
+      "project": "aktalaybilisim/ReagentForever",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 487446690,
+        "tag": "v0.1.0",
+        "publishedAt": "2026-12-18T05:46:03Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1501604728/releases/latest",
+          "observedAt": "2026-12-19T14:14:05.263Z"
+        },
+        "permalink": "https://github.com/aktalaybilisim/ReagentForever/releases/tag/v0.1.0"
+      }
+    },
+    {
+      "id": "github:1501307387",
+      "project": "Alevagre7/forever-auction-gear-upgrade",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "forever-leveling-bis",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 487961409,
+        "tag": "v0.1.1",
+        "publishedAt": "2026-12-18T13:47:34Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1501307387/releases/latest",
+          "observedAt": "2026-12-18T15:01:59.587Z"
+        },
+        "permalink": "https://github.com/Alevagre7/forever-auction-gear-upgrade/releases/tag/v0.1.1"
+      }
+    },
+    {
+      "id": "github:1462946292",
+      "project": "anvil-forever/AnvilEscortGuard",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "quests",
+        "world-of-warcraft-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1462946292/releases/latest",
+          "observedAt": "2026-12-11T01:35:41.287Z"
+        }
+      }
+    },
+    {
+      "id": "github:1480581451",
+      "project": "badcat19/Questweaver",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "leveling",
+        "leveling-guide",
+        "lua",
+        "questing",
+        "quests",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 471044333,
+        "tag": "v5.14.1",
+        "publishedAt": "2026-12-06T09:11:26Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1480581451/releases/latest",
+          "observedAt": "2026-12-12T01:33:10.614Z"
+        },
+        "permalink": "https://github.com/badcat19/Questweaver/releases/tag/v5.14.1"
+      }
+    },
+    {
+      "id": "github:1460443390",
+      "project": "BellaHealFr/Lyorune",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "addon",
+        "buffs-debuffs",
+        "click-casting",
+        "combat",
+        "druid",
+        "healer",
+        "healing",
+        "lua",
+        "paladin",
+        "priest",
+        "raid-frames",
+        "shaman",
+        "unit-frames",
+        "warcraft",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow",
+        "wow-addon",
+        "wow-forever",
+        "wow-forever-addon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 471537510,
+        "tag": "v1.65.4",
+        "publishedAt": "2026-12-06T21:05:26Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1460443390/releases/latest",
+          "observedAt": "2026-12-10T19:53:23.379Z"
+        },
+        "permalink": "https://github.com/BellaHealFr/Lyorune/releases/tag/v1.65.4"
+      }
+    },
+    {
+      "id": "github:1453629085",
+      "project": "Bencepo/VendorFloor",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 473355989,
+        "tag": "v1.6.0",
+        "publishedAt": "2026-12-08T07:10:00Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1453629085/releases/latest",
+          "observedAt": "2026-12-10T19:53:23.634Z"
+        },
+        "permalink": "https://github.com/Bencepo/VendorFloor/releases/tag/v1.6.0"
+      }
+    },
+    {
+      "id": "github:1502206615",
+      "project": "Blaeste/BagRat",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "bag-addon",
+        "bags",
+        "bank",
+        "guild-bank",
+        "inventory",
+        "inventory-management",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 488082173,
+        "tag": "v0.3.0",
+        "publishedAt": "2026-12-18T15:19:25Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1502206615/releases/latest",
+          "observedAt": "2026-12-20T14:35:26.748Z"
+        },
+        "permalink": "https://github.com/Blaeste/BagRat/releases/tag/v0.3.0"
+      }
+    },
+    {
+      "id": "github:1497716536",
+      "project": "Blaeste/HammerAndDust",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "disenchant",
+        "gold-making",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 483149585,
+        "tag": "v1.5.1",
+        "publishedAt": "2026-12-15T11:56:05Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1497716536/releases/latest",
+          "observedAt": "2026-12-16T03:45:13.793Z"
+        },
+        "permalink": "https://github.com/Blaeste/HammerAndDust/releases/tag/v1.5.1"
+      }
+    },
+    {
+      "id": "github:1487311690",
+      "project": "blazze11/GatheringNameplates",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "herbalism",
+        "mining",
+        "professions",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 473630171,
+        "tag": "v1.0.1",
+        "publishedAt": "2026-12-08T11:25:16Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1487311690/releases/latest",
+          "observedAt": "2026-12-11T01:35:41.452Z"
+        },
+        "permalink": "https://github.com/blazze11/GatheringNameplates/releases/tag/v1.0.1"
+      }
+    },
+    {
+      "id": "github:1410308258",
+      "project": "Bleakfiber/BleakfibersActionBars-Forever",
+      "categories": [
+        "action-bars"
+      ],
+      "topics": [
+        "action-bars",
+        "bleakfiber-addon-suite",
+        "cooldown-timer",
+        "keybinder",
+        "lua",
+        "stance-bar",
+        "totem-bar",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 407267609,
+        "tag": "v1.1.4",
+        "publishedAt": "2026-10-08T21:12:14Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1410308258/releases/latest",
+          "observedAt": "2026-12-10T19:53:23.948Z"
+        },
+        "permalink": "https://github.com/Bleakfiber/BleakfibersActionBars-Forever/releases/tag/v1.1.4"
+      }
+    },
+    {
+      "id": "github:1411053455",
+      "project": "Bleakfiber/BleakfibersBags-Forever",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "bag-management",
+        "bank",
+        "bleakfiber-addon-suite",
+        "inventory",
+        "item-sorting",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 407350236,
+        "tag": "v1.4.0",
+        "publishedAt": "2026-10-08T23:46:36Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1411053455/releases/latest",
+          "observedAt": "2026-12-21T17:56:06.693Z"
+        },
+        "permalink": "https://github.com/Bleakfiber/BleakfibersBags-Forever/releases/tag/v1.4.0"
+      }
+    },
+    {
+      "id": "github:1409611591",
+      "project": "Bleakfiber/BleakfibersUnitToggles-Forever",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "bleakfiber-addon-suite",
+        "cvars",
+        "lua",
+        "nameplates",
+        "unit-frames",
+        "unit-toggles",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 407267494,
+        "tag": "v1.0.6",
+        "publishedAt": "2026-10-08T21:12:03Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1409611591/releases/latest",
+          "observedAt": "2026-12-11T01:35:41.570Z"
+        },
+        "permalink": "https://github.com/Bleakfiber/BleakfibersUnitToggles-Forever/releases/tag/v1.0.6"
+      }
+    },
+    {
+      "id": "github:1452819501",
+      "project": "ca33u/chainlog",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "quests",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 445850765,
+        "tag": "v1.5.0",
+        "publishedAt": "2026-11-15T06:11:20Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1452819501/releases/latest",
+          "observedAt": "2026-12-13T00:10:26.308Z"
+        },
+        "permalink": "https://github.com/ca33u/chainlog/releases/tag/v1.5.0"
+      }
+    },
+    {
+      "id": "github:1450259447",
+      "project": "casualg1t/waylaid-value",
+      "categories": [
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-economy",
+        "professions",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 439218026,
+        "tag": "v0.6.2",
+        "publishedAt": "2026-11-09T22:05:05Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1450259447/releases/latest",
+          "observedAt": "2026-12-16T03:45:13.894Z"
+        },
+        "permalink": "https://github.com/casualg1t/waylaid-value/releases/tag/v0.6.2"
+      }
+    },
+    {
+      "id": "github:1383966873",
+      "project": "cjber/adventure-guide-forever",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "leveling",
+        "lua",
+        "quests",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 477953207,
+        "tag": "v1.13.8",
+        "publishedAt": "2026-12-11T09:32:24Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1383966873/releases/latest",
+          "observedAt": "2026-12-13T00:10:27.249Z"
+        },
+        "permalink": "https://github.com/cjber/adventure-guide-forever/releases/tag/v1.13.8"
+      }
+    },
+    {
+      "id": "github:1435701340",
+      "project": "cjber/commissions-forever",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "lua",
+        "quests",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 482978279,
+        "tag": "v0.4.34",
+        "publishedAt": "2026-12-15T09:45:43Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1435701340/releases/latest",
+          "observedAt": "2026-12-16T03:45:14.004Z"
+        },
+        "permalink": "https://github.com/cjber/commissions-forever/releases/tag/v0.4.34"
+      }
+    },
+    {
+      "id": "github:1465544928",
+      "project": "cjber/gathering-guide-forever",
+      "categories": [
+        "professions",
+        "utility"
+      ],
+      "topics": [
+        "farming",
+        "gathering",
+        "lua",
+        "professions",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 475998231,
+        "tag": "v0.4.7",
+        "publishedAt": "2026-12-10T00:19:52Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1465544928/releases/latest",
+          "observedAt": "2026-12-10T19:53:24.299Z"
+        },
+        "permalink": "https://github.com/cjber/gathering-guide-forever/releases/tag/v0.4.7"
+      }
+    },
+    {
+      "id": "github:1492563634",
+      "project": "cjber/hud-forever",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "lua",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 478214908,
+        "tag": "v0.1.0",
+        "publishedAt": "2026-12-11T13:15:43Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1492563634/releases/latest",
+          "observedAt": "2026-12-13T00:10:26.476Z"
+        },
+        "permalink": "https://github.com/cjber/hud-forever/releases/tag/v0.1.0"
+      }
+    },
+    {
+      "id": "github:1492563571",
+      "project": "cjber/natter-forever",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "lua",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [
+        "cjber/chat-forever"
+      ],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 478170028,
+        "tag": "v0.1.0",
+        "publishedAt": "2026-12-11T12:48:50Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1492563571/releases/latest",
+          "observedAt": "2026-12-12T01:33:10.741Z"
+        },
+        "permalink": "https://github.com/cjber/chat-forever/releases/tag/v0.1.0"
+      }
+    },
+    {
+      "id": "github:1498418989",
+      "project": "cjber/recipe-scout-forever",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "not-seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=50",
+          "observedAt": "2026-12-17T15:06:50.259Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 484751163,
+        "tag": "v1.0.0",
+        "publishedAt": "2026-12-16T12:17:03Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1498418989/releases/latest",
+          "observedAt": "2026-12-17T15:06:56.393Z"
+        },
+        "permalink": "https://github.com/cjber/recipe-scout-forever/releases/tag/v1.0.0"
+      }
+    },
+    {
+      "id": "github:1379474234",
+      "project": "cjber/skillup-forever",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 477936844,
+        "tag": "v1.22.3",
+        "publishedAt": "2026-12-11T09:16:46Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1379474234/releases/latest",
+          "observedAt": "2026-12-12T01:33:10.894Z"
+        },
+        "permalink": "https://github.com/cjber/skillup-forever/releases/tag/v1.22.3"
+      }
+    },
+    {
+      "id": "github:1465611298",
+      "project": "cjber/tradewind-forever",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1465611298/releases/latest",
+          "observedAt": "2026-12-18T15:01:59.786Z"
+        }
+      }
+    },
+    {
+      "id": "github:1382015987",
+      "project": "cjber/tweaks-forever",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "lua",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 475995421,
+        "tag": "v2.9.28",
+        "publishedAt": "2026-12-10T00:15:59Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1382015987/releases/latest",
+          "observedAt": "2026-12-11T01:35:41.705Z"
+        },
+        "permalink": "https://github.com/cjber/tweaks-forever/releases/tag/v2.9.28"
+      }
+    },
+    {
+      "id": "github:1498426050",
+      "project": "cjber/unit-layout-forever",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "lua",
+        "unit-frames",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "not-seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-17T15:06:53.382Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1498426050/releases/latest",
+          "observedAt": "2026-12-16T03:45:14.120Z"
+        }
+      }
+    },
+    {
+      "id": "github:1447391713",
+      "project": "Clausi/gryphonBags",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "bags",
+        "inventory",
+        "lua",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1467876487",
+      "project": "Clausi/gryphonCraft",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "lua",
+        "professions",
+        "tradeskill",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 469998019,
+        "tag": "v0.2.0",
+        "publishedAt": "2026-12-05T03:50:32Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1467876487/releases/latest",
+          "observedAt": "2026-12-13T00:10:26.616Z"
+        },
+        "permalink": "https://github.com/Clausi/gryphonCraft/releases/tag/v0.2.0"
+      }
+    },
+    {
+      "id": "github:1433051548",
+      "project": "Clausi/gryphonFrames",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "cast-bar",
+        "combo-points",
+        "edit-mode",
+        "lua",
+        "nameplates",
+        "unit-frames",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-anniversary",
+        "wow-classic",
+        "wow-classic-era",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 461628941,
+        "tag": "v0.4.1",
+        "publishedAt": "2026-11-28T14:48:30Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1433051548/releases/latest",
+          "observedAt": "2026-12-12T01:33:11.017Z"
+        },
+        "permalink": "https://github.com/Clausi/gryphonFrames/releases/tag/v0.4.1"
+      }
+    },
+    {
+      "id": "github:1450236257",
+      "project": "D4rkL1ch/ReagentAtlas",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "lua",
+        "professions",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 470520229,
+        "tag": "1.3.0",
+        "publishedAt": "2026-12-05T17:39:28Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1450236257/releases/latest",
+          "observedAt": "2026-12-16T03:45:14.656Z"
+        },
+        "permalink": "https://github.com/D4rkL1ch/ReagentAtlas/releases/tag/1.3.0"
+      }
+    },
+    {
+      "id": "github:1450781402",
+      "project": "danieldichterheineman/TidyPack",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "addon",
+        "bag-addon",
+        "bags",
+        "controller-support",
+        "curseforge",
+        "gamepad",
+        "inventory",
+        "localization",
+        "lua",
+        "warcraft",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1457754944",
+      "project": "DejaBansh/CraftDeja",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "auctionator",
+        "crafting",
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow",
+        "wow-forever",
+        "wowaddon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1457754944/releases/latest",
+          "observedAt": "2026-12-20T14:35:26.859Z"
+        }
+      }
+    },
+    {
+      "id": "github:1456524716",
+      "project": "dibenkobit/upgrade-scout",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 460445872,
+        "tag": "2.12.0",
+        "publishedAt": "2026-11-27T10:22:48Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1456524716/releases/latest",
+          "observedAt": "2026-12-11T01:35:41.864Z"
+        },
+        "permalink": "https://github.com/dibenkobit/upgrade-scout/releases/tag/2.12.0"
+      }
+    },
+    {
+      "id": "github:1469144569",
+      "project": "Divine517/TOXIQLOOT",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "guild",
+        "miscellaneous",
+        "professions",
+        "pvp",
+        "toxiqloot",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 489217405,
+        "tag": "v1.1.4",
+        "publishedAt": "2026-12-19T15:49:35Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1469144569/releases/latest",
+          "observedAt": "2026-12-21T17:56:06.060Z"
+        },
+        "permalink": "https://github.com/Divine517/TOXIQLOOT/releases/tag/v1.1.4"
+      }
+    },
+    {
+      "id": "github:1480937261",
+      "project": "DocCr0c/AdiBags-Forever",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "adibags",
+        "bags",
+        "inventory",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1483780889",
+      "project": "DocCr0c/WayfarersTale",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "lore",
+        "lua",
+        "questie",
+        "quests",
+        "restedxp",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 483065635,
+        "tag": "v1.6.0",
+        "publishedAt": "2026-12-15T10:47:53Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1483780889/releases/latest",
+          "observedAt": "2026-12-17T15:06:56.630Z"
+        },
+        "permalink": "https://github.com/DocCr0c/WayfarersTale/releases/tag/v1.6.0"
+      }
+    },
+    {
+      "id": "github:1467393165",
+      "project": "drixthegamer/ForeverMarket",
+      "categories": [
+        "inventory",
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-economy",
+        "bags-inventory",
+        "professions",
+        "tooltips",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever",
+        "wowup"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 470098928,
+        "tag": "v1.0.11",
+        "publishedAt": "2026-12-05T06:54:07Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1467393165/releases/latest",
+          "observedAt": "2026-12-10T19:53:24.589Z"
+        },
+        "permalink": "https://github.com/drixthegamer/ForeverMarket/releases/tag/v1.0.11"
+      }
+    },
+    {
+      "id": "github:1417236191",
+      "project": "Eldodeldo/EldoUI",
+      "categories": [
+        "action-bars",
+        "unit-frames"
+      ],
+      "topics": [
+        "action-bars",
+        "addon",
+        "lua",
+        "nameplates",
+        "ui",
+        "unit-frames",
+        "user-interface",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 467394742,
+        "tag": "v0.7.4003",
+        "publishedAt": "2026-12-03T07:36:32Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1417236191/releases/latest",
+          "observedAt": "2026-12-11T01:35:41.989Z"
+        },
+        "permalink": "https://github.com/Eldodeldo/EldoUI/releases/tag/v0.7.4003"
+      }
+    },
+    {
+      "id": "github:1441619021",
+      "project": "EllisKOsborn/forever-shortroyalty",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "curseforge",
+        "guild",
+        "guildmanagement",
+        "lua",
+        "professions",
+        "tradeskills",
+        "warcraft-addon",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1450731967",
+      "project": "elysium1331/ProfessionWheel-WoW-Forever",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "addon",
+        "elysium",
+        "lua",
+        "professions",
+        "radial-menu",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1449448394",
+      "project": "EmberCatz/YourLegacy",
+      "categories": [
+        "professions",
+        "quests"
+      ],
+      "topics": [
+        "achievements",
+        "professions",
+        "quests-leveling",
+        "world-of-warcraft-addon",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 445160457,
+        "tag": "v1.3.0",
+        "publishedAt": "2026-11-14T08:56:52Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1449448394/releases/latest",
+          "observedAt": "2026-12-18T15:02:00.026Z"
+        },
+        "permalink": "https://github.com/EmberCatz/YourLegacy/releases/tag/v1.3.0"
+      }
+    },
+    {
+      "id": "github:1453455694",
+      "project": "ErorNya/ForeverFlip",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [
+        "ErorNya/AuctionCodex"
+      ],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 473799345,
+        "tag": "v3.4.0",
+        "publishedAt": "2026-12-08T13:45:48Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1453455694/releases/latest",
+          "observedAt": "2026-12-12T01:33:11.141Z"
+        },
+        "permalink": "https://github.com/ErorNya/AuctionCodex/releases/tag/v3.4.0"
+      }
+    },
+    {
+      "id": "github:1422971276",
+      "project": "Everloot/everloot",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "crowdsourcing",
+        "electron",
+        "everloot",
+        "game-data",
+        "lua",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "nextjs",
+        "open-data",
+        "raid-planner",
+        "talent-calculator",
+        "typescript",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-database",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 479339483,
+        "tag": "addon-v0.3.45",
+        "publishedAt": "2026-12-12T09:30:53Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1422971276/releases/latest",
+          "observedAt": "2026-12-13T00:10:26.753Z"
+        },
+        "permalink": "https://github.com/Everloot/everloot/releases/tag/addon-v0.3.45"
+      }
+    },
+    {
+      "id": "github:1482955375",
+      "project": "Favoritchannel/Craftify",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1454598341",
+      "project": "flightpathlabs/GoldWise",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "gold-making",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 453412508,
+        "tag": "v0.6.0",
+        "publishedAt": "2026-11-21T03:29:55Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1454598341/releases/latest",
+          "observedAt": "2026-12-17T15:06:56.848Z"
+        },
+        "permalink": "https://github.com/flightpathlabs/GoldWise/releases/tag/v0.6.0"
+      }
+    },
+    {
+      "id": "github:1467996340",
+      "project": "footox/GoldFinderForever",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1467996340/releases/latest",
+          "observedAt": "2026-12-19T14:14:05.386Z"
+        }
+      }
+    },
+    {
+      "id": "github:1415409642",
+      "project": "forever-guides-com/forever-guides",
+      "categories": [
+        "inventory",
+        "professions",
+        "quests",
+        "navigation"
+      ],
+      "topics": [
+        "bags-inventory",
+        "class",
+        "data-export",
+        "guild",
+        "map",
+        "minimap",
+        "professions",
+        "quests-leveling",
+        "tooltips",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 470000449,
+        "tag": "v1.2.3",
+        "publishedAt": "2026-12-05T03:55:32Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1415409642/releases/latest",
+          "observedAt": "2026-12-10T19:53:24.817Z"
+        },
+        "permalink": "https://github.com/forever-guides-com/forever-guides/releases/tag/v1.2.3"
+      }
+    },
+    {
+      "id": "github:1454277294",
+      "project": "frankhildebrandt/wowfe-addon-postfix",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1462408601",
+      "project": "GAMEBOOK/SuperRsk",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "addon",
+        "auto-equip",
+        "autoloot",
+        "lua",
+        "multibox",
+        "pvp",
+        "quality-of-life",
+        "warcraft",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever",
+        "xp-bar"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 484149707,
+        "tag": "v1.0.41",
+        "publishedAt": "2026-12-16T01:59:42Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1462408601/releases/latest",
+          "observedAt": "2026-12-16T03:45:14.240Z"
+        },
+        "permalink": "https://github.com/GAMEBOOK/SuperRsk/releases/tag/v1.0.41"
+      }
+    },
+    {
+      "id": "github:1487714703",
+      "project": "geozoprindcha1987/rootlight",
+      "categories": [
+        "professions",
+        "navigation"
+      ],
+      "topics": [
+        "farming",
+        "fishing",
+        "game-tool",
+        "games",
+        "gathering",
+        "herb-tracker",
+        "herbalism",
+        "minimap",
+        "mining",
+        "node-tracker",
+        "ore-tracker",
+        "professions",
+        "windows",
+        "world-map",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-classic",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1487714703/releases/latest",
+          "observedAt": "2026-12-11T01:35:42.119Z"
+        }
+      }
+    },
+    {
+      "id": "github:1453202230",
+      "project": "goldwrightapp/goldwright-addon",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 482655321,
+        "tag": "v0.7.17",
+        "publishedAt": "2026-12-15T03:57:51Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1453202230/releases/latest",
+          "observedAt": "2026-12-20T14:35:27.004Z"
+        },
+        "permalink": "https://github.com/goldwrightapp/goldwright-addon/releases/tag/v0.7.17"
+      }
+    },
+    {
+      "id": "github:1490586650",
+      "project": "HappyWinMore/SyndicatorGearViewer",
+      "categories": [
+        "inventory",
+        "professions"
+      ],
+      "topics": [
+        "bags-inventory",
+        "plugins",
+        "professions",
+        "syndicator",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 476004906,
+        "tag": "v0.3.8",
+        "publishedAt": "2026-12-10T00:29:05Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1490586650/releases/latest",
+          "observedAt": "2026-12-11T01:35:42.272Z"
+        },
+        "permalink": "https://github.com/HappyWinMore/SyndicatorGearViewer/releases/tag/v0.3.8"
+      }
+    },
+    {
+      "id": "github:1465720667",
+      "project": "Harmenszoon/wow-bars",
+      "categories": [
+        "action-bars"
+      ],
+      "topics": [
+        "action-bars",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 453013041,
+        "tag": "v0.7.2",
+        "publishedAt": "2026-11-20T17:55:23Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1465720667/releases/latest",
+          "observedAt": "2026-12-12T01:33:11.269Z"
+        },
+        "permalink": "https://github.com/Harmenszoon/wow-bars/releases/tag/v0.7.2"
+      }
+    },
+    {
+      "id": "github:1461923089",
+      "project": "hasuwini77/dropoff",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "addon",
+        "lua",
+        "quests",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 461270245,
+        "tag": "v0.9.1",
+        "publishedAt": "2026-11-28T03:25:31Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1461923089/releases/latest",
+          "observedAt": "2026-12-19T14:14:05.564Z"
+        },
+        "permalink": "https://github.com/hasuwini77/dropoff/releases/tag/v0.9.1"
+      }
+    },
+    {
+      "id": "github:1487725363",
+      "project": "IHanfoxI/Trailward",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "inventory",
+        "lua",
+        "quest-routing",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1461799852",
+      "project": "inequitas/ProfPath",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1497227839",
+      "project": "itsbreaded/CraftCooldownAlert",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "alchemy",
+        "cooldowns",
+        "leatherworking",
+        "professions",
+        "tailoring",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1465472473",
+      "project": "itsMattGuenther/player-tags-wow-forever",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "chat",
+        "lua",
+        "pvp",
+        "tooltips",
+        "unit-frames",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 458446787,
+        "tag": "v1.0.1",
+        "publishedAt": "2026-11-25T17:47:50Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1465472473/releases/latest",
+          "observedAt": "2026-12-13T00:10:26.877Z"
+        },
+        "permalink": "https://github.com/itsMattGuenther/player-tags-wow-forever/releases/tag/v1.0.1"
+      }
+    },
+    {
+      "id": "github:1453451065",
+      "project": "j1d2/wow-addons",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "addon",
+        "auction-house",
+        "disenchant",
+        "enchanting",
+        "lua",
+        "lua51",
+        "mmorpg",
+        "warcraft",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 491348722,
+        "tag": "Unmaker-v0.5.0",
+        "publishedAt": "2026-12-21T14:34:46Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1453451065/releases/latest",
+          "observedAt": "2026-12-21T17:56:06.157Z"
+        },
+        "permalink": "https://github.com/j1d2/wow-addons/releases/tag/Unmaker-v0.5.0"
+      }
+    },
+    {
+      "id": "github:1449233609",
+      "project": "jakubwarchol/last-watch-releases",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "guild",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1421808730",
+      "project": "jkc-be/goldbook-addon",
+      "categories": [
+        "inventory",
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction",
+        "bags-inventory",
+        "classic",
+        "mail",
+        "professions",
+        "tooltips",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 455733822,
+        "tag": "v0.6.0",
+        "publishedAt": "2026-11-23T17:06:42Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1421808730/releases/latest",
+          "observedAt": "2026-12-12T01:33:11.398Z"
+        },
+        "permalink": "https://github.com/jkc-be/goldbook-addon/releases/tag/v0.6.0"
+      }
+    },
+    {
+      "id": "github:1447575307",
+      "project": "Jordanburch101/smooth-animated-bars",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "lua",
+        "unit-frames",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 478018118,
+        "tag": "v1.17.0",
+        "publishedAt": "2026-12-11T10:33:23Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1447575307/releases/latest",
+          "observedAt": "2026-12-17T15:06:57.040Z"
+        },
+        "permalink": "https://github.com/Jordanburch101/smooth-animated-bars/releases/tag/v1.17.0"
+      }
+    },
+    {
+      "id": "github:1377343377",
+      "project": "Jordinarily/murgle",
+      "categories": [
+        "quests",
+        "unit-frames",
+        "navigation",
+        "utility"
+      ],
+      "topics": [
+        "chat",
+        "minimap",
+        "quality-of-life",
+        "quests",
+        "tooltip",
+        "unit-frames",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 471641113,
+        "tag": "v1.4.5",
+        "publishedAt": "2026-12-06T23:52:46Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1377343377/releases/latest",
+          "observedAt": "2026-12-12T01:33:11.522Z"
+        },
+        "permalink": "https://github.com/Jordinarily/murgle/releases/tag/v1.4.5"
+      }
+    },
+    {
+      "id": "github:231261839",
+      "project": "justadakaje/wow-addons",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "curseforge",
+        "lua",
+        "mcp-server",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1384959907",
+      "project": "KadmaiDev/AltsForever",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "addon",
+        "alts",
+        "curseforge",
+        "inventory",
+        "lua",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1393302299",
+      "project": "keebleton/pog-guild-tools",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "communication",
+        "guild",
+        "lua",
+        "professions",
+        "pvp",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1494382102",
+      "project": "KesaObscura/MoonclothForever",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "addon",
+        "alts",
+        "classic-plus",
+        "cooldown",
+        "cooldown-tracker",
+        "curseforge",
+        "lua",
+        "mooncloth",
+        "profession-cooldown",
+        "professions",
+        "reminder",
+        "tailoring",
+        "warcraft",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "world-of-warcraft-forever",
+        "wow",
+        "wow-addon",
+        "wow-forever",
+        "wow-forever-addon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever-addon+topic%3Aprofessions&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.217Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1482207091",
+      "project": "Kkushen/foreverdungeonscout",
+      "categories": [
+        "professions",
+        "quests"
+      ],
+      "topics": [
+        "boss-encounters",
+        "map",
+        "professions",
+        "quests",
+        "world-of-warcraft-addon",
+        "wow-forever-addon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever-addon+topic%3Aprofessions&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.217Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 488524954,
+        "tag": "v1.12.45",
+        "publishedAt": "2026-12-18T22:00:37Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1482207091/releases/latest",
+          "observedAt": "2026-12-20T14:35:27.130Z"
+        },
+        "permalink": "https://github.com/Kkushen/foreverdungeonscout/releases/tag/v1.12.45"
+      }
+    },
+    {
+      "id": "github:1457687821",
+      "project": "Krool/ReagentUses",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1460181129",
+      "project": "ljk5000/kutz-inventory",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "inventory",
+        "json-schema",
+        "lua",
+        "windows",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1445947993",
+      "project": "lovelaced/perl-infinity",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "lua",
+        "unit-frames",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 451722273,
+        "tag": "1.3.1",
+        "publishedAt": "2026-11-19T18:01:16Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1445947993/releases/latest",
+          "observedAt": "2026-12-18T15:02:00.167Z"
+        },
+        "permalink": "https://github.com/lovelaced/perl-infinity/releases/tag/1.3.1"
+      }
+    },
+    {
+      "id": "github:1490209054",
+      "project": "MachineDan/Dans-Craft-Timers",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow",
+        "wow-forever",
+        "wowaddon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1430342942",
+      "project": "MachineDan/Dans-Spell-Range",
+      "categories": [
+        "action-bars"
+      ],
+      "topics": [
+        "action-bars",
+        "lua",
+        "world-of-warcraft",
+        "wow",
+        "wow-forever",
+        "wowaddon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 421339700,
+        "tag": "v1.0.1",
+        "publishedAt": "2026-10-23T00:45:03Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1430342942/releases/latest",
+          "observedAt": "2026-12-13T00:10:26.996Z"
+        },
+        "permalink": "https://github.com/MachineDan/Dans-Spell-Range/releases/tag/v1.0.1"
+      }
+    },
+    {
+      "id": "github:1457247597",
+      "project": "majouli/DisenchantInfo",
+      "categories": [
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "disenchanting",
+        "herbalism",
+        "mining",
+        "professions",
+        "skinning",
+        "tooltips",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever",
+        "wowup"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1096972458",
+      "project": "Mapkov2/MidnightSimpleUnitFrames",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "raid-frames",
+        "unit-frames",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-classic",
+        "wow-forever",
+        "wow-midnight"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 486984936,
+        "tag": "classic-v7.10",
+        "publishedAt": "2026-12-17T20:31:01Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1096972458/releases/latest",
+          "observedAt": "2026-12-19T14:14:05.661Z"
+        },
+        "permalink": "https://github.com/Mapkov2/MidnightSimpleUnitFrames/releases/tag/classic-v7.10"
+      }
+    },
+    {
+      "id": "github:1462643034",
+      "project": "markelz0r/GatherScout",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1488745468",
+      "project": "mazdaguy-wow-addons/SkilletBlizzardSkin",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "skillet",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1487339766",
+      "project": "mazdaguy-wow-addons/VendorRecipes",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "recipes",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1456663040",
+      "project": "megasejfar/ReagentSkillTips",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "lua",
+        "professions",
+        "tooltip",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1462910958",
+      "project": "MHohlios/market-wall-forever",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1449544806",
+      "project": "miyankooo/AuctionStatFilter",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "auctionator",
+        "lua",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1436387243",
+      "project": "miyankooo/ItemFlow",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "auto-loot",
+        "lua",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 443952555,
+        "tag": "v1.3.0",
+        "publishedAt": "2026-11-13T07:51:23Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1436387243/releases/latest",
+          "observedAt": "2026-12-17T15:06:57.247Z"
+        },
+        "permalink": "https://github.com/miyankooo/ItemFlow/releases/tag/v1.3.0"
+      }
+    },
+    {
+      "id": "github:1436407643",
+      "project": "miyankooo/PlayerCheck",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "armory",
+        "lua",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 467798875,
+        "tag": "v1.6.1",
+        "publishedAt": "2026-12-03T13:38:43Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1436407643/releases/latest",
+          "observedAt": "2026-12-18T15:02:00.312Z"
+        },
+        "permalink": "https://github.com/miyankooo/PlayerCheck/releases/tag/v1.6.1"
+      }
+    },
+    {
+      "id": "github:1436408509",
+      "project": "miyankooo/QuestieGuide",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "lua",
+        "questie",
+        "quests",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 486434538,
+        "tag": "v1.1.1",
+        "publishedAt": "2026-12-17T13:41:22Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1436408509/releases/latest",
+          "observedAt": "2026-12-21T17:56:06.283Z"
+        },
+        "permalink": "https://github.com/miyankooo/QuestieGuide/releases/tag/v1.1.1"
+      }
+    },
+    {
+      "id": "github:1436386669",
+      "project": "miyankooo/SimpleAuctionValue",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "auctionator",
+        "lua",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [
+        "miyankooo/SimpleMarketValue"
+      ],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1452427999",
+      "project": "miyankooo/SimpleMap",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "lua",
+        "map",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 448899435,
+        "tag": "v1.1.1",
+        "publishedAt": "2026-11-17T16:27:00Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1452427999/releases/latest",
+          "observedAt": "2026-12-19T14:14:05.813Z"
+        },
+        "permalink": "https://github.com/miyankooo/SimpleMap/releases/tag/v1.1.1"
+      }
+    },
+    {
+      "id": "github:1488989104",
+      "project": "mokronos/ankh-errand",
+      "categories": [
+        "inventory",
+        "navigation"
+      ],
+      "topics": [
+        "bags-inventory",
+        "map-minimap",
+        "shaman",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+          "observedAt": "2026-12-21T17:56:04.167Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 474285455,
+        "tag": "v1.0.0",
+        "publishedAt": "2026-12-08T20:20:11Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1488989104/releases/latest",
+          "observedAt": "2026-12-13T00:10:27.106Z"
+        },
+        "permalink": "https://github.com/mokronos/ankh-errand/releases/tag/v1.0.0"
+      }
+    },
+    {
+      "id": "github:1467083641",
+      "project": "moshubby/FishingMode",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "fishing",
+        "professions",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "wow",
+        "wow-forever",
+        "wowaddon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1419335807",
+      "project": "MrGuato/DialedInUI",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "map",
+        "ui",
+        "unit-frames",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 462672220,
+        "tag": "v0.1.1",
+        "publishedAt": "2026-11-29T21:15:15Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1419335807/releases/latest",
+          "observedAt": "2026-12-20T14:35:27.237Z"
+        },
+        "permalink": "https://github.com/MrGuato/DialedInUI/releases/tag/v0.1.1"
+      }
+    },
+    {
+      "id": "github:1430382615",
+      "project": "msromike/BarVis",
+      "categories": [
+        "action-bars",
+        "navigation"
+      ],
+      "topics": [
+        "action-bars",
+        "data-broker",
+        "ellesmereui",
+        "map-minimap",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+          "observedAt": "2026-12-21T17:56:04.167Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 421311092,
+        "tag": "v1.0.1",
+        "publishedAt": "2026-10-22T23:50:42Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1430382615/releases/latest",
+          "observedAt": "2026-12-16T03:45:14.355Z"
+        },
+        "permalink": "https://github.com/msromike/BarVis/releases/tag/v1.0.1"
+      }
+    },
+    {
+      "id": "github:1431200912",
+      "project": "msromike/Cues",
+      "categories": [
+        "navigation"
+      ],
+      "topics": [
+        "accessibility",
+        "audio",
+        "audio-video",
+        "combat",
+        "data-broker",
+        "ellesmereui",
+        "map-minimap",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+          "observedAt": "2026-12-21T17:56:04.167Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 421987821,
+        "tag": "v1.0.0",
+        "publishedAt": "2026-10-23T15:10:59Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1431200912/releases/latest",
+          "observedAt": "2026-12-17T15:06:57.429Z"
+        },
+        "permalink": "https://github.com/msromike/Cues/releases/tag/v1.0.0"
+      }
+    },
+    {
+      "id": "github:1391427834",
+      "project": "msromike/SoulShardForever",
+      "categories": [
+        "inventory",
+        "quests"
+      ],
+      "topics": [
+        "bags-inventory",
+        "combat",
+        "quests-leveling",
+        "titan-panel",
+        "warlock",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 452143379,
+        "tag": "v1.17.1",
+        "publishedAt": "2026-11-20T01:07:14Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1391427834/releases/latest",
+          "observedAt": "2026-12-16T03:45:14.505Z"
+        },
+        "permalink": "https://github.com/msromike/SoulShardForever/releases/tag/v1.17.1"
+      }
+    },
+    {
+      "id": "github:1503577285",
+      "project": "MysticModifier/IQN",
+      "categories": [
+        "quests",
+        "navigation"
+      ],
+      "topics": [
+        "beta",
+        "beta-release",
+        "iqn",
+        "mysticmodifier",
+        "navigation",
+        "navigator",
+        "quest",
+        "questie",
+        "quests",
+        "tomtom",
+        "wow",
+        "wow-forever",
+        "wowaddon",
+        "wowaddons"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1503577285/releases/latest",
+          "observedAt": "2026-12-21T17:56:06.357Z"
+        }
+      }
+    },
+    {
+      "id": "github:1487407405",
+      "project": "Natsume911/Azeroth-Capital",
+      "categories": [
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "auctionator",
+        "crafting",
+        "enchanting",
+        "gold-making",
+        "lua",
+        "rust",
+        "swiftui",
+        "tauri",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-classic-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1503323514",
+      "project": "Nerfany/LinkProf",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "professions",
+        "recipe-search",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1456996923",
+      "project": "NickWahWah/PitBull4-Forever-16001",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "16001",
+        "lua",
+        "pitbull4",
+        "pitbull4-forever",
+        "unit-frames",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 447310518,
+        "tag": "v1.2.0-forever-16001",
+        "publishedAt": "2026-11-16T16:40:38Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1456996923/releases/latest",
+          "observedAt": "2026-12-21T17:56:06.524Z"
+        },
+        "permalink": "https://github.com/NickWahWah/PitBull4-Forever-16001/releases/tag/v1.2.0-forever-16001"
+      }
+    },
+    {
+      "id": "github:1495354217",
+      "project": "nkaminsk/CraftingWorkshop",
+      "categories": [
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "crafting",
+        "gathering",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1472071158",
+      "project": "norushflow/BuddyRotation",
+      "categories": [
+        "action-bars"
+      ],
+      "topics": [
+        "action-bars",
+        "lua",
+        "rotation",
+        "spell-rotation",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 484417630,
+        "tag": "v0.3.1",
+        "publishedAt": "2026-12-16T07:35:11Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1472071158/releases/latest",
+          "observedAt": "2026-12-17T15:06:57.650Z"
+        },
+        "permalink": "https://github.com/norushflow/BuddyRotation/releases/tag/v0.3.1"
+      }
+    },
+    {
+      "id": "github:1415863496",
+      "project": "oasisaddons/oasis",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "chat",
+        "guild",
+        "map",
+        "professions",
+        "raid",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1476597656",
+      "project": "olipayne/crafts-with-benefits",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1421873231",
+      "project": "PhenomDevel/Quality-of-Life-Forever",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "lua",
+        "quality-of-life",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever",
+        "wow-forever-addon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 480446325,
+        "tag": "v1.14.0",
+        "publishedAt": "2026-12-13T13:30:38Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1421873231/releases/latest",
+          "observedAt": "2026-12-20T14:35:27.383Z"
+        },
+        "permalink": "https://github.com/PhenomDevel/Quality-of-Life-Forever/releases/tag/v1.14.0"
+      }
+    },
+    {
+      "id": "github:1451010760",
+      "project": "Phiir42/VeinKeeper",
+      "categories": [
+        "professions",
+        "navigation"
+      ],
+      "topics": [
+        "addon",
+        "lua",
+        "map-minimap",
+        "minimap",
+        "mining",
+        "professions",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+          "observedAt": "2026-12-21T17:56:04.167Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 485779277,
+        "tag": "v1.2.26",
+        "publishedAt": "2026-12-17T03:13:30Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1451010760/releases/latest",
+          "observedAt": "2026-12-18T15:02:00.462Z"
+        },
+        "permalink": "https://github.com/Phiir42/VeinKeeper/releases/tag/v1.2.26"
+      }
+    },
+    {
+      "id": "github:1479258491",
+      "project": "Pirson-s-Addons/ClassFramesForever",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "curseforge",
+        "lua",
+        "unit-frames",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1389884268",
+      "project": "Pirson-s-Addons/DungeonQuestAtlas",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "curseforge",
+        "dungeon",
+        "dungeon-journal",
+        "loot",
+        "lua",
+        "quests",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1428459727",
+      "project": "Pirson-s-Addons/GatherRadar",
+      "categories": [
+        "professions",
+        "navigation"
+      ],
+      "topics": [
+        "curseforge",
+        "gathering",
+        "herbalism",
+        "lua",
+        "minimap",
+        "mining",
+        "professions",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 469333041,
+        "tag": "v1.09",
+        "publishedAt": "2026-12-04T15:16:10Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1428459727/releases/latest",
+          "observedAt": "2026-12-19T14:14:05.998Z"
+        },
+        "permalink": "https://github.com/Pirson-s-Addons/GatherRadar/releases/tag/v1.09"
+      }
+    },
+    {
+      "id": "github:1375778919",
+      "project": "Pirson-s-Addons/HealthBarTextForever",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "curseforge",
+        "health",
+        "lua",
+        "unit-frames",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1020927810",
+      "project": "Pirson-s-Addons/RemoveQuestie",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "curseforge",
+        "lua",
+        "mop-classic",
+        "quest-log",
+        "quests",
+        "tbc-classic",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1054053966",
+      "project": "Pirson-s-Addons/VendorItemFilter",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "curseforge",
+        "inventory",
+        "lua",
+        "merchant",
+        "mop-classic",
+        "vendor",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1417882268",
+      "project": "Polestar-Guides/polestar",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "leveling",
+        "leveling-guide",
+        "lua",
+        "quests",
+        "route-optimization",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [
+        "fitzforge/polestar"
+      ],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1456813596",
+      "project": "PopokiHuhu/PopokiBag",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "bags",
+        "inventory",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1446011037",
+      "project": "pricewatch-forever/companion",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "desktop-app",
+        "go",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1474930987",
+      "project": "RobinLanderloos/RemindMe",
+      "categories": [
+        "quests"
+      ],
+      "topics": [
+        "quests",
+        "reminders",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquests&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.730Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1416961253",
+      "project": "saintmodx/craft-ladder",
+      "categories": [
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "crafting",
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-forever",
+        "wow-forever-addon"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever-addon+topic%3Aprofessions&per_page=25",
+          "observedAt": "2026-12-21T17:56:01.217Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1469409592",
+      "project": "seriouslysean/RecipeVacuum",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "gamepad",
+        "jig-boltgrip-toolkit",
+        "lua",
+        "professions",
+        "recipes",
+        "steam-deck",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1446670409",
+      "project": "simon-hirst/wow-forever-trader",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "auctionator",
+        "auxforever",
+        "desktop-app",
+        "gaming",
+        "lua",
+        "market-analysis",
+        "open-source",
+        "python",
+        "sqlite",
+        "tkinter",
+        "trading",
+        "windows",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1455650190",
+      "project": "skytruax/FreeControl",
+      "categories": [
+        "action-bars"
+      ],
+      "topics": [
+        "action-bars",
+        "addon",
+        "controller",
+        "cross-hotbar",
+        "gamepad",
+        "lua",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 475524316,
+        "tag": "v1.9.1",
+        "publishedAt": "2026-12-09T16:53:45Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1455650190/releases/latest",
+          "observedAt": "2026-12-18T15:02:00.621Z"
+        },
+        "permalink": "https://github.com/skytruax/FreeControl/releases/tag/v1.9.1"
+      }
+    },
+    {
+      "id": "github:1469137369",
+      "project": "skytruax/PugUnitFrames",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "addon",
+        "lua",
+        "raid-frames",
+        "unit-frames",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1424587977",
+      "project": "sorrow8/forever-3d-portraits",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "portraits",
+        "unit-frames",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1424557530",
+      "project": "sorrow8/forever-clean-buttons",
+      "categories": [
+        "action-bars"
+      ],
+      "topics": [
+        "action-bars",
+        "buff-timers",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 460932423,
+        "tag": "v1.2.9",
+        "publishedAt": "2026-11-27T18:15:07Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1424557530/releases/latest",
+          "observedAt": "2026-12-19T14:14:06.120Z"
+        },
+        "permalink": "https://github.com/sorrow8/forever-clean-buttons/releases/tag/v1.2.9"
+      }
+    },
+    {
+      "id": "github:1388169825",
+      "project": "Synse/CozyFire",
+      "categories": [
+        "professions",
+        "quests"
+      ],
+      "topics": [
+        "buffs-debuffs",
+        "professions",
+        "quests-leveling",
+        "tooltips",
+        "world-of-warcraft",
+        "world-of-warcraft-addon",
+        "world-of-warcraft-classic",
+        "world-of-warcraft-forever",
+        "wow",
+        "wow-forever",
+        "wowaddon",
+        "wowaddons"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1485788977",
+      "project": "Thaxtin/IdealOneClickPurveyorEvaluatorNet",
+      "categories": [
+        "inventory",
+        "economy"
+      ],
+      "topics": [
+        "auction-economy",
+        "bags-inventory",
+        "enchanting",
+        "tooltips",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1465710175",
+      "project": "TheForge-wow/ArtisanNetwork",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1476427472",
+      "project": "therealaustin/forever-profession-data",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "open-data",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1400515534",
+      "project": "thewoolfi/ForeverNet",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "bank",
+        "crafting",
+        "crafting-planner",
+        "forever",
+        "guild",
+        "localization",
+        "lua",
+        "professions",
+        "warcraft",
+        "warcraft-addon",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1459968179",
+      "project": "thewoolfi/ForeverTrading",
+      "categories": [
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "auctionator",
+        "crafting",
+        "curseforge",
+        "lua",
+        "mastercraft",
+        "trading",
+        "warcraft",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1414608863",
+      "project": "thott-bot/addon",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "acp",
+        "addon",
+        "ai",
+        "ai-agents",
+        "auction-house",
+        "blizzard",
+        "character-sync",
+        "chatgpt",
+        "claude",
+        "claude-code",
+        "codex",
+        "lua",
+        "mcp",
+        "tooltips",
+        "warcraft",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-addons",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1486832119",
+      "project": "tinidayim/coinhound",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "addon",
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1497964252",
+      "project": "TomasCzentner/wow-ah-mcp",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "ai-agents",
+        "auction-house",
+        "cloudflare-d1",
+        "cloudflare-workers",
+        "llms-txt",
+        "mcp",
+        "mcp-server",
+        "model-context-protocol",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1476939336",
+      "project": "ttik3r/ForeverAuctionatorLedger",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "addon",
+        "auction-house",
+        "auctionator",
+        "gold-making",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1233472178",
+      "project": "Wicks-mods/WicksBags",
+      "categories": [
+        "inventory"
+      ],
+      "topics": [
+        "bags",
+        "burning-crusade-classic",
+        "inventory",
+        "lua",
+        "tbc-classic",
+        "wicks-mods",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-classic",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Ainventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.189Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1377380477",
+      "project": "Wicks-mods/WicksComforts",
+      "categories": [
+        "utility"
+      ],
+      "topics": [
+        "burning-crusade-classic",
+        "lua",
+        "quality-of-life",
+        "tbc-classic",
+        "wicks-mods",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-classic",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aquality-of-life&per_page=25",
+          "observedAt": "2026-12-21T17:56:05.718Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1377380477/releases/latest",
+          "observedAt": "2026-12-21T17:56:06.612Z"
+        }
+      }
+    },
+    {
+      "id": "github:1397256768",
+      "project": "Wicks-mods/WicksUIForever",
+      "categories": [
+        "action-bars",
+        "unit-frames"
+      ],
+      "topics": [
+        "action-bars",
+        "burning-crusade-classic",
+        "lua",
+        "nameplates",
+        "tbc-classic",
+        "ui-replacement",
+        "unit-frames",
+        "wicks-mods",
+        "world-of-warcraft",
+        "wow",
+        "wow-addon",
+        "wow-classic",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aaction-bars&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.256Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "unavailable",
+        "source": {
+          "url": "https://api.github.com/repositories/1397256768/releases/latest",
+          "observedAt": "2026-12-20T14:35:27.537Z"
+        }
+      }
+    },
+    {
+      "id": "github:1473278922",
+      "project": "WuberAddon/wuber",
+      "categories": [
+        "navigation"
+      ],
+      "topics": [
+        "chat-communication",
+        "lua",
+        "mage",
+        "map-minimap",
+        "summon",
+        "summoning",
+        "warlock",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+          "observedAt": "2026-12-21T17:56:04.167Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 489663185,
+        "tag": "v2.9.0",
+        "publishedAt": "2026-12-20T03:11:38Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1473278922/releases/latest",
+          "observedAt": "2026-12-20T14:35:27.678Z"
+        },
+        "permalink": "https://github.com/WuberAddon/wuber/releases/tag/v2.9.0"
+      }
+    },
+    {
+      "id": "github:1476162571",
+      "project": "xchillxx/SelectiveLoot",
+      "categories": [
+        "inventory",
+        "economy"
+      ],
+      "topics": [
+        "auction-economy",
+        "bags-inventory",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 461998990,
+        "tag": "v0.3",
+        "publishedAt": "2026-11-29T01:47:20Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1476162571/releases/latest",
+          "observedAt": "2026-12-17T15:06:57.854Z"
+        },
+        "permalink": "https://github.com/xchillxx/SelectiveLoot/releases/tag/v0.3"
+      }
+    },
+    {
+      "id": "github:1462418798",
+      "project": "xclickitx/AlchemistsCookbook",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1388403163",
+      "project": "xIGBClutchIx/ForeverPlusPlus",
+      "categories": [
+        "inventory",
+        "professions",
+        "quests",
+        "navigation",
+        "economy"
+      ],
+      "topics": [
+        "auction-economy",
+        "bags-inventory",
+        "chat-communication",
+        "lua",
+        "map-minimap",
+        "professions",
+        "quests-leveling",
+        "tooltips",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+          "observedAt": "2026-12-21T17:56:04.167Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 462875394,
+        "tag": "v1.10.0",
+        "publishedAt": "2026-11-30T03:18:44Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1388403163/releases/latest",
+          "observedAt": "2026-12-18T15:02:00.778Z"
+        },
+        "permalink": "https://github.com/xIGBClutchIx/ForeverPlusPlus/releases/tag/v1.10.0"
+      }
+    },
+    {
+      "id": "github:1473681976",
+      "project": "xxxstar123/Framework-UF",
+      "categories": [
+        "unit-frames"
+      ],
+      "topics": [
+        "forever",
+        "unit-frames",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever",
+        "wow-retail"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aunit-frames&per_page=25",
+          "observedAt": "2026-12-21T17:56:03.698Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1457437609",
+      "project": "Yungslaya/MarketLedger",
+      "categories": [
+        "inventory",
+        "professions",
+        "economy"
+      ],
+      "topics": [
+        "auction-economy",
+        "bags-inventory",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Abags-inventory&per_page=25",
+          "observedAt": "2026-12-21T17:56:02.659Z"
+        }
+      ],
+      "latestRelease": {
+        "status": "observed",
+        "id": 471662789,
+        "tag": "v1.8.1",
+        "publishedAt": "2026-12-07T00:29:01Z",
+        "source": {
+          "url": "https://api.github.com/repositories/1457437609/releases/latest",
+          "observedAt": "2026-12-19T14:14:06.249Z"
+        },
+        "permalink": "https://github.com/Yungslaya/MarketLedger/releases/tag/v1.8.1"
+      }
+    },
+    {
+      "id": "github:1446509824",
+      "project": "Yungslaya/ProfessionPal",
+      "categories": [
+        "professions",
+        "quests",
+        "navigation"
+      ],
+      "topics": [
+        "map-minimap",
+        "professions",
+        "quests-leveling",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        },
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Amap-minimap&per_page=25",
+          "observedAt": "2026-12-21T17:56:04.167Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1454724484",
+      "project": "ZhigZhog/GoblinMind",
+      "categories": [
+        "economy"
+      ],
+      "topics": [
+        "auction-house",
+        "lua",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aauction-house&per_page=50",
+          "observedAt": "2026-12-21T17:56:05.179Z"
+        }
+      ]
+    },
+    {
+      "id": "github:1485231271",
+      "project": "Zirthx/GuildEconomy",
+      "categories": [
+        "professions"
+      ],
+      "topics": [
+        "crafting",
+        "economy",
+        "guild",
+        "lua",
+        "professions",
+        "world-of-warcraft",
+        "wow-addon",
+        "wow-forever"
+      ],
+      "client": "declared",
+      "aliases": [],
+      "availability": "seen",
+      "sources": [
+        {
+          "url": "https://api.github.com/search/repositories?q=is%3Apublic+topic%3Awow-forever+topic%3Aprofessions&per_page=100",
+          "observedAt": "2026-12-21T17:56:00.970Z"
+        }
+      ]
+    }
+  ],
+  "releaseRequests": 8
+}
