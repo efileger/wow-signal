@@ -7,6 +7,12 @@
     "node": "24.22.3",
     "npm": "11.19.1"
   },
+  "overrides": {
+    "svgo@4.1.0": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  },
   "scripts": {
     "dev": "cd apps/web && ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "cd apps/web && ASTRO_TELEMETRY_DISABLED=1 astro build",
