@@ -21,6 +21,7 @@ import {
   assessGroundedEvidence,
   canReuseDocumentation,
   evidencePaths,
+  isGitObjectId,
   taskProfiles,
   validateAssessmentAttempts,
   validateGroundedEntry,
@@ -37,7 +38,6 @@ const read = async (path) => JSON.parse(await readFile(path, "utf8"));
 const supported = (categories) =>
   categories.some((category) => Object.hasOwn(taskProfiles, category));
 const stableId = /^github:[1-9]\d*$/;
-const commitSha = /^[a-f0-9]{40}$/;
 
 // Retry after seven calendar days or an observed release change. Pinned projects
 // remain candidates even after disappearing from bounded topic searches.
@@ -432,8 +432,12 @@ async function collectCandidate(candidate, get, currentProject) {
     );
   const sha = revision.value?.sha;
   const treeSha = revision.value?.commit?.tree?.sha;
-  assert.match(sha, commitSha);
-  assert.match(treeSha, commitSha);
+  assert.ok(
+    isGitObjectId(sha) &&
+      isGitObjectId(treeSha) &&
+      sha.length === treeSha.length,
+    "Expected consistent full Git commit and tree object IDs",
+  );
   const pending =
     prior?.stableRepositoryPaths &&
     prior.revision === sha &&

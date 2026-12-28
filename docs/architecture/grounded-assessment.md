@@ -17,7 +17,10 @@ node scripts/grounded-assessment.mjs evidence/grounded/pilot-2026-11-29.json \
 ```
 
 The second command reuses all four assessments. Hold on to the exact input
-evidence and output for replay. The cache key includes stable identity,
+evidence and output for replay. External Git object IDs can be full lowercase
+SHA-1 or SHA-256; commit and tree IDs must agree on width, and check IDs
+must match their pinned revision’s width. Evidence paths use the entire ID.
+The cache key includes stable identity,
 revision, categories, method, client, evidence values and source URLs.
 Re-observing unchanged values does not change the previous assessment time.
 Changes to any of these inputs re-evaluate only affected entries. Corrupt

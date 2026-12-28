@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessGroundedEvidence,
   extractDocumentation,
+  isGitObjectId,
   methodVersion,
 } from "./grounded-assessment.mjs";
 import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
@@ -17,6 +18,28 @@ const legacySnapshot = read("../evidence/snapshots/inventory-launch.json");
 const legacyJudgments = read(
   "../evidence/observations/inventory-launch-v0.2.json",
 );
+
+describe("grounded Git object IDs", () => {
+  it.each(["a".repeat(40), "a".repeat(64)])(
+    "accepts complete Git object ID %s",
+    (value) => {
+      expect(isGitObjectId(value)).toBe(true);
+    },
+  );
+  it.each([
+    "a".repeat(39),
+    "a".repeat(41),
+    "a".repeat(63),
+    "a".repeat(65),
+    "a".repeat(39) + "\n",
+    "G".repeat(64),
+    "A".repeat(40),
+    null,
+    123,
+  ])("rejects malformed Git object ID %s", (value) => {
+    expect(isGitObjectId(value)).toBe(false);
+  });
+});
 
 describe("grounded fact assessments", () => {
   it.each([

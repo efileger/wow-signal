@@ -17,6 +17,7 @@ const date = "2026-11-30T15:00:00Z";
 
 function provider({
   changed = false,
+  nextSha = changedSha,
   visibility = "public",
   repository = target.repository,
   fail,
@@ -48,7 +49,7 @@ function provider({
       path.startsWith(`${base}/commits/`) &&
       !path.includes("check-runs")
     )
-      value = { sha: changed ? changedSha : target.revision };
+      value = { sha: changed ? nextSha : target.revision };
     else {
       expect(optional).toBe(true);
       // Missing manifest is deliberately unknown; a README claim is not a score.
@@ -86,39 +87,40 @@ describe("release-specific grounded refresh", () => {
     );
   });
 
-  it("collects and reassesses only a changed released revision and preserves untouched pins", async () => {
-    const { request, paths } = provider({ changed: true });
-    const refreshed = await refreshGroundedEvidence(pilot, request, [
-      target.addonId,
-    ]);
-    expect(paths).toHaveLength(6);
-    expect(paths.slice(3).every((path) => path.includes(changedSha))).toBe(
-      true,
-    );
-    expect(refreshed.changed).toEqual([target.addonId]);
-    expect(refreshed.assessment.assessed).toBe(1);
-    expect(refreshed.assessment.reused).toBe(3);
-    expect(
-      refreshed.snapshot.entries.filter(
-        ({ addonId }) => addonId !== target.addonId,
-      ),
-    ).toEqual(
-      pilot.entries.filter(({ addonId }) => addonId !== target.addonId),
-    );
-    const assessment = refreshed.assessment.assessments.find(
-      ({ addonId }) => addonId === target.addonId,
-    );
-    expect(assessment).toMatchObject({
-      revision: changedSha,
-      assessedAt: date,
-      score: null,
-      eligibility: "unknown",
-      compatibility: { status: "unknown" },
-    });
-    expect(assessGroundedEvidence(refreshed.snapshot).assessments).toEqual(
-      refreshed.assessment.assessments,
-    );
-  });
+  it.each([changedSha, "b".repeat(64)])(
+    "collects and reassesses only a changed released revision %s and preserves untouched pins",
+    async (nextSha) => {
+      const { request, paths } = provider({ changed: true, nextSha });
+      const refreshed = await refreshGroundedEvidence(pilot, request, [
+        target.addonId,
+      ]);
+      expect(paths).toHaveLength(6);
+      expect(paths.slice(3).every((path) => path.includes(nextSha))).toBe(true);
+      expect(refreshed.changed).toEqual([target.addonId]);
+      expect(refreshed.assessment.assessed).toBe(1);
+      expect(refreshed.assessment.reused).toBe(3);
+      expect(
+        refreshed.snapshot.entries.filter(
+          ({ addonId }) => addonId !== target.addonId,
+        ),
+      ).toEqual(
+        pilot.entries.filter(({ addonId }) => addonId !== target.addonId),
+      );
+      const assessment = refreshed.assessment.assessments.find(
+        ({ addonId }) => addonId === target.addonId,
+      );
+      expect(assessment).toMatchObject({
+        revision: nextSha,
+        assessedAt: date,
+        score: null,
+        eligibility: "unknown",
+        compatibility: { status: "unknown" },
+      });
+      expect(assessGroundedEvidence(refreshed.snapshot).assessments).toEqual(
+        refreshed.assessment.assessments,
+      );
+    },
+  );
 
   it("re-pins a renamed repository to the same stable identity without following redirects", async () => {
     const repository = "new-owner/skillup-forever";

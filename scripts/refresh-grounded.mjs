@@ -8,6 +8,7 @@ import { collectGroundedEvidence } from "./collect-grounded-evidence.mjs";
 import {
   assessGroundedEvidence,
   evidencePaths,
+  isGitObjectId,
 } from "./grounded-assessment.mjs";
 
 // Bound the operation to the reviewed pilot cohort, existing manifest paths
@@ -87,7 +88,7 @@ export async function refreshGroundedEvidence(previous, request, selectedIds) {
     }
     const revision = await get(`${path}/commits/${encodeURIComponent(tag)}`);
     const sha = revision.value?.sha;
-    assert.match(sha, /^[a-f0-9]{40}$/);
+    assert.ok(isGitObjectId(sha), "Expected a full Git commit object ID");
     if (
       entry.repository === identity.repository &&
       entry.revision === sha &&
