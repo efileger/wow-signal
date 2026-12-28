@@ -311,8 +311,11 @@ export function extractDocumentation(markdown, categories) {
     .slice(0, 80);
 }
 
-const sha = (value) =>
-  typeof value === "string" && /^[a-f0-9]{40}$/.test(value);
+// GitHub public repositories can use SHA-1 or SHA-256 object IDs.
+export const isGitObjectId = (value) =>
+  typeof value === "string" &&
+  [40, 64].includes(value.length) &&
+  !/[^a-f0-9]/.test(value);
 // The caller resolves and confirms public repository identities first. Each
 // source must identify the expected field, repo and its own observed SHA;
 // old valid pins remain stale evidence, not evidence of a new release.
@@ -326,7 +329,7 @@ export function evidencePaths(entry, revision = entry.revision) {
     typeof repository === "string" &&
       /^[\w.-]+\/[\w.-]+$/.test(repository) &&
       repository.split("/").every((part) => part !== "." && part !== "..") &&
-      sha(revision) &&
+      isGitObjectId(revision) &&
       typeof manifestPath === "string" &&
       /\.toc$/i.test(manifestPath) &&
       manifestPath
@@ -365,7 +368,7 @@ export function evidencePaths(entry, revision = entry.revision) {
 function sourceStatus(evidence, entry, field) {
   if (evidence == null) return "unknown";
   assert.ok(
-    sha(evidence.revision) &&
+    isGitObjectId(evidence.revision) &&
       evidence.source?.url ===
         `https://api.github.com${evidencePaths(entry, evidence.revision)[field]}` &&
       Number.isFinite(Date.parse(evidence.source.observedAt)),
@@ -450,7 +453,7 @@ export function validateGroundedZipAssets(addonId, release) {
 
 export function validateGroundedEntry(entry) {
   assert.ok(
-    sha(entry.revision) &&
+    isGitObjectId(entry.revision) &&
       typeof entry.addonId === "string" &&
       /^github:\d+$/.test(entry.addonId) &&
       typeof entry.name === "string" &&
@@ -466,7 +469,8 @@ export function validateGroundedEntry(entry) {
     const tree = entry.manifestTree;
     assert.ok(
       tree?.revision === entry.revision &&
-        sha(tree.sha) &&
+        isGitObjectId(tree.sha) &&
+        tree.sha.length === entry.revision.length &&
         tree.source?.url ===
           `https://api.github.com/repositories/${entry.addonId.slice(7)}/git/trees/${tree.sha}?recursive=1` &&
         Number.isFinite(Date.parse(tree.source.observedAt)),
@@ -515,7 +519,8 @@ export function validateGroundedEntry(entry) {
             typeof run.name === "string" &&
             typeof run.status === "string" &&
             (run.conclusion === null || typeof run.conclusion === "string") &&
-            sha(run.headSha),
+            isGitObjectId(run.headSha) &&
+            run.headSha.length === entry.checks.revision.length,
         ),
       "Invalid check run observations",
     );
@@ -814,7 +819,7 @@ export function validateAssessmentAttempts(input, batch = []) {
     const base = `https://api.github.com/repositories/${addonId.slice(7)}`;
     const pathPattern =
       status === "unavailable"
-        ? /^(?:|\/releases\/latest|\/commits\/[^/?#]+|\/git\/trees\/[a-f0-9]{40}\?recursive=1|\/contents\/[^?#]+\?ref=[a-f0-9]{40})$/
+        ? /^(?:|\/releases\/latest|\/commits\/[^/?#]+|\/git\/trees\/[a-f0-9]{40}(?:[a-f0-9]{24})?\?recursive=1|\/contents\/[^?#]+\?ref=[a-f0-9]{40}(?:[a-f0-9]{24})?)$/
         : /^\/commits\/[^/?#]+$/;
     assert.ok(
       typeof source?.url === "string" &&

@@ -46,6 +46,11 @@ const project = (id, options = {}) => ({
 });
 const blob = (path, mode = "100644") => ({ path, type: "blob", mode });
 const shaFor = (id) => Number(id).toString(16).padStart(40, "0");
+// Actual LinkProf 0.28.6 commit/tree identities from GitHub (Dec 28 failure).
+const sha256Commit =
+  "c97a6b3b12713d6bded638633debbda4d4c4139e5e7710d0f7db86624e53ddd4";
+const sha256Tree =
+  "c92cdf7e92a77a5283b8d36e44af9274b87f18b3c96fc38fbbb2d85c95698937";
 const discoveryOf = (projects) => ({
   schemaVersion: 1,
   provider: "github-topics",
@@ -124,8 +129,17 @@ function provider(now, cases = {}, previous = pilot) {
     expect(id).toBeDefined();
     const mode = cases[id];
     const prior = previous.entries.find((e) => e.addonId === `github:${id}`);
-    const sha = prior && mode !== "changed" ? prior.revision : shaFor(id);
-    const treeSha = "a".repeat(40);
+    const sha = mode?.startsWith("sha256")
+      ? sha256Commit
+      : mode === "invalid-width"
+        ? "a".repeat(63)
+        : prior && mode !== "changed"
+          ? prior.revision
+          : shaFor(id);
+    const treeSha =
+      mode?.startsWith("sha256") && mode !== "sha256-mixed-tree"
+        ? sha256Tree
+        : "a".repeat(40);
     let value;
     if (!suffix) {
       expect(optional).toBe(true);
@@ -174,26 +188,28 @@ function provider(now, cases = {}, previous = pilot) {
           : { sha, commit: { tree: { sha: treeSha } } };
     } else if (suffix.startsWith("/git/trees/")) {
       expect(suffix).toBe(`/git/trees/${treeSha}?recursive=1`);
-      value = {
-        sha: treeSha,
-        truncated: false,
-        tree:
-          mode === "ambiguous"
-            ? [blob("A.toc"), blob("B.toc")]
-            : mode === "bags"
-              ? [blob("Other.toc"), blob("BagSmith/BagSmith.toc")]
-              : [blob("AddOn.toc")],
-      };
-    } else if (suffix.startsWith("/contents/")) {
       value =
-        mode === "missing-manifest"
+        mode === "sha256-missing-tree"
           ? null
           : {
-              encoding: "base64",
-              content: Buffer.from(
-                "## Interface: 16001\n## Title: Test Addon",
-              ).toString("base64"),
+              sha: treeSha,
+              truncated: false,
+              tree:
+                mode === "ambiguous"
+                  ? [blob("A.toc"), blob("B.toc")]
+                  : mode === "bags"
+                    ? [blob("Other.toc"), blob("BagSmith/BagSmith.toc")]
+                    : [blob("AddOn.toc")],
             };
+    } else if (suffix.startsWith("/contents/")) {
+      value = ["missing-manifest", "sha256-missing-manifest"].includes(mode)
+        ? null
+        : {
+            encoding: "base64",
+            content: Buffer.from(
+              "## Interface: 16001\n## Title: Test Addon",
+            ).toString("base64"),
+          };
     } else if (suffix.startsWith("/readme?")) {
       if (mode === "fail") throw Error("GitHub returned 429");
       value =
@@ -212,7 +228,20 @@ function provider(now, cases = {}, previous = pilot) {
                 ).toString("base64"),
               };
     } else if (suffix.includes("/check-runs")) {
-      value = { total_count: 0, check_runs: [] };
+      value = mode?.startsWith("sha256")
+        ? {
+            total_count: 1,
+            check_runs: [
+              {
+                name: "package",
+                status: "completed",
+                conclusion: "success",
+                head_sha: mode === "sha256-mixed-check" ? shaFor(id) : sha,
+                html_url: "https://github.com/owner/addon/actions/runs/1",
+              },
+            ],
+          }
+        : { total_count: 0, check_runs: [] };
     } else throw Error("Unexpected request");
     return {
       value,
@@ -1007,7 +1036,103 @@ it("reuses unchanged evidence without new dates and replaces only changed revisi
   expect(paths.filter((p) => p.includes("/git/trees/"))).toHaveLength(1);
 });
 
-it.each(["fail", "malformed", "malformed-commit"])(
+it("collects and replays exact SHA-256 release pins alongside SHA-1, preserving unavailable sources", async () => {
+  const state = await prepare([
+    project(401),
+    project(402),
+    project(403),
+    project(404),
+  ]);
+  const { request, paths } = provider(due, {
+    402: "sha256",
+    403: "sha256-missing-tree",
+    404: "sha256-missing-manifest",
+  });
+  const result = await assessDiscoveredPublished({
+    ...state,
+    now: () => due,
+    request,
+  });
+  expect(result).toMatchObject({ attempted: 4, collected: 2, unavailable: 2 });
+  const snapshot = await json(join(state.directory, result.snapshot));
+  expect(snapshot.entries.slice(0, 4)).toEqual(pilot.entries);
+  const pin = snapshot.entries.find((e) => e.addonId === "github:402");
+  expect(pin.revision).toBe(sha256Commit);
+  expect(pin.manifestTree.sha).toBe(sha256Tree);
+  const base = "/repositories/402";
+  expect(paths.filter((p) => p.startsWith(base))).toContain(
+    `${base}/git/trees/${sha256Tree}?recursive=1`,
+  );
+  expect(paths).toContain(`${base}/contents/AddOn.toc?ref=${sha256Commit}`);
+  expect(paths).toContain(`${base}/readme?ref=${sha256Commit}`);
+  expect(paths).toContain(
+    `${base}/commits/${sha256Commit}/check-runs?per_page=100`,
+  );
+  const assessment = assessGroundedEvidence(snapshot);
+  expect(
+    assessment.assessments.find((e) => e.addonId === pin.addonId),
+  ).toMatchObject({
+    revision: sha256Commit,
+    tier: "assessed",
+    compatibility: { status: "declared" },
+    engineering: { verification: { status: "passed" } },
+  });
+  expect(assessGroundedEvidence(snapshot, assessment).assessed).toBe(0);
+  expect(
+    publicGroundedIds(
+      snapshot,
+      discoveryOf([project(401), project(402)]),
+      { assessments: [] },
+      assessment.assessments,
+    ),
+  ).toContain(pin.addonId);
+  const historical = globalThis.structuredClone(snapshot);
+  const check = historical.entries.find(
+    (e) => e.addonId === pin.addonId,
+  ).checks;
+  check.revision = shaFor(402);
+  check.source.url = check.source.url.replace(sha256Commit, check.revision);
+  check.value.runs[0].headSha = check.revision;
+  expect(
+    assessGroundedEvidence(historical).assessments.find(
+      (e) => e.addonId === pin.addonId,
+    ).engineering.verification,
+  ).toMatchObject({
+    status: "stale",
+    revision: check.revision,
+    observedRuns: [],
+  });
+  const missing = snapshot.assessmentAttempts.find(
+    (a) => a.addonId === "github:403",
+  );
+  expect(missing.source.url).toContain(sha256Tree);
+  const other = snapshot.assessmentAttempts.find(
+    (a) => a.addonId === "github:404",
+  );
+  expect(other.source.url).toContain(sha256Commit);
+  const forged = globalThis.structuredClone(snapshot);
+  forged.entries.find((e) => e.addonId === pin.addonId).manifest.source.url =
+    pin.manifest.source.url.replace(sha256Commit, sha256Commit.slice(0, 40));
+  expect(() => assessGroundedEvidence(forged)).toThrow(/revision-pinned/);
+  const forgedTree = globalThis.structuredClone(snapshot);
+  const tree = forgedTree.entries.find(
+    (e) => e.addonId === pin.addonId,
+  ).manifestTree;
+  tree.sha = shaFor(402);
+  tree.source.url = tree.source.url.replace(sha256Tree, tree.sha);
+  expect(() => assessGroundedEvidence(forgedTree)).toThrow(
+    /pinned manifest tree/,
+  );
+});
+
+it.each([
+  "fail",
+  "malformed",
+  "malformed-commit",
+  "invalid-width",
+  "sha256-mixed-tree",
+  "sha256-mixed-check",
+])(
   "preserves the prior pointer and bytes on %s after first successful collection",
   async (mode) => {
     const state = await prepare([project(401), project(402)]);
