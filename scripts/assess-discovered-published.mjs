@@ -249,20 +249,28 @@ export function selectManifest(data, sha, preferredPath, assetNames = []) {
   // guessing which module to assess from this release's source filenames.
   if (files.has(preferredPath)) return { path: preferredPath };
   if (files.size === 1) return { path: [...files][0] };
+  const clientSuffix = /(?:^|[-_. ])(?:forever|camelot)\.toc$/i;
   const variants = [...files].filter((path) =>
-    /(?:^|[-_. ])(?:forever|camelot)\.toc$/i.test(path.split("/").at(-1)),
+    clientSuffix.test(path.split("/").at(-1)),
   );
   if (variants.length === 1) return { path: variants[0] };
   // A package can ship next to test stubs, libraries or option modules.
   // Require every ZIP to name the same top-level add-on, with no ties.
-  if (!variants.length && assetNames.length) {
+  if (assetNames.length) {
+    const candidates = (variants.length ? variants : [...files]).flatMap(
+      (path) => {
+        const filename = path.split("/").at(-1);
+        const stem = variants.length
+          ? filename.replace(clientSuffix, "")
+          : filename.slice(0, -4);
+        return stem && (path === filename || path === `${stem}/${filename}`)
+          ? [{ path, stem }]
+          : [];
+      },
+    );
     let selected;
     for (const name of assetNames) {
-      const matches = [...files].filter((path) => {
-        const filename = path.split("/").at(-1);
-        const stem = filename.slice(0, -4);
-        if (!stem || (path !== filename && path !== `${stem}/${filename}`))
-          return false;
+      const matches = candidates.filter(({ stem }) => {
         if (!name.toLowerCase().startsWith(stem.toLowerCase())) return false;
         return /^(?:[-_.]v?\d[\w.-]*)?\.zip$/i.test(name.slice(stem.length));
       });
@@ -272,7 +280,18 @@ export function selectManifest(data, sha, preferredPath, assetNames = []) {
       }
       selected = matches[0];
     }
-    if (selected) return { path: selected };
+    // With several client variants, only accept a single package family.
+    // A separate product or a variant buried in a test tree stays ambiguous.
+    if (selected && !variants.length) return { path: selected.path };
+    if (
+      selected &&
+      candidates.length === variants.length &&
+      candidates.every(
+        (item) =>
+          item === selected || item.stem.startsWith(`${selected.stem}_`),
+      )
+    )
+      return { path: selected.path };
   }
   return {
     reason: files.size
