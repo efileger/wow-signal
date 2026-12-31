@@ -34,6 +34,61 @@ function attempt(
 }
 
 describe("public assessments", () => {
+  it("flags a different add-on's tracker only for the scored README row", () => {
+    const snapshot: GroundedSnapshot = structuredClone(groundedPilot);
+    const pin = snapshot.entries.find((item) => item.addonId === craft)!;
+    pin.categories = ["quests", "inventory"];
+    pin.documentation.methodVersion = "grounded-facts-v3";
+    const discovery = {
+      ...pilot,
+      projects: pilot.projects.map((project) => ({
+        ...project,
+        aliases: project.id === craft ? ["former/ladder"] : [],
+      })),
+    };
+    const tracker = "https://github.com/author/different-addon/issues";
+    const row = (link: string) =>
+      `| [Tools](https://www.curseforge.com/wow/addons/tools) | Adds quest automation. | [Issues](${link}) |`;
+    const read = (...quotes: string[]) => {
+      pin.documentation.value = [...quotes, "Search your bags."].map(
+        (quote, i) => ({ line: i + 1, quote }),
+      );
+      return loadDiscoveryCatalog(discovery, snapshot).entries.find(
+        (entry) => entry.id === craft,
+      )!;
+    };
+    const result = read(row(tracker));
+    expect(result.scores).toMatchObject([
+      { task: "Find and progress quests", score: 25, matched: 1, total: 4 },
+      { task: "Find stored items and equipment", score: 25 },
+    ]);
+    expect(result.attributions).toEqual([
+      {
+        task: result.scores[0].task,
+        text: expect.stringContaining("Quest management and rewards"),
+      },
+    ]);
+    expect(result.summary).toContain("author/different-addon");
+    expect(result.summary).toContain(result.attributions[0].text);
+
+    for (const first of [
+      row(`https://github.com/${pin.repository.toUpperCase()}/issues`),
+      row("https://github.com/former/ladder/issues"),
+      row(tracker.replace("github.com", "github.com.example")),
+      row(tracker.replace("github.com", "github.com@elsewhere.example")),
+      row(tracker.replace("different-addon", "..")),
+      row(tracker + "/1"),
+      `Quest automation has [Issues](${tracker}).`,
+      "Adds quest automation.",
+    ]) {
+      // A later matching row was saved but is not the selected citation.
+      const control = read(first, row(tracker));
+      expect(control.scores).toEqual(result.scores);
+      expect(control.attributions).toEqual([]);
+      expect(control.summary).not.toContain("issue tracker");
+    }
+  });
+
   it("omits discoveries, simulation-only projects and their unique filters", () => {
     const result = loadDiscoveryCatalog(
       {
