@@ -200,6 +200,7 @@ export function loadDiscoveryCatalog(
   return {
     client: catalog.client.name,
     entries,
+    coverage: catalogCoverage(entries, behavior, inventory),
     categories,
     labels,
     compatibility,
@@ -207,6 +208,25 @@ export function loadDiscoveryCatalog(
     discoveryCollectedAt: snapshot.collectedAt,
     inventoryCollectedAt: catalog.evidenceCollectedAt,
   };
+}
+
+// The public entries already contain one listing per stable ID, even when
+// multiple tasks or methods apply. Discovery topics cannot verify in-game use.
+export function catalogCoverage(
+  entries: { id: string; inventoryComparison: boolean }[],
+  behavior: Record<string, { status: string }>,
+  inventory: ReadonlyMap<string, { compatibility: { status: string } }>,
+) {
+  const counts = { documented: 0, manual: 0, simulated: 0, inGame: 0 };
+  const executed = ["passed", "partial", "failed", "conflicting"];
+  for (const { id, inventoryComparison } of entries) {
+    if (inventoryComparison) counts.manual++;
+    else counts.documented++;
+    if (executed.includes(behavior[id]?.status)) counts.simulated++;
+    const status = inventory.get(id)?.compatibility.status;
+    if (status === "verified" || status === "incompatible") counts.inGame++;
+  }
+  return counts;
 }
 
 export type DiscoveryCatalog = ReturnType<typeof loadDiscoveryCatalog>;
