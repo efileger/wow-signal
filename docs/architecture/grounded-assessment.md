@@ -109,6 +109,23 @@ The profession task does not
 assume that a cost-minimizing calculation is optimal with real prices, rank
 prerequisites, inventory, or skill-up probabilities.
 
+## Compare citation context offline
+
+Save the GitHub JSON response from an active pin’s `documentation.source.url`
+locally. Run `node scripts/citation-context.mjs github:<id> <response.json>`
+using its numeric repository ID. The command checks the repository, revision,
+file size and Git blob ID, then reproduces the saved v3 or reusable v2 excerpts.
+A mismatch stops the trial. Missing, stale, conflicting and unsupported
+documentation yields no comparisons.
+
+For each matched criterion, `readme-context-v1` shows the original line and
+the first saved match whose entire blank-line-delimited block fits in 320
+UTF-16 units. The context gives the matching line, inclusive line range and
+verbatim block. A null context means no complete block fit in the sample.
+Lists and tables can exceed the limit even with useful rows. A short block
+can still omit qualifications elsewhere or describe another add-on. This
+diagnostic leaves catalog evidence and scores unchanged.
+
 ## Collect the same type of evidence
 
 `collectGroundedEvidence(entries, get)` in

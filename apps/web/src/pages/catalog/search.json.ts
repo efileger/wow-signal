@@ -15,6 +15,7 @@ export function GET() {
     categoryLabels: entry.categories.map((category) => labels[category]),
     href: catalogHref(entry.id, position),
     assessment: entry.assessment,
+    scoreSource: entry.scoreSource,
     scores: entry.scores,
     summary: entry.summary,
     inventoryComparison: entry.inventoryComparison || undefined,
