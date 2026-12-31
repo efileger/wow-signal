@@ -19,6 +19,7 @@ export interface SearchEntry {
   categoryLabels: string[];
   href: string;
   assessment: string;
+  scoreSource: string;
   scores: CatalogScore[];
   summary?: string;
   support: string;

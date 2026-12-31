@@ -17,6 +17,7 @@ describe("bounded discovery search", () => {
     categoryLabels: [],
     href: `${catalogPagePath(Math.floor(position / catalogPageSize) + 1)}#${position}`,
     assessment: "Documented fit · v1",
+    scoreSource: "Release v1 · Assessed Nov 30, 2026",
     scores: [
       {
         task: "Find needed items in bags",

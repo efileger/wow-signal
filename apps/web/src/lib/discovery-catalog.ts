@@ -3,7 +3,7 @@ import type discoveryShape from "../../../../evidence/discovery/github-topics-pi
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
 import { publicGroundedIds } from "../../../../scripts/public-assessments.mjs";
 import { catalogScores } from "./catalog-scores";
-import { loadCatalog, sourceUrl } from "./catalog";
+import { evidenceDate, loadCatalog, sourceUrl } from "./catalog";
 import { behaviorProjects, loadBehavior } from "./behavior";
 import {
   activeSnapshot,
@@ -152,6 +152,16 @@ export function loadDiscoveryCatalog(
       );
       if (!scores.length)
         throw new Error(`Missing catalog score for ${entry.id}`);
+      // A reviewed bag may also have a README pin. Date the score the
+      // player actually sees, independent of the last discovery check.
+      let scoreSource;
+      if (entry.inventoryComparison) {
+        scoreSource = `Reviews as of ${evidenceDate(catalog.observationsAsOf)}`;
+      } else {
+        if (!evidence?.assessedAt)
+          throw new Error(`Missing assessment date for ${entry.id}`);
+        scoreSource = `Release ${evidence.releaseTag} · Assessed ${evidenceDate(evidence.assessedAt)}`;
+      }
       const topics = evidence?.tasks.flatMap((task) =>
         task.criteria
           .filter((criterion) => criterion.status === "mentioned")
@@ -171,6 +181,7 @@ export function loadDiscoveryCatalog(
         assessment: entry.inventoryComparison
           ? "Manual estimate"
           : scores[0].method.replace("documented-fit-", "Documented fit · "),
+        scoreSource,
         scores,
         summary: entry.inventoryComparison
           ? profiles.get(entry.id)?.fit
