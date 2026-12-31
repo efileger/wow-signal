@@ -24,7 +24,8 @@ interface Props {
   page: number;
 }
 const { model, page } = Astro.props;
-const { entries, categories, labels, compatibility, profiles } = model;
+const { entries, coverage, categories, labels, compatibility, profiles } =
+  model;
 const pageCount = Math.max(1, Math.ceil(entries.length / catalogPageSize));
 const offset = (page - 1) * catalogPageSize;
 const available = peerRoutes(model);
@@ -90,6 +91,15 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
         </label>
         <div slot="context">
           <p>
+            <strong>Full catalog</strong> · {coverage.documented} add-on
+            {coverage.documented === 1 ? "" : "s"} with documented fit scores ·{" "}
+            {coverage.manual} with manual estimates
+            <br />
+            <strong>Independently tested</strong> · {coverage.simulated} in
+            simulation · {coverage.inGame} in game. Counts cover the assessed
+            versions, including failed checks.
+          </p>
+          <p>
             Compare scores only for the same task, method and version. Manual
             estimates weigh bag features and engineering. The range shows how
             unknown ratings could change the result. Only these estimates appear
@@ -152,6 +162,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
               </div>
             </div>
             <p class="assessment">{entry.assessment}</p>
+            <p class="score-source">{entry.scoreSource}</p>
             <div class="scores">
               {entry.scores.map((score) => {
                 const link = peerLink(routes, entry, score);
@@ -210,7 +221,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
                     >
                       {entry.latestRelease.status === "observed" ? (
                         <>
-                          Stable GitHub release when checked:{" "}
+                          Discovery found stable release{" "}
                           <a href={sourceUrl(entry.latestRelease.permalink)}>
                             {entry.latestRelease.tag}
                           </a>{" "}
@@ -218,10 +229,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
                           {evidenceDate(entry.latestRelease.publishedAt)}
                         </>
                       ) : (
-                        <>
-                          Stable GitHub release unavailable (not proof of no
-                          release)
-                        </>
+                        <>Discovery could not confirm a stable GitHub release</>
                       )}{" "}
                       ·{" "}
                       <a href={sourceUrl(entry.latestRelease.source.url)}>
@@ -233,7 +241,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
                   ) : (
                     entry.sources.length > 0 && (
                       <p data-release-status="unchecked">
-                        Stable GitHub release not checked in this sample.
+                        Discovery did not check for a stable GitHub release.
                       </p>
                     )
                   )}
@@ -332,6 +340,7 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
           </h2>
           <p class="categories"></p>
           <p class="assessment"></p>
+          <p class="score-source"></p>
           <div class="scores"></div>
           <p class="summary"></p>
           <p class="support"></p>
@@ -427,6 +436,8 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
       card.querySelector(".categories")!.textContent =
         entry.categoryLabels.join(" · ");
       card.querySelector(".assessment")!.textContent = entry.assessment;
+      card.querySelector(".score-source")!.textContent =
+        entry.scoreSource ?? "";
       const scores = card.querySelector(".scores")!;
       for (const score of entry.scores) {
         const line = document.createElement("span");
@@ -679,6 +690,11 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
     color: var(--accent);
     font-size: 0.85rem;
     font-weight: 650;
+  }
+  .score-source {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0 0 0.35rem;
   }
   .scores {
     display: grid;

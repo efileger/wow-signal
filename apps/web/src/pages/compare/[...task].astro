@@ -78,11 +78,14 @@ const title = group
                     add-ons
                   </a>
                 </p>
-                <p>Pinned release {release.releaseTag}</p>
+                <p class="score-source">{entry.scoreSource}</p>
                 <p class="score">
                   <strong>{score.score}/100</strong> · {score.matched}/
                   {score.total} README topics
                 </p>
+                {entry.attributions.map(
+                  (note) => note.task === task.task && <p>{note.text}</p>,
+                )}
                 <dl>
                   {task.criteria.map(({ label, evidence }) => (
                     <div>

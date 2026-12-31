@@ -25,9 +25,38 @@ def summary(samples):
     return {"medianMs": round(statistics.median(samples), 2), "slowestMs": round(max(samples), 2), "runs": len(samples)}
 
 
-def check_delayed_index(browser, url):
+def track_search(page):
+    # Sample in the browser before navigation finishes. Waiting for load or a
+    # Playwright poll must not advance the timestamp of the first usable frame.
+    page.add_init_script("""{
+      function sample() {
+        const field = document.querySelector('#search');
+        if (field?.checkVisibility({visibilityProperty: true, opacityProperty: true}) &&
+            !field.matches(':disabled, [readonly]') && !field.closest('[inert]')) {
+          window.searchReadyMs = performance.now();
+        } else if (performance.now() < 30_000) requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    }""")
+
+
+def ready_time(page):
+    return page.wait_for_function("() => window.searchReadyMs").json_value()
+
+
+def check_delayed_resources(browser, url):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     try:
+        track_search(page)
+        pending = []
+        page.route("**/forever.webp", lambda route: pending.append(route), times=1)
+        with page.expect_request("**/forever.webp"):
+            page.goto(url, wait_until="domcontentloaded")
+        ready = ready_time(page)
+        pending.pop().continue_()
+        page.wait_for_load_state("load")
+        assert ready == ready_time(page) < page.evaluate("performance.getEntriesByType('navigation')[0].loadEventEnd")
+
         for failure in (None, {"status": 503}, {"json": []}, {"json": {}}):
             pending = []
             page.route("**/catalog/search.json", lambda route: pending.append(route), times=1)
@@ -37,8 +66,10 @@ def check_delayed_index(browser, url):
             before = first.bounding_box()["y"]
             assert not page.locator("#search").is_visible()
             if failure is None:
+                released = page.evaluate("performance.now()")
                 pending.pop().continue_()
                 page.locator("#search").wait_for()
+                assert ready_time(page) >= released
             else:
                 pending.pop().fulfill(**failure)
                 page.get_by_role("link", name="try again").wait_for()
@@ -135,8 +166,8 @@ def measure_discovery(page, search, published=False):
             assert not no_js.evaluate("document.documentElement.scrollWidth > innerWidth")
         finally:
             no_js.close()
-        stage = "browse while search loads"
-        check_delayed_index(page.context.browser, url)
+        stage = "browse while the image or search index loads"
+        check_delayed_resources(page.context.browser, url)
         detail_opened = True
     except PlaywrightTimeout:
         failure = {"stage": stage, "message": "Playwright action timed out (30 seconds)"}
@@ -151,18 +182,16 @@ def measure_discovery(page, search, published=False):
     }
 
 
-
 def search_ready(page, url):
-    started = time.perf_counter()
+    track_search(page)
+    # Finish loading other assets for the separate transfer measurement.
     page.goto(url, wait_until="load")
-    search = page.locator("#search")
-    search.wait_for(state="visible")
-    return search, (time.perf_counter() - started) * 1000
+    return page.locator("#search"), ready_time(page)
 
 
 def initial_transfer(page):
-    # Browser Resource Timing includes the navigation and search metadata
-    # fetched before controls are shown. This is a local, uncompressed server.
+    # Include the navigation, search metadata and assets that finish after
+    # controls become usable. This is a local, uncompressed server.
     return page.evaluate("""() => ({
       encodedBodyBytes: [...performance.getEntriesByType('navigation'),
         ...performance.getEntriesByType('resource')].reduce((n, entry) => n + entry.encodedBodySize, 0),

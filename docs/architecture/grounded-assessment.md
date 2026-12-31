@@ -90,6 +90,14 @@ Each catalog and comparison disclosure links to the README at the assessed
 commit and its GitHub API response. Line numbers refer to the source text.
 The rendered README may display different formatting.
 
+Some release READMEs list several add-ons in a table. When the selected
+quote is a row with a CurseForge add-on link, a description and a GitHub
+Issues link for another repository, the catalog summary and matching task
+comparison name the topic and the linked repository. This check ignores
+the pinned repository, current project and known aliases. The link alone
+cannot establish which add-on offers the feature. Scores and citations stay
+unchanged.
+
 Catalog cards link required dependencies to the selected release manifest
 and its observation date. Optional integrations stay in the evidence
 disclosure. A name listed as both required and optional is an open question.
@@ -108,6 +116,23 @@ independent test credit and have no effect on scores.
 The profession task does not
 assume that a cost-minimizing calculation is optimal with real prices, rank
 prerequisites, inventory, or skill-up probabilities.
+
+## Compare citation context offline
+
+Save the GitHub JSON response from an active pin’s `documentation.source.url`
+locally. Run `node scripts/citation-context.mjs github:<id> <response.json>`
+using its numeric repository ID. The command checks the repository, revision,
+file size and Git blob ID, then reproduces the saved v3 or reusable v2 excerpts.
+A mismatch stops the trial. Missing, stale, conflicting and unsupported
+documentation yields no comparisons.
+
+For each matched criterion, `readme-context-v1` shows the original line and
+the first saved match whose entire blank-line-delimited block fits in 320
+UTF-16 units. The context gives the matching line, inclusive line range and
+verbatim block. A null context means no complete block fit in the sample.
+Lists and tables can exceed the limit even with useful rows. A short block
+can still omit qualifications elsewhere or describe another add-on. This
+diagnostic leaves catalog evidence and scores unchanged.
 
 ## Collect the same type of evidence
 
@@ -359,11 +384,21 @@ manifest path, otherwise select a single regular TOC or unique explicit
 Forever/Camelot variant in a complete bounded tree. When there are multiple
 TOCs and no such variant, every ZIP name must independently match exactly
 one and the same top-level manifest (`Name.toc` or `Name/Name.toc`, allowing a
-version suffix on the ZIP). Above 10,000 tree entries only a previously
-selected exact regular path can qualify. Truncated trees never qualify. This does not
-install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
-scores remain separate; the current v0.2 manual score is unchanged. A
-missing release or ambiguous manifest is an assessment exception.
+version suffix on the ZIP).
+
+If several explicit variants exist, apply the same ZIP test to those
+variants after removing their client suffix. All variants must be at the
+root or in matching top-level folders. Each other module name must start
+with the selected name plus an underscore. For example, `Name-1.zip` can
+identify `Name_Camelot.toc` alongside `Name_Data/Name_Data_Camelot.toc`.
+A matching `Name.toc` can accompany the variant in the same folder.
+Another matching stem, folder or client variant leaves the choice
+ambiguous. A filename cannot establish client support or package contents.
+
+Above 10,000 tree entries only a previously reviewed exact regular path
+can qualify. Truncated trees never qualify. A missing release or ambiguous
+manifest is an assessment exception. The collector never installs or runs
+packages and leaves the manual v0.2 score unchanged.
 
 Check the hosted **Grounded assessment** run, candidate artifact, data-only
 PR and resulting main Delivery run. The artifact contains the pointer,

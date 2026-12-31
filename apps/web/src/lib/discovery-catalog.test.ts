@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import pilot from "../../../../evidence/discovery/github-topics-pilot.json";
 import { publicGroundedIds } from "../../../../scripts/public-assessments.mjs";
 import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.mjs";
-import { loadDiscoveryCatalog } from "./discovery-catalog";
+import { catalogCoverage, loadDiscoveryCatalog } from "./discovery-catalog";
 import groundedPilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
 import type { AssessmentAttempt, GroundedSnapshot } from "./grounded-catalog";
 
@@ -34,6 +34,61 @@ function attempt(
 }
 
 describe("public assessments", () => {
+  it("flags a different add-on's tracker only for the scored README row", () => {
+    const snapshot: GroundedSnapshot = structuredClone(groundedPilot);
+    const pin = snapshot.entries.find((item) => item.addonId === craft)!;
+    pin.categories = ["quests", "inventory"];
+    pin.documentation.methodVersion = "grounded-facts-v3";
+    const discovery = {
+      ...pilot,
+      projects: pilot.projects.map((project) => ({
+        ...project,
+        aliases: project.id === craft ? ["former/ladder"] : [],
+      })),
+    };
+    const tracker = "https://github.com/author/different-addon/issues";
+    const row = (link: string) =>
+      `| [Tools](https://www.curseforge.com/wow/addons/tools) | Adds quest automation. | [Issues](${link}) |`;
+    const read = (...quotes: string[]) => {
+      pin.documentation.value = [...quotes, "Search your bags."].map(
+        (quote, i) => ({ line: i + 1, quote }),
+      );
+      return loadDiscoveryCatalog(discovery, snapshot).entries.find(
+        (entry) => entry.id === craft,
+      )!;
+    };
+    const result = read(row(tracker));
+    expect(result.scores).toMatchObject([
+      { task: "Find and progress quests", score: 25, matched: 1, total: 4 },
+      { task: "Find stored items and equipment", score: 25 },
+    ]);
+    expect(result.attributions).toEqual([
+      {
+        task: result.scores[0].task,
+        text: expect.stringContaining("Quest management and rewards"),
+      },
+    ]);
+    expect(result.summary).toContain("author/different-addon");
+    expect(result.summary).toContain(result.attributions[0].text);
+
+    for (const first of [
+      row(`https://github.com/${pin.repository.toUpperCase()}/issues`),
+      row("https://github.com/former/ladder/issues"),
+      row(tracker.replace("github.com", "github.com.example")),
+      row(tracker.replace("github.com", "github.com@elsewhere.example")),
+      row(tracker.replace("different-addon", "..")),
+      row(tracker + "/1"),
+      `Quest automation has [Issues](${tracker}).`,
+      "Adds quest automation.",
+    ]) {
+      // A later matching row was saved but is not the selected citation.
+      const control = read(first, row(tracker));
+      expect(control.scores).toEqual(result.scores);
+      expect(control.attributions).toEqual([]);
+      expect(control.summary).not.toContain("issue tracker");
+    }
+  });
+
   it("omits discoveries, simulation-only projects and their unique filters", () => {
     const result = loadDiscoveryCatalog(
       {
@@ -98,6 +153,40 @@ describe("public assessments", () => {
     expect(project).toThrow(/revision-pinned/);
     Object.assign(pin, { manifest: null });
     expect(project()?.terms).toBe(original);
+  });
+
+  it("updates a repository-derived name only after the pin confirms the rename", () => {
+    const snapshot = structuredClone(groundedPilot);
+    const pin = snapshot.entries.find((entry) => entry.addonId === craft)!;
+    const project = {
+      ...pilot.projects.find((entry) => entry.id === craft)!,
+      aliases: ["first/OldSlug", "former/AnotherName"],
+    };
+    const discovery = { ...pilot, projects: [project] };
+    const read = () =>
+      loadDiscoveryCatalog(discovery, snapshot).entries.find(
+        (entry) => entry.id === project.id,
+      )!;
+    pin.addonId = project.id = "github:9876543210";
+    pin.name = "OldSlug";
+    const result = read();
+    expect(result.name).toBe("craft-ladder");
+    expect(result.terms).toContain("saintmodx/craft-ladder");
+    expect(result.terms).toContain("first/oldslug");
+    expect(result.terms).toContain("former/anothername");
+    expect(pin.name).toBe("OldSlug");
+
+    project.project = "newer/unconfirmed";
+    expect(read().name).toBe("OldSlug");
+    project.project = pin.repository;
+    pin.name = "Slug";
+    expect(read().name).toBe("Slug");
+    pin.name = "Craft Ladder";
+    expect(read().name).toBe("Craft Ladder");
+    // A label still supported by the declared package is not obsolete.
+    project.aliases.push("former/CraftLadder");
+    pin.name = "CraftLadder";
+    expect(read().name).toBe("CraftLadder");
   });
 
   it("derives release requirements without a profile and withdraws old declarations", () => {
@@ -180,6 +269,8 @@ describe("public assessments", () => {
       expect(byId.has(id)).toBe(false);
     expect(byId.get(skill)).toMatchObject({
       assessment: "Documented fit · v1",
+      // The December recheck did not replace the November evidence.
+      scoreSource: "Release v1.15.6 · Assessed Nov 30, 2026",
       scores: [
         { score: 100, matched: 5, total: 5, method: "documented-fit-v1" },
       ],
@@ -192,6 +283,23 @@ describe("public assessments", () => {
         (entry) => entry.id === craft,
       )?.grounded?.tier,
     ).toBe("assessed");
+  });
+
+  it("keeps a manual bag review's trade-off with its fit in catalog summaries", () => {
+    const { entries, profiles } = loadDiscoveryCatalog(pilot, groundedPilot);
+    for (const entry of entries) {
+      if (!entry.inventoryComparison) {
+        expect(entry.summary).not.toContain("Manual review");
+        continue;
+      }
+      const profile = profiles.get(entry.id);
+      if (!profile) {
+        expect(entry.summary).toBeUndefined();
+        continue;
+      }
+      expect(entry.summary).toContain(profile.fit);
+      expect(entry.summary).toContain(`Manual review · ${profile.tradeoff}`);
+    }
   });
 
   it("requires the current packaged inventory release even at the same commit", () => {
@@ -306,5 +414,44 @@ describe("public assessments", () => {
         (entry) => entry.id === craft,
       ),
     ).toBe(true);
+  });
+
+  it("counts tests of listed versions, including failed checks, separately from scores", () => {
+    const behavior = {
+      bag: { status: "partial" },
+      trade: { status: "passed" },
+      map: { status: "failed" },
+      bars: { status: "conflicting" },
+      mail: { status: "unsupported" },
+      queue: { status: "stale" },
+      hidden: { status: "passed" },
+    };
+    const inventory = new Map([
+      ["bag", { compatibility: { status: "verified" } }],
+      ["mail", { compatibility: { status: "incompatible" } }],
+      ["queue", { compatibility: { status: "declared" } }],
+      ["hidden", { compatibility: { status: "verified" } }],
+    ]);
+    const entries = [
+      "bag",
+      "trade",
+      "map",
+      "bars",
+      "mail",
+      "queue",
+      "other",
+    ].map((id) => ({ id, inventoryComparison: id === "bag" }));
+    expect(catalogCoverage(entries, behavior, inventory)).toEqual({
+      documented: 6,
+      manual: 1,
+      simulated: 4,
+      inGame: 2,
+    });
+    expect(catalogCoverage([], behavior, inventory)).toEqual({
+      documented: 0,
+      manual: 0,
+      simulated: 0,
+      inGame: 0,
+    });
   });
 });
