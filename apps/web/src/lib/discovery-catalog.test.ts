@@ -194,6 +194,23 @@ describe("public assessments", () => {
     ).toBe("assessed");
   });
 
+  it("keeps a manual bag review's trade-off with its fit in catalog summaries", () => {
+    const { entries, profiles } = loadDiscoveryCatalog(pilot, groundedPilot);
+    for (const entry of entries) {
+      if (!entry.inventoryComparison) {
+        expect(entry.summary).not.toContain("Manual review");
+        continue;
+      }
+      const profile = profiles.get(entry.id);
+      if (!profile) {
+        expect(entry.summary).toBeUndefined();
+        continue;
+      }
+      expect(entry.summary).toContain(profile.fit);
+      expect(entry.summary).toContain(`Manual review · ${profile.tradeoff}`);
+    }
+  });
+
   it("requires the current packaged inventory release even at the same commit", () => {
     const { addonId, revision: sha, release } = groundedPilot.entries[0];
     const assessments = assessGroundedEvidence(groundedPilot).assessments;
