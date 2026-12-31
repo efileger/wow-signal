@@ -90,6 +90,14 @@ Each catalog and comparison disclosure links to the README at the assessed
 commit and its GitHub API response. Line numbers refer to the source text.
 The rendered README may display different formatting.
 
+Some release READMEs list several add-ons in a table. When the selected
+quote is a row with a CurseForge add-on link, a description and a GitHub
+Issues link for another repository, the catalog summary and matching task
+comparison name the topic and the linked repository. This check ignores
+the pinned repository, current project and known aliases. The link alone
+cannot establish which add-on offers the feature. Scores and citations stay
+unchanged.
+
 Catalog cards link required dependencies to the selected release manifest
 and its observation date. Optional integrations stay in the evidence
 disclosure. A name listed as both required and optional is an open question.
