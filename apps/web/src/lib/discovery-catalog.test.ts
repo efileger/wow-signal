@@ -128,10 +128,10 @@ describe("public assessments", () => {
     expect(read().name).toBe("Slug");
     pin.name = "Craft Ladder";
     expect(read().name).toBe("Craft Ladder");
-    // Even a reviewed pilot title might match a previous slug exactly.
-    pin.addonId = project.id = craft;
-    pin.name = "OldSlug";
-    expect(read().name).toBe("OldSlug");
+    // A label still supported by the declared package is not obsolete.
+    project.aliases.push("former/CraftLadder");
+    pin.name = "CraftLadder";
+    expect(read().name).toBe("CraftLadder");
   });
 
   it("derives release requirements without a profile and withdraws old declarations", () => {

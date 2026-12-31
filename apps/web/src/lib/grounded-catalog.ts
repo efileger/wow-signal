@@ -1,5 +1,5 @@
 import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.mjs";
-import pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
+import type pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
 import snapshot from "virtual:grounded.json";
 
 export interface AssessmentAttempt {
@@ -134,7 +134,7 @@ export function loadGroundedCatalog(
         project?.project === entry.repository &&
         project.aliases.some((alias) => alias.split("/")[1] === entry.name) &&
         !current &&
-        !pilot.entries.some((pin) => pin.addonId === assessment.addonId);
+        entry.name.toLowerCase() !== packageName?.toLowerCase();
       const name = renamed ? entry.repository.split("/")[1] : assessment.name;
       const relation: ReleaseRelation = current
         ? current === assessment.revision
