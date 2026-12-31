@@ -99,6 +99,7 @@ export function loadDiscoveryCatalog(
       ]),
     ),
     groundedSnapshot,
+    projects,
   );
   const attempts = loadGroundedAttempts(groundedSnapshot);
   const eligible = publicGroundedIds(
