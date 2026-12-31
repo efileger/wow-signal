@@ -72,6 +72,8 @@ it("never clips a block, fills from match 81 or trusts a partial final block", (
     [exact + " ", false],
     ["Search your bags.\n".repeat(80) + "\nSearch your bags.", false],
     [sample + "except when hidden.", false],
+    // The collector accepts a terminating newline at offset 131072.
+    ["x" + sample, true],
   ]) {
     const { pin, file } = fixture(text, text.slice(0, 131072));
     expect(Boolean(compareCitationContext(pin, file).matches[0].context)).toBe(

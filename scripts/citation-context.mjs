@@ -40,16 +40,16 @@ function verifySample(pin, file) {
   );
   const text = bytes.toString("utf8");
   // Match collectGroundedEvidence exactly, including the boundary newline.
-  const truncated = text.length > limit;
-  const sample = truncated
-    ? text.slice(0, text.lastIndexOf("\n", limit) + 1)
-    : text;
+  const sample =
+    text.length > limit
+      ? text.slice(0, text.lastIndexOf("\n", limit) + 1)
+      : text;
   assert.deepEqual(
     extractDocumentation(sample, categories),
     documentation.value,
     "Pinned excerpts differ",
   );
-  return { lines: sample.split("\n"), truncated };
+  return { lines: sample.split("\n"), truncated: sample.length < text.length };
 }
 
 function surroundingBlock({ lines, truncated }, line) {
