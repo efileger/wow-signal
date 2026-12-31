@@ -214,6 +214,8 @@ describe("public assessments", () => {
       expect(byId.has(id)).toBe(false);
     expect(byId.get(skill)).toMatchObject({
       assessment: "Documented fit · v1",
+      // The December recheck did not replace the November evidence.
+      scoreSource: "Release v1.15.6 · Assessed Nov 30, 2026",
       scores: [
         { score: 100, matched: 5, total: 5, method: "documented-fit-v1" },
       ],

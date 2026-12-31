@@ -20,6 +20,11 @@ full name, normalized categories and a current Forever add-on topic. Changed
 or unavailable identities wait for fresh discovery. The catalog retains the
 search absence notice for any qualifying assessment.
 
+Catalog, search and task comparison show the release tag and assessment
+date for documented fit. Manual estimates use the review set's date.
+A discovery check in the evidence disclosure may describe an earlier
+release. Rechecking an unchanged pin preserves the assessment date.
+
 Catalog bookmarks use the stable project ID as a fragment. If a refresh
 moves a card to another page, the unfiltered catalog uses `/catalog/search.json`
 to find its current page and replaces the old address once. Active filters
