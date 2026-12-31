@@ -217,6 +217,10 @@ export function loadDiscoveryCatalog(
         .join(" ")
         .toLowerCase();
       const stem = evidence?.packageName?.toLowerCase();
+      const profile = profiles.get(entry.id);
+      const manualSummary = profile
+        ? `${profile.fit} Manual review · ${profile.tradeoff}`
+        : undefined;
       return {
         ...entry,
         name,
@@ -228,7 +232,7 @@ export function loadDiscoveryCatalog(
         scores,
         attributions,
         summary: entry.inventoryComparison
-          ? profiles.get(entry.id)?.fit
+          ? manualSummary
           : topics &&
             [
               `Release documentation mentions ${topics.join(", ")}.`,
