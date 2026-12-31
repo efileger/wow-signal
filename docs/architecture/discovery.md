@@ -32,8 +32,11 @@ take precedence. Without JavaScript or the index, use the static page links.
 
 For multiple regular manifests the collector can also accept one root
 `Name.toc` or `Name/Name.toc` when every published ZIP matches that name
-and optional numeric version suffix. Nested test stubs and ties cannot
-qualify by this rule. Above 10,000 tree entries only an exact regular
+and optional numeric version suffix. With several Forever or Camelot
+variants, the [client manifest rule](grounded-assessment.md#dedicated-daily-assessment)
+also checks for a single top-level package with named companion modules.
+Nested test stubs and ties cannot qualify by this rule.
+Above 10,000 tree entries only an exact regular
 manifest from the curated inventory or reviewed pilot can qualify. Truncated
 trees never qualify. The package name cannot verify the contents of a ZIP.
 

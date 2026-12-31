@@ -376,11 +376,21 @@ manifest path, otherwise select a single regular TOC or unique explicit
 Forever/Camelot variant in a complete bounded tree. When there are multiple
 TOCs and no such variant, every ZIP name must independently match exactly
 one and the same top-level manifest (`Name.toc` or `Name/Name.toc`, allowing a
-version suffix on the ZIP). Above 10,000 tree entries only a previously
-selected exact regular path can qualify. Truncated trees never qualify. This does not
-install or execute a package. Inconclusive evidence is not a failed add-on. Pinned facts and
-scores remain separate; the current v0.2 manual score is unchanged. A
-missing release or ambiguous manifest is an assessment exception.
+version suffix on the ZIP).
+
+If several explicit variants exist, apply the same ZIP test to those
+variants after removing their client suffix. All variants must be at the
+root or in matching top-level folders. Each other module name must start
+with the selected name plus an underscore. For example, `Name-1.zip` can
+identify `Name_Camelot.toc` alongside `Name_Data/Name_Data_Camelot.toc`.
+A matching `Name.toc` can accompany the variant in the same folder.
+Another matching stem, folder or client variant leaves the choice
+ambiguous. A filename cannot establish client support or package contents.
+
+Above 10,000 tree entries only a previously reviewed exact regular path
+can qualify. Truncated trees never qualify. A missing release or ambiguous
+manifest is an assessment exception. The collector never installs or runs
+packages and leaves the manual v0.2 score unchanged.
 
 Check the hosted **Grounded assessment** run, candidate artifact, data-only
 PR and resulting main Delivery run. The artifact contains the pointer,
