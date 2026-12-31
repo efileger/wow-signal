@@ -20,6 +20,11 @@ full name, normalized categories and a current Forever add-on topic. Changed
 or unavailable identities wait for fresh discovery. The catalog retains the
 search absence notice for any qualifying assessment.
 
+Catalog, search and task comparison show the release tag and assessment
+date for documented fit. Manual estimates use the review set's date.
+A discovery check in the evidence disclosure may describe an earlier
+release. Rechecking an unchanged pin preserves the assessment date.
+
 Catalog bookmarks use the stable project ID as a fragment. If a refresh
 moves a card to another page, the unfiltered catalog uses `/catalog/search.json`
 to find its current page and replaces the old address once. Active filters
@@ -27,8 +32,11 @@ take precedence. Without JavaScript or the index, use the static page links.
 
 For multiple regular manifests the collector can also accept one root
 `Name.toc` or `Name/Name.toc` when every published ZIP matches that name
-and optional numeric version suffix. Nested test stubs and ties cannot
-qualify by this rule. Above 10,000 tree entries only an exact regular
+and optional numeric version suffix. With several Forever or Camelot
+variants, the [client manifest rule](grounded-assessment.md#dedicated-daily-assessment)
+also checks for a single top-level package with named companion modules.
+Nested test stubs and ties cannot qualify by this rule.
+Above 10,000 tree entries only an exact regular
 manifest from the curated inventory or reviewed pilot can qualify. Truncated
 trees never qualify. The package name cannot verify the contents of a ZIP.
 
@@ -37,7 +45,10 @@ when it declares Forever support. The stem must start with an ASCII letter
 or digit and may also contain dots, underscores and hyphens. It replaces
 only a generic `addon` display name. Search also matches dots typed for
 hyphens between words in the display name. Repository names and recorded
-aliases remain searchable with their original punctuation.
+aliases remain searchable with their original punctuation. When discovery
+and the release pin agree on a renamed repository, the catalog replaces a
+display name matching a former repository slug exactly. Inventory titles
+and names that still match the declared package stay intact.
 
 Each due discovery refresh also checks up to eight visible projects for their latest public, non-prerelease GitHub release using the numeric repository-ID route of the Releases API. Oldest (including unchecked) projects are sampled first, preferring distinct categories when check dates match; no extra requests are made on a same-day no-op. The snapshot stores the release ID, tag, published date, exact check date and source, not the release contents. A 404 is unavailable (not proof of removal); unselected or unseen projects retain the date and result of their last successful check. Malformed results and rate limits abort discovery. [Inventory can still publish](refresh.md#scheduled-incremental-refresh). Release reads omit credentials so a formerly public project that changed visibility cannot expose a private release. For listed projects the card shows the dated observation or explicitly says it has not been checked; these metadata neither establish the tag’s commit SHA nor demonstrate the release is an installable Forever add-on. Pinned assessment and independent test evidence retain their separate identity and status.
 
