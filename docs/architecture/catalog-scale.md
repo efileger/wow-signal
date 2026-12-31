@@ -14,6 +14,15 @@ fails or a requested browser run is skipped, missing, fails to open details,
 reports a journey failure or has horizontal overflow. Timings have no pass
 threshold. Omit `--browser` when Playwright or Chromium is unavailable.
 
+`readyMs` measures from navigation start to the first animation frame
+with a visible, enabled, editable search field outside an inert container.
+The browser records this time even if the background image is still loading.
+The published transfer sample waits for both page load and search readiness.
+Catalog checks hold the image and the search index separately to verify that
+only the latter must arrive before search works. Historical readiness figures
+below include waiting for page load and Playwright polling. Rerun both versions
+of the site with the same benchmark before comparing timings.
+
 ## Grounded snapshot history
 
 Astro and Vitest load the snapshot selected by
