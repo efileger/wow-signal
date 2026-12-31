@@ -3,13 +3,15 @@ import type discoveryShape from "../../../../evidence/discovery/github-topics-pi
 import { categoryLabels } from "../../../../scripts/discover-addons.mjs";
 import { publicGroundedIds } from "../../../../scripts/public-assessments.mjs";
 import { catalogScores } from "./catalog-scores";
-import { loadCatalog, sourceUrl } from "./catalog";
+import { evidenceDate, loadCatalog, sourceUrl } from "./catalog";
 import { behaviorProjects, loadBehavior } from "./behavior";
 import {
   activeSnapshot,
+  groupGroundedCriteria,
   loadGroundedCatalog,
   loadGroundedAttempts,
   type GroundedSnapshot,
+  type GroundedView,
 } from "./grounded-catalog";
 
 import { playerProfile } from "./player-view";
@@ -40,6 +42,42 @@ const snapshots = import.meta.glob<DiscoverySnapshot>(
 const discovery =
   snapshots[`../../../../evidence/discovery/${discoveryPointer.snapshot}`];
 if (!discovery) throw new Error("Missing published discovery snapshot");
+
+// Some READMEs list other add-ons in a three-column directory. Only
+// annotate selected rows, without treating a tracker as proof of ownership.
+function citationAttributions(release: GroundedView, repositories: string[]) {
+  const known = [release.repository, ...repositories].map((name) =>
+    name.toLowerCase(),
+  );
+  return release.tasks.flatMap(({ task, criteria }) =>
+    groupGroundedCriteria(criteria).flatMap(({ labels, evidence }) => {
+      if (!evidence) return [];
+      const cells = evidence.quote.split("|").map((cell) => cell.trim());
+      const [start, addon, description, issues, end] = cells;
+      if (
+        cells.length !== 5 ||
+        start ||
+        end ||
+        !description ||
+        !/^\[[^\]]+\]\(https:\/\/www\.curseforge\.com\/wow\/addons\/[\w-]+\)$/i.test(
+          addon,
+        )
+      )
+        return [];
+      const tracker =
+        /^\[Issues\]\(https:\/\/github\.com\/([a-z0-9]+(?:-[a-z0-9]+)*\/(?=[\w.-]*\w)[\w.-]+)\/issues\)$/i.exec(
+          issues,
+        )?.[1];
+      if (!tracker || known.includes(tracker.toLowerCase())) return [];
+      return [
+        {
+          task,
+          text: `Check which add-on offers this feature. The README row for “${labels.join(", ")}” links to the issue tracker for ${tracker}.`,
+        },
+      ];
+    }),
+  );
+}
 
 export function loadDiscoveryCatalog(
   snapshot = discovery!,
@@ -99,6 +137,7 @@ export function loadDiscoveryCatalog(
       ]),
     ),
     groundedSnapshot,
+    projects,
   );
   const attempts = loadGroundedAttempts(groundedSnapshot);
   const eligible = publicGroundedIds(
@@ -152,11 +191,25 @@ export function loadDiscoveryCatalog(
       );
       if (!scores.length)
         throw new Error(`Missing catalog score for ${entry.id}`);
+      // A reviewed bag may also have a README pin. Date the score the
+      // player actually sees, independent of the last discovery check.
+      let scoreSource;
+      if (entry.inventoryComparison) {
+        scoreSource = `Reviews as of ${evidenceDate(catalog.observationsAsOf)}`;
+      } else {
+        if (!evidence?.assessedAt)
+          throw new Error(`Missing assessment date for ${entry.id}`);
+        scoreSource = `Release ${evidence.releaseTag} · Assessed ${evidenceDate(evidence.assessedAt)}`;
+      }
       const topics = evidence?.tasks.flatMap((task) =>
         task.criteria
           .filter((criterion) => criterion.status === "mentioned")
           .map((criterion) => criterion.label),
       );
+      const attributions =
+        evidence && !entry.inventoryComparison
+          ? citationAttributions(evidence, [entry.project, ...entry.aliases])
+          : [];
       const name = entry.inventoryComparison
         ? entry.name
         : (evidence?.name ?? entry.name);
@@ -171,10 +224,16 @@ export function loadDiscoveryCatalog(
         assessment: entry.inventoryComparison
           ? "Manual estimate"
           : scores[0].method.replace("documented-fit-", "Documented fit · "),
+        scoreSource,
         scores,
+        attributions,
         summary: entry.inventoryComparison
           ? profiles.get(entry.id)?.fit
-          : topics && `Release documentation mentions ${topics.join(", ")}.`,
+          : topics &&
+            [
+              `Release documentation mentions ${topics.join(", ")}.`,
+              ...attributions.map(({ text }) => text),
+            ].join(" "),
         grounded: evidence,
         assessmentAttempt:
           attempt?.status === "unavailable" ? undefined : attempt,
