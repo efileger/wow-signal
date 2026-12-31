@@ -257,36 +257,49 @@ export function selectManifest(data, sha, preferredPath, assetNames = []) {
   // A package can ship next to test stubs, libraries or option modules.
   // Require every ZIP to name the same top-level add-on, with no ties.
   if (assetNames.length) {
-    const candidates = (variants.length ? variants : [...files]).flatMap(
-      (path) => {
-        const filename = path.split("/").at(-1);
-        const stem = variants.length
-          ? filename.replace(clientSuffix, "")
-          : filename.slice(0, -4);
-        return stem && (path === filename || path === `${stem}/${filename}`)
-          ? [{ path, stem }]
-          : [];
-      },
-    );
+    const candidates = [...files].flatMap((path) => {
+      const filename = path.split("/").at(-1);
+      const variant = clientSuffix.test(filename);
+      const stem = variant
+        ? filename.replace(clientSuffix, "")
+        : filename.slice(0, -4);
+      const root = path === filename;
+      return stem && (root || path === `${stem}/${filename}`)
+        ? [{ path, stem, root, variant }]
+        : [];
+    });
     let selected;
     for (const name of assetNames) {
       const matches = candidates.filter(({ stem }) => {
         if (!name.toLowerCase().startsWith(stem.toLowerCase())) return false;
         return /^(?:[-_.]v?\d[\w.-]*)?\.zip$/i.test(name.slice(stem.length));
       });
-      if (matches.length !== 1 || (selected && matches[0] !== selected)) {
+      const choices = variants.length
+        ? matches.filter((item) => item.variant)
+        : matches;
+      const [choice] = choices;
+      // Name.toc may accompany Name_Camelot.toc in the same directory.
+      // A different path or a stem that looks like a version is a tie.
+      if (
+        choices.length !== 1 ||
+        (selected && choice !== selected) ||
+        matches.some(
+          (item) => item.root !== choice.root || item.stem !== choice.stem,
+        )
+      ) {
         selected = undefined;
         break;
       }
-      selected = matches[0];
+      selected = choice;
     }
     // With several client variants, only accept a single package family.
     // A separate product or a variant buried in a test tree stays ambiguous.
     if (selected && !variants.length) return { path: selected.path };
+    const modules = candidates.filter((item) => item.variant);
     if (
       selected &&
-      candidates.length === variants.length &&
-      candidates.every(
+      modules.length === variants.length &&
+      modules.every(
         (item) =>
           item === selected || item.stem.startsWith(`${selected.stem}_`),
       )

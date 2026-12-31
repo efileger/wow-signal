@@ -366,8 +366,9 @@ variants after removing their client suffix. All variants must be at the
 root or in matching top-level folders. Each other module name must start
 with the selected name plus an underscore. For example, `Name-1.zip` can
 identify `Name_Camelot.toc` alongside `Name_Data/Name_Data_Camelot.toc`.
-Two matching variants remain ambiguous. A filename cannot establish
-client support or package contents.
+A matching `Name.toc` can accompany the variant in the same folder.
+Another matching stem, folder or client variant leaves the choice
+ambiguous. A filename cannot establish client support or package contents.
 
 Above 10,000 tree entries only a previously reviewed exact regular path
 can qualify. Truncated trees never qualify. A missing release or ambiguous
