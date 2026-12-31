@@ -24,7 +24,8 @@ interface Props {
   page: number;
 }
 const { model, page } = Astro.props;
-const { entries, categories, labels, compatibility, profiles } = model;
+const { entries, coverage, categories, labels, compatibility, profiles } =
+  model;
 const pageCount = Math.max(1, Math.ceil(entries.length / catalogPageSize));
 const offset = (page - 1) * catalogPageSize;
 const available = peerRoutes(model);
@@ -89,6 +90,15 @@ const pageEntries = entries.slice(offset, offset + catalogPageSize);
           <ChevronDown size={17} aria-hidden="true" />
         </label>
         <div slot="context">
+          <p>
+            <strong>Full catalog</strong> · {coverage.documented} add-on
+            {coverage.documented === 1 ? "" : "s"} with documented fit scores ·{" "}
+            {coverage.manual} with manual estimates
+            <br />
+            <strong>Independently tested</strong> · {coverage.simulated} in
+            simulation · {coverage.inGame} in game. Counts cover the assessed
+            versions, including failed checks.
+          </p>
           <p>
             Compare scores only for the same task, method and version. Manual
             estimates weigh bag features and engineering. The range shows how

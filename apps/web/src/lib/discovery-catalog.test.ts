@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import pilot from "../../../../evidence/discovery/github-topics-pilot.json";
 import { publicGroundedIds } from "../../../../scripts/public-assessments.mjs";
 import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.mjs";
-import { loadDiscoveryCatalog } from "./discovery-catalog";
+import { catalogCoverage, loadDiscoveryCatalog } from "./discovery-catalog";
 import groundedPilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
 import type { AssessmentAttempt, GroundedSnapshot } from "./grounded-catalog";
 
@@ -397,5 +397,44 @@ describe("public assessments", () => {
         (entry) => entry.id === craft,
       ),
     ).toBe(true);
+  });
+
+  it("counts tests of listed versions, including failed checks, separately from scores", () => {
+    const behavior = {
+      bag: { status: "partial" },
+      trade: { status: "passed" },
+      map: { status: "failed" },
+      bars: { status: "conflicting" },
+      mail: { status: "unsupported" },
+      queue: { status: "stale" },
+      hidden: { status: "passed" },
+    };
+    const inventory = new Map([
+      ["bag", { compatibility: { status: "verified" } }],
+      ["mail", { compatibility: { status: "incompatible" } }],
+      ["queue", { compatibility: { status: "declared" } }],
+      ["hidden", { compatibility: { status: "verified" } }],
+    ]);
+    const entries = [
+      "bag",
+      "trade",
+      "map",
+      "bars",
+      "mail",
+      "queue",
+      "other",
+    ].map((id) => ({ id, inventoryComparison: id === "bag" }));
+    expect(catalogCoverage(entries, behavior, inventory)).toEqual({
+      documented: 6,
+      manual: 1,
+      simulated: 4,
+      inGame: 2,
+    });
+    expect(catalogCoverage([], behavior, inventory)).toEqual({
+      documented: 0,
+      manual: 0,
+      simulated: 0,
+      inGame: 0,
+    });
   });
 });

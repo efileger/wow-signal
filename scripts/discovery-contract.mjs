@@ -298,6 +298,39 @@ for (const project of snapshot.projects) {
   }
 }
 const behavior = await loadBehaviorContract(manualAssessment, pinned.entries);
+const simulated = expectedIds.filter((id) =>
+  behavior[id]?.runs.some(
+    (run) =>
+      !run.stale &&
+      run.scenarios.some(
+        ({ outcome }) => outcome === "pass" || outcome === "fail",
+      ),
+  ),
+);
+const inGame = manualAssessment.assessments.filter(
+  ({ addonId, compatibility }) =>
+    searchById.has(addonId) &&
+    compatibility.runtime.evidenceStatus === "current",
+);
+for (const page of pages) {
+  const guide = page
+    .match(/<summary\b[^>]*aria-label="Catalog guide".*?<\/details>/s)?.[0]
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+  const coverage = guide?.match(
+    /Full catalog · (\d+) add-ons? with documented fit scores · (\d+) with manual estimates Independently tested · (\d+) in simulation · (\d+) in game\. Counts cover the assessed versions, including failed checks\./,
+  );
+  assert.deepEqual(
+    coverage?.slice(1).map(Number),
+    [
+      expectedIds.length - scored.size,
+      scored.size,
+      simulated.length,
+      inGame.length,
+    ],
+    "Every guide counts public projects by score basis and independent test coverage",
+  );
+}
 for (const project of behaviorProjects) {
   const index = ids.indexOf(project.id);
   if (index === -1) continue;
