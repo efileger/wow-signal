@@ -5,14 +5,16 @@ cd "$(dirname "$0")/.."
 arch=$(uname -m)
 case "$arch" in
   x86_64)
-    task_sha=680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb
+    task_sha=82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03
+    uv_sha=aed32e5d7f83da8d91dc5cd266791282eb2c4d0393ae825d26786d1cf72ac55c
     gitleaks_arch=x64
     gitleaks_sha=79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
     actionlint_arch=amd64
     actionlint_sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
     ;;
   aarch64)
-    task_sha=d7189d439d4a6058e39e1b2acd7c8b27acd4856691b408f23b242e4294e1df5b
+    task_sha=6dadcfe592c04b1ac4cbb3175cf4388a61e01359ce699164a2ddf441a50d36db
+    uv_sha=2eefc2d3869caf3d37b709ac7c06b5edf41fedae286a0c0d98f62ee20f8980b4
     gitleaks_arch=arm64
     gitleaks_sha=b4cbbb6ddf7d1b2a603088cd03a4e3f7ce48ee7fd449b51f7de6ee2906f5fa2f
     actionlint_arch=arm64
@@ -26,15 +28,18 @@ trap 'rm -rf "$scratch"' EXIT
 mkdir -p .cache/bin .cache/downloads
 install_release() {
   local binary=$1 url=$2 digest=$3
+  local member=${4:-$binary}
   local archive=".cache/downloads/${url##*/}"
   if [[ ! -f "$archive" ]] || ! printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --status; then
     curl --fail --silent --show-error --location "$url" -o "$scratch/archive"
     printf '%s  %s\n' "$digest" "$scratch/archive" | sha256sum --check --status
     mv "$scratch/archive" "$archive"
   fi
-  tar -xzf "$archive" -C "$scratch" "$binary"
-  install -m 0755 "$scratch/$binary" ".cache/bin/$binary"
+  tar -xzf "$archive" -C "$scratch" "$member"
+  install -m 0755 "$scratch/$member" ".cache/bin/$binary"
 }
 install_release gitleaks "https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_$gitleaks_arch.tar.gz" "$gitleaks_sha"
 install_release actionlint "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_$actionlint_arch.tar.gz" "$actionlint_sha"
-install_release task "https://github.com/go-task/task/releases/download/v3.54.0/task_linux_$actionlint_arch.tar.gz" "$task_sha"
+install_release task "https://github.com/go-task/task/releases/download/v3.55.0/task_linux_$actionlint_arch.tar.gz" "$task_sha"
+uv_target="uv-$arch-unknown-linux-gnu"
+install_release uv "https://github.com/astral-sh/uv/releases/download/0.13.17/$uv_target.tar.gz" "$uv_sha" "$uv_target/uv"
