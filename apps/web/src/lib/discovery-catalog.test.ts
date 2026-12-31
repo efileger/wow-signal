@@ -100,6 +100,40 @@ describe("public assessments", () => {
     expect(project()?.terms).toBe(original);
   });
 
+  it("updates a repository-derived name only after the pin confirms the rename", () => {
+    const snapshot = structuredClone(groundedPilot);
+    const pin = snapshot.entries.find((entry) => entry.addonId === craft)!;
+    const project = {
+      ...pilot.projects.find((entry) => entry.id === craft)!,
+      aliases: ["first/OldSlug", "former/AnotherName"],
+    };
+    const discovery = { ...pilot, projects: [project] };
+    const read = () =>
+      loadDiscoveryCatalog(discovery, snapshot).entries.find(
+        (entry) => entry.id === project.id,
+      )!;
+    pin.addonId = project.id = "github:9876543210";
+    pin.name = "OldSlug";
+    const result = read();
+    expect(result.name).toBe("craft-ladder");
+    expect(result.terms).toContain("saintmodx/craft-ladder");
+    expect(result.terms).toContain("first/oldslug");
+    expect(result.terms).toContain("former/anothername");
+    expect(pin.name).toBe("OldSlug");
+
+    project.project = "newer/unconfirmed";
+    expect(read().name).toBe("OldSlug");
+    project.project = pin.repository;
+    pin.name = "Slug";
+    expect(read().name).toBe("Slug");
+    pin.name = "Craft Ladder";
+    expect(read().name).toBe("Craft Ladder");
+    // A label still supported by the declared package is not obsolete.
+    project.aliases.push("former/CraftLadder");
+    pin.name = "CraftLadder";
+    expect(read().name).toBe("CraftLadder");
+  });
+
   it("derives release requirements without a profile and withdraws old declarations", () => {
     const snapshot = structuredClone(groundedPilot);
     const pin = snapshot.entries.find((entry) => entry.addonId === craft)!;
@@ -180,6 +214,8 @@ describe("public assessments", () => {
       expect(byId.has(id)).toBe(false);
     expect(byId.get(skill)).toMatchObject({
       assessment: "Documented fit · v1",
+      // The December recheck did not replace the November evidence.
+      scoreSource: "Release v1.15.6 · Assessed Nov 30, 2026",
       scores: [
         { score: 100, matched: 5, total: 5, method: "documented-fit-v1" },
       ],
