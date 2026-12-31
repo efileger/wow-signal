@@ -1,5 +1,5 @@
 import { assessGroundedEvidence } from "../../../../scripts/grounded-assessment.mjs";
-import type pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
+import pilot from "../../../../evidence/grounded/pilot-2026-11-29.json";
 import snapshot from "virtual:grounded.json";
 
 export interface AssessmentAttempt {
@@ -109,6 +109,7 @@ export const releaseRelationLabels: Record<ReleaseRelation, string> = {
 export function loadGroundedCatalog(
   knownRevisions: ReadonlyMap<string, string>,
   snapshot = activeSnapshot(),
+  projects?: ReadonlyMap<string, { project: string; aliases: string[] }>,
 ) {
   const result = assessGroundedEvidence(snapshot) as {
     assessments: GroundedAssessment[];
@@ -126,6 +127,15 @@ export function loadGroundedCatalog(
           ? entry.manifestPath.match(/(?:^|\/)([a-z0-9][\w.-]*)\.toc$/i)?.[1]
           : undefined;
       const current = knownRevisions.get(assessment.addonId);
+      // Automatic pins keep the first repository slug. Wait for discovery
+      // and release evidence to agree before replacing it on public pages.
+      const project = projects?.get(assessment.addonId);
+      const renamed =
+        project?.project === entry.repository &&
+        project.aliases.some((alias) => alias.split("/")[1] === entry.name) &&
+        !current &&
+        !pilot.entries.some((pin) => pin.addonId === assessment.addonId);
+      const name = renamed ? entry.repository.split("/")[1] : assessment.name;
       const relation: ReleaseRelation = current
         ? current === assessment.revision
           ? "snapshot-match"
@@ -137,9 +147,7 @@ export function loadGroundedCatalog(
           ...assessment,
           packageName,
           name:
-            packageName && assessment.name.toLowerCase() === "addon"
-              ? packageName
-              : assessment.name,
+            packageName && name.toLowerCase() === "addon" ? packageName : name,
           documentationMethod:
             entry.documentation?.methodVersion ?? "grounded-facts-v1",
           repository: entry.repository,

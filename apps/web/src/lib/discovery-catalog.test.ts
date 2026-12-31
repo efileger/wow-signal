@@ -100,6 +100,40 @@ describe("public assessments", () => {
     expect(project()?.terms).toBe(original);
   });
 
+  it("updates a repository-derived name only after the pin confirms the rename", () => {
+    const snapshot = structuredClone(groundedPilot);
+    const pin = snapshot.entries.find((entry) => entry.addonId === craft)!;
+    const project = {
+      ...pilot.projects.find((entry) => entry.id === craft)!,
+      aliases: ["first/OldSlug", "former/AnotherName"],
+    };
+    const discovery = { ...pilot, projects: [project] };
+    const read = () =>
+      loadDiscoveryCatalog(discovery, snapshot).entries.find(
+        (entry) => entry.id === project.id,
+      )!;
+    pin.addonId = project.id = "github:9876543210";
+    pin.name = "OldSlug";
+    const result = read();
+    expect(result.name).toBe("craft-ladder");
+    expect(result.terms).toContain("saintmodx/craft-ladder");
+    expect(result.terms).toContain("first/oldslug");
+    expect(result.terms).toContain("former/anothername");
+    expect(pin.name).toBe("OldSlug");
+
+    project.project = "newer/unconfirmed";
+    expect(read().name).toBe("OldSlug");
+    project.project = pin.repository;
+    pin.name = "Slug";
+    expect(read().name).toBe("Slug");
+    pin.name = "Craft Ladder";
+    expect(read().name).toBe("Craft Ladder");
+    // Even a reviewed pilot title might match a previous slug exactly.
+    pin.addonId = project.id = craft;
+    pin.name = "OldSlug";
+    expect(read().name).toBe("OldSlug");
+  });
+
   it("derives release requirements without a profile and withdraws old declarations", () => {
     const snapshot = structuredClone(groundedPilot);
     const pin = snapshot.entries.find((entry) => entry.addonId === craft)!;

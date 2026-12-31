@@ -37,7 +37,10 @@ when it declares Forever support. The stem must start with an ASCII letter
 or digit and may also contain dots, underscores and hyphens. It replaces
 only a generic `addon` display name. Search also matches dots typed for
 hyphens between words in the display name. Repository names and recorded
-aliases remain searchable with their original punctuation.
+aliases remain searchable with their original punctuation. When discovery
+and the release pin agree on a renamed repository, the catalog replaces a
+display name derived from a former repository slug. Reviewed inventory and
+pilot names stay intact.
 
 Each due discovery refresh also checks up to eight visible projects for their latest public, non-prerelease GitHub release using the numeric repository-ID route of the Releases API. Oldest (including unchecked) projects are sampled first, preferring distinct categories when check dates match; no extra requests are made on a same-day no-op. The snapshot stores the release ID, tag, published date, exact check date and source, not the release contents. A 404 is unavailable (not proof of removal); unselected or unseen projects retain the date and result of their last successful check. Malformed results and rate limits abort discovery. [Inventory can still publish](refresh.md#scheduled-incremental-refresh). Release reads omit credentials so a formerly public project that changed visibility cannot expose a private release. For listed projects the card shows the dated observation or explicitly says it has not been checked; these metadata neither establish the tag’s commit SHA nor demonstrate the release is an installable Forever add-on. Pinned assessment and independent test evidence retain their separate identity and status.
 
