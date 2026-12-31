@@ -381,6 +381,14 @@ for (const [position, id] of ids.entries()) {
       ? "Manual estimate"
       : documentationMethod(id).replace("grounded-facts-", "Documented fit · "),
   );
+  assert.equal(
+    item.scoreSource,
+    scored.has(id)
+      ? `Reviews as of ${displayDate(manualAssessment.observationsAsOf)}`
+      : `Release ${releases.get(id).release.tag} · Assessed ${displayDate(assessment.assessedAt)}`,
+    "Date the scored evidence independently of discovery and rechecks",
+  );
+  assertScoreSource(content, item);
   const expected = catalogScores(
     manualAssessment.assessments.find((entry) => entry.addonId === id),
     manualAssessment.methodVersion,
@@ -428,6 +436,14 @@ assert.equal(
   ).length,
   "Each applicable successful check joins once",
 );
+function assertScoreSource(card, item) {
+  assert.equal(
+    card.match(/<p class="score-source"[^>]*>([^<]+)<\/p>/)?.[1],
+    escapedText(item.scoreSource),
+    "Visible score source matches the search result",
+  );
+}
+
 function assertReadmeSources(content, release, tasks) {
   const disclosure = content.match(
     /<summary\b[^>]*>\s*(?:Release evidence and limits|Read the mentions).*?<\/details>/s,
@@ -680,6 +696,7 @@ function assertTaskPage(page, path, task, method, rows) {
     assert.match(card, /Scores only count README topics/);
     assert.ok(card.includes(`href="${score.href}"`));
     assert.ok(card.includes(`>${score.score}/100<`));
+    assertScoreSource(card, searchById.get(id));
     const assessment = groundedAssessments.get(id);
     assertReleaseRequirements(card, assessment.requirements);
     const selected = assessment.tasks.find((item) => item.task === task);
