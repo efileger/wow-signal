@@ -14,11 +14,11 @@ require_version() {
 require_version Node "$(node --version)" "v$(cat .node-version)"
 require_version npm "$(npm --version)" 11.19.1
 require_version Python "$(python3 --version)" "Python $(cat .python-version)"
-require_version uv "$(uv --version | cut -d ' ' -f 2)" 0.13.9
 
 npm ci --ignore-scripts --no-audit
-uv sync --locked --python python3
 bash scripts/install-tools
+require_version uv "$(.cache/bin/uv --version | cut -d ' ' -f 2)" 0.13.17
+.cache/bin/uv sync --locked --python python3
 mkdir -p .cache/config
 
 hooks_path=$(git config --get core.hooksPath || true)
