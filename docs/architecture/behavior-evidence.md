@@ -2,6 +2,8 @@
 
 The inventory comparison and assessed catalog read checked-in `evidence/behavior/*.json` at build time. Each file is a preserved simulated-run record, not a claim of runtime compatibility. The existing assessment method is unchanged: simulation cannot independently establish real-client compatibility, override an incompatible client, or automatically earn points for fit or release verification. Scoring these checks would require a new calibrated method to avoid counting the same evidence more than once.
 
+The Catalog guide counts each public project once, even across tasks, pages and filters. A manual estimate takes precedence over documented fit. Simulation coverage counts projects with a pass or failure for the assessed version, including partial and conflicting results. In-game coverage counts only current reviewed runtime observations, including incompatibility. The two counts can overlap.
+
 ## Publish a result
 
 Use the [pinned harness and reproduction commands](../decisions/0002-reuse-offline-addon-emulation.md#reproduce-the-small-offline-experiment). Keep each run in its own JSON file; do not replace a prior record. Schema v1 accepts only `evidenceKind: "simulated"`. A record identifies the target client/interface, emulated build and API source build (when known), harness source/version/revision, scenario version, collection time, and each add-on’s catalog ID and exact SHA. Each scenario has an ID, human-readable label, outcome (`pass`, `fail`, `unsupported`), and detail. Each add-on record has explicit limitations. An executable pass or fail requires an identified emulated build; an unavailable scenario can have an unknown build.

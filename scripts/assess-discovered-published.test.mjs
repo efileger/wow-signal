@@ -1734,6 +1734,49 @@ it("uses a unique package-matched main manifest, never a stub or a different mod
     expect(choose(files, assets).reason).toMatch(/ambiguous/);
 });
 
+it("selects a package's own client manifest alongside companion variants", () => {
+  const sha = "a".repeat(40);
+  const main = "GatherRadar_Camelot.toc";
+  const data = "GatherRadar_Data/GatherRadar_Data_Camelot.toc";
+  const zip = "GatherRadar-v1.10.zip";
+  const select = (files, assets = [zip], truncated = false) =>
+    selectManifest(
+      { sha, truncated, tree: files.map((path) => blob(path)) },
+      sha,
+      undefined,
+      assets,
+    );
+  const files = [
+    "GatherRadar.toc",
+    main,
+    "GatherRadar_Data/GatherRadar_Data.toc",
+    data,
+  ];
+  expect(select(files)).toEqual({ path: main });
+  expect(select(files, [zip, "GatherRadar.zip"])).toEqual({ path: main });
+  expect(
+    select(["A/A_Forever.toc", "A_Options/A_Options_Forever.toc"], ["A-2.ZIP"]),
+  ).toEqual({ path: "A/A_Forever.toc" });
+  for (const [paths, assets] of [
+    [files, []],
+    [files, ["GatherRadar-public.zip"]],
+    [files, ["GatherRadar_Data.zip"]],
+    [files, [zip, "GatherRadar_Data.zip"]],
+    [[main, "GatherRadar_Forever.toc"], [zip]],
+    [[main, "GatherRadar/GatherRadar_Camelot.toc"], [zip]],
+    [[main, "GatherRadar_2/GatherRadar_2_Camelot.toc"], ["GatherRadar_2.zip"]],
+    [[...files, "GatherRadar-2.toc"], ["GatherRadar-2.zip"]],
+    [[...files, "GatherRadar-v2/GatherRadar-v2.toc"], ["GatherRadar-v2.zip"]],
+    [[...files, "GatherRadar/GatherRadar.toc"], [zip]],
+    [[main, "Other/Other_Camelot.toc"], [zip]],
+    [[data, "tests/fixtures/" + main], [zip]],
+    [[main, "tests/fixtures/" + data], [zip]],
+    [[data, "addons/GatherRadar/" + main], [zip]],
+  ])
+    expect(select(paths, assets).reason).toMatch(/ambiguous/);
+  expect(select(files, [zip], true).reason).toMatch(/incomplete/);
+});
+
 it("checks reviewed paths in large complete trees without guessing a new manifest", () => {
   const sha = "a".repeat(40);
   const path = "addon/Polestar/Polestar.toc";

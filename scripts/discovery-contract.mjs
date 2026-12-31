@@ -298,6 +298,39 @@ for (const project of snapshot.projects) {
   }
 }
 const behavior = await loadBehaviorContract(manualAssessment, pinned.entries);
+const simulated = expectedIds.filter((id) =>
+  behavior[id]?.runs.some(
+    (run) =>
+      !run.stale &&
+      run.scenarios.some(
+        ({ outcome }) => outcome === "pass" || outcome === "fail",
+      ),
+  ),
+);
+const inGame = manualAssessment.assessments.filter(
+  ({ addonId, compatibility }) =>
+    searchById.has(addonId) &&
+    compatibility.runtime.evidenceStatus === "current",
+);
+for (const page of pages) {
+  const guide = page
+    .match(/<summary\b[^>]*aria-label="Catalog guide".*?<\/details>/s)?.[0]
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+  const coverage = guide?.match(
+    /Full catalog · (\d+) add-ons? with documented fit scores · (\d+) with manual estimates Independently tested · (\d+) in simulation · (\d+) in game\. Counts cover the assessed versions, including failed checks\./,
+  );
+  assert.deepEqual(
+    coverage?.slice(1).map(Number),
+    [
+      expectedIds.length - scored.size,
+      scored.size,
+      simulated.length,
+      inGame.length,
+    ],
+    "Every guide counts public projects by score basis and independent test coverage",
+  );
+}
 for (const project of behaviorProjects) {
   const index = ids.indexOf(project.id);
   if (index === -1) continue;
@@ -381,6 +414,14 @@ for (const [position, id] of ids.entries()) {
       ? "Manual estimate"
       : documentationMethod(id).replace("grounded-facts-", "Documented fit · "),
   );
+  assert.equal(
+    item.scoreSource,
+    scored.has(id)
+      ? `Reviews as of ${displayDate(manualAssessment.observationsAsOf)}`
+      : `Release ${releases.get(id).release.tag} · Assessed ${displayDate(assessment.assessedAt)}`,
+    "Date the scored evidence independently of discovery and rechecks",
+  );
+  assertScoreSource(content, item);
   const expected = catalogScores(
     manualAssessment.assessments.find((entry) => entry.addonId === id),
     manualAssessment.methodVersion,
@@ -428,6 +469,14 @@ assert.equal(
   ).length,
   "Each applicable successful check joins once",
 );
+function assertScoreSource(card, item) {
+  assert.equal(
+    card.match(/<p class="score-source"[^>]*>([^<]+)<\/p>/)?.[1],
+    escapedText(item.scoreSource),
+    "Visible score source matches the search result",
+  );
+}
+
 function assertReadmeSources(content, release, tasks) {
   const disclosure = content.match(
     /<summary\b[^>]*>\s*(?:Release evidence and limits|Read the mentions).*?<\/details>/s,
@@ -680,6 +729,7 @@ function assertTaskPage(page, path, task, method, rows) {
     assert.match(card, /Scores only count README topics/);
     assert.ok(card.includes(`href="${score.href}"`));
     assert.ok(card.includes(`>${score.score}/100<`));
+    assertScoreSource(card, searchById.get(id));
     const assessment = groundedAssessments.get(id);
     assertReleaseRequirements(card, assessment.requirements);
     const selected = assessment.tasks.find((item) => item.task === task);
